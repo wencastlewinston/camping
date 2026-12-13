@@ -2,7 +2,7 @@ async function fetchCampData() {
     try {
         const urls = [
             sheetUrl1, sheetUrl2, sheetUrl3, sheetUrl4, sheetUrl5,
-            sheetUrl6, sheetUrl7, sheetUrl8, sheetUrl9, sheetUrl10
+            sheetUrl6, sheetUrl7, sheetUrl8, sheetUrl9, sheetUrl10, sheetUrl11
         ];
 
         const responses = await Promise.all(urls.map(url => fetch(url)));
@@ -35,7 +35,8 @@ async function fetchCampData() {
             document.getElementById('list-other7'),
             document.getElementById('list-other8'),
             document.getElementById('list-other9'),
-            document.getElementById('list-other10')
+            document.getElementById('list-other10'),
+            document.getElementById('list-other11')
         ];
 
         const countIds = [
@@ -48,7 +49,8 @@ async function fetchCampData() {
             'count-other7',
             'count-other8',
             'count-other9',
-            'count-other10'
+            'count-other10',
+            'count-other11'
         ];
 
         const areaBar = document.getElementById('area-tool-bar');
@@ -201,7 +203,7 @@ async function fetchCampData() {
             }
         });
 
-        for (let i = 1; i < 10; i++) {
+        for (let i = 1; i < 11; i++) {
             if (allRows[i]) {
                 allRows[i].slice(1).forEach((row) => {
                     const cols = processRow(row);

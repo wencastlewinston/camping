@@ -64,7 +64,7 @@ function updateStats() {
 function toggleView() { document.body.classList.toggle("grid-mode"); }
 
 function togglePlaylist(type = 'camping') { 
-    const types = ['camping', 'other', 'other3', 'other4', 'other5', 'other6', 'other7', 'other8', 'other9', 'other10'];
+    const types = ['camping', 'other', 'other3', 'other4', 'other5', 'other6', 'other7', 'other8', 'other9', 'other10', 'other11'];
     types.forEach(t => {
         if (t !== type) {
             const otherContent = document.getElementById(`list-${t}`);
@@ -95,7 +95,8 @@ function reverseAll() {
         document.getElementById('list-other7'),
         document.getElementById('list-other8'),
         document.getElementById('list-other9'),
-        document.getElementById('list-other10')
+        document.getElementById('list-other10'),
+        document.getElementById('list-other11')
     ];
     boxes.forEach(box => { 
         if (box) {
