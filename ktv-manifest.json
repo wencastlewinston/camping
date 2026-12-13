@@ -1,0 +1,16 @@
+{
+  "name": "溫家堡 KTV",
+  "short_name": "WenCastle KTV",
+  "start_url": "ktv.html",
+  "display": "standalone",
+  "background_color": "#fff7ed",
+  "theme_color": "#ea580c",
+  "icons": [
+    {
+      "src": "ktv-icon.svg",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
