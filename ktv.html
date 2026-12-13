@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>溫家堡 KTV</title>
+<meta name="description" content="溫家堡 WenCastle KTV 點歌">
+<style>
+:root{--orange:#f97316;--orange2:#ea580c;--bg:#fff7ed;--card:#fff;--text:#431407;--muted:#9a3412;--line:#fed7aa}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;background:var(--bg);color:var(--text)}
+header{background:linear-gradient(135deg,#fb923c,#ea580c);color:#fff;padding:18px 16px 14px;position:sticky;top:0;z-index:20;box-shadow:0 2px 10px rgba(234,88,12,.35)}
+header h1{margin:0;font-size:26px;letter-spacing:1px}
+header p{margin:4px 0 0;font-size:13px;opacity:.92}
+main{max-width:900px;margin:0 auto;padding:14px 12px 90px}
+.searchrow{display:flex;gap:8px}
+.searchrow input{flex:1;min-width:0;padding:13px 14px;border:2px solid var(--line);border-radius:14px;font-size:16px;background:#fff;color:var(--text)}
+.btn{background:var(--orange);color:#fff;border:0;border-radius:14px;padding:12px 18px;font-size:16px;font-weight:700;cursor:pointer;white-space:nowrap}
+.btn:active{background:var(--orange2)}
+.btn.ghost{background:#fff;color:var(--orange2);border:2px solid var(--orange)}
+.btn.small{padding:7px 12px;font-size:14px;border-radius:10px}
+.opts{display:flex;align-items:center;gap:14px;margin:10px 2px;font-size:14px;color:var(--muted);flex-wrap:wrap}
+.opts label{display:flex;align-items:center;gap:5px;cursor:pointer}
+.tags{display:flex;flex-wrap:wrap;gap:7px;margin:8px 0}
+.tag{background:#fff;border:1.5px solid var(--orange);color:var(--orange2);border-radius:999px;padding:6px 13px;font-size:14px;cursor:pointer}
+.tag:active{background:var(--orange);color:#fff}
+.tag .del{margin-left:6px;color:#dc2626;font-weight:700}
+h2{font-size:17px;margin:20px 2px 8px;color:var(--orange2)}
+.tabs{display:flex;gap:6px;margin:16px 0 10px;overflow-x:auto;padding-bottom:2px}
+.tab{flex:1;min-width:76px;background:#fff;border:2px solid var(--line);color:var(--muted);border-radius:12px;padding:10px 4px;font-size:15px;font-weight:700;cursor:pointer;white-space:nowrap}
+.tab.on{background:var(--orange);border-color:var(--orange);color:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+@media(max-width:560px){.grid{grid-template-columns:1fr 1fr;gap:9px}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 1px 5px rgba(154,52,18,.08)}
+.card .thumb{position:relative;cursor:pointer}
+.card img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block;background:#ffedd5}
+.yt{position:absolute;top:7px;right:7px;background:#dc2626;color:#fff;font-size:12px;font-weight:800;border-radius:7px;padding:3px 7px;text-decoration:none}
+.card .body{padding:9px 10px 11px}
+.card .title{font-size:14px;font-weight:700;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:38px;cursor:pointer}
+.card .meta{font-size:12px;color:var(--muted);margin:4px 0 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.actions{display:flex;gap:6px;flex-wrap:wrap}
+.actions button{flex:1;border:1.5px solid var(--orange);background:#fff;color:var(--orange2);border-radius:9px;padding:7px 2px;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap}
+.actions button.play{background:var(--orange);color:#fff}
+.actions button.fav.on{background:#fef3c7;border-color:#f59e0b;color:#b45309}
+.empty{text-align:center;color:var(--muted);padding:34px 12px;font-size:15px;line-height:1.7}
+.status{text-align:center;color:var(--muted);padding:16px;font-size:15px}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.72);z-index:50;display:none;align-items:center;justify-content:center;padding:12px}
+.modal.open{display:flex}
+.playerbox{background:#000;width:100%;max-width:860px;border-radius:16px;overflow:hidden}
+.playerbox .frame{aspect-ratio:16/9;background:#000}
+.playerbox iframe{width:100%;height:100%;border:0;display:block}
+.playerbar{background:#1c0a00;color:#fff;padding:11px 13px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.playerbar .ptitle{flex:1;min-width:140px;font-size:14px;font-weight:700;line-height:1.35}
+.playerbar button,.playerbar a{background:var(--orange);color:#fff;border:0;border-radius:9px;padding:8px 13px;font-size:14px;font-weight:700;cursor:pointer;text-decoration:none;white-space:nowrap}
+.playerbar button.gray{background:#44403c}
+.sheet{background:#fff;width:100%;max-width:640px;max-height:88vh;overflow-y:auto;border-radius:20px;padding:18px 16px 22px}
+.sheet h3{margin:16px 0 8px;color:var(--orange2);font-size:16px}
+.sheet h3:first-child{margin-top:0}
+.sheet .closeRow{display:flex;justify-content:space-between;align-items:center}
+.sheet .closeRow b{font-size:19px}
+.x{background:#ffedd5;border:0;width:36px;height:36px;border-radius:50%;font-size:17px;cursor:pointer;color:var(--orange2)}
+.indexbar{display:flex;gap:5px;overflow-x:auto;padding:4px 0 8px;scrollbar-width:none}
+.indexbar::-webkit-scrollbar{display:none}
+.idx{flex:none;min-width:34px;text-align:center;background:#fff7ed;border:1.5px solid var(--line);color:var(--muted);border-radius:9px;padding:6px 4px;font-size:14px;font-weight:700;cursor:pointer}
+.idx.on{background:var(--orange);color:#fff;border-color:var(--orange)}
+.manage{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
+.singerRow{display:inline-flex;align-items:center}
+.singerRow .edit{border:0;background:none;color:#b45309;font-size:13px;cursor:pointer;padding:2px}
+.formrow{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.formrow input,.formrow select{padding:11px;border:2px solid var(--line);border-radius:12px;font-size:15px;background:#fff;color:var(--text)}
+.formrow input{flex:1;min-width:130px}
+footer{text-align:center;color:var(--muted);font-size:13px;padding:22px 10px 34px;line-height:1.7}
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(80px);background:#431407;color:#fff;padding:11px 20px;border-radius:999px;font-size:15px;z-index:80;transition:transform .25s;max-width:92vw;text-align:center}
+.toast.show{transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+<header>
+  <h1>🎤 溫家堡 KTV</h1>
+  <p>WenCastle 點歌 · 搜尋或貼上 YouTube 連結，點了就播</p>
+</header>
+<main>
+  <form class="searchrow" id="searchForm">
+    <input id="q" type="search" placeholder="搜尋歌名／歌手，或貼上 YouTube 連結" autocomplete="off">
+    <button class="btn" type="submit">搜尋</button>
+  </form>
+  <div class="opts">
+    <label><input type="checkbox" id="karaoke" checked> 加「伴唱 KTV」一起搜</label>
+    <button class="btn ghost small" id="catBtn" type="button">🎵 分類點歌</button>
+  </div>
+
+  <h2>歌手快選</h2>
+  <div class="tags" id="quickTags"></div>
+
+  <div class="tabs" id="tabs">
+    <button class="tab on" data-tab="results">搜尋結果</button>
+    <button class="tab" data-tab="queue">待播 <span id="queueCount"></span></button>
+    <button class="tab" data-tab="fav">我的最愛</button>
+    <button class="tab" data-tab="history">播放記錄</button>
+  </div>
+  <div id="status"></div>
+  <div class="grid" id="list"></div>
+  <div id="emptyBox"></div>
+</main>
+<footer>溫士頓＋玉鳳＋瑄寶＋饅頭＋布丁＝溫家堡<br>歌曲由 YouTube 播放，待播／最愛／記錄存在這支手機／瀏覽器裡</footer>
+
+<!-- 播放彈窗 -->
+<div class="modal" id="playerModal">
+  <div class="playerbox">
+    <div class="frame" id="frame"></div>
+    <div class="playerbar">
+      <div class="ptitle" id="pTitle"></div>
+      <button id="nextBtn">下一首 ⏭</button>
+      <button id="pFav">★ 最愛</button>
+      <a id="pYt" href="#" target="_blank" rel="noopener">YT ↗</a>
+      <button class="gray" id="closePlayer">關閉</button>
+    </div>
+  </div>
+</div>
+
+<!-- 分類點歌彈窗 -->
+<div class="modal" id="catModal">
+  <div class="sheet">
+    <div class="closeRow"><b>🎵 分類點歌</b><button class="x" id="closeCat">✕</button></div>
+    <h3>語言</h3><div class="tags" id="langTags"></div>
+    <h3>情境</h3><div class="tags" id="sceneTags"></div>
+    <h3>我的歌手（注音／A–Z／1–9）</h3>
+    <div class="indexbar" id="indexBar"></div>
+    <div class="tags" id="singerTags"></div>
+    <div class="manage">
+      <button class="btn ghost small" id="toggleManage" type="button">✏️ 編輯歌手</button>
+    </div>
+    <div id="singerForm" style="display:none">
+      <div class="formrow">
+        <input id="singerName" placeholder="歌手名稱">
+        <select id="singerIdx"></select>
+        <button class="btn small" id="saveSinger" type="button">新增歌手</button>
+      </div>
+      <p style="font-size:13px;color:var(--muted);margin:8px 2px 0">編輯模式：點歌手旁的 ✎ 修改、✕ 刪除。索引選歌手第一個字的注音（團體可用英文／數字）。</p>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+const $=s=>document.querySelector(s);
+const LS={get(k,d){try{const v=localStorage.getItem("wencastle_ktv_"+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem("wencastle_ktv_"+k,JSON.stringify(v))}catch(e){}}};
+let queue=LS.get("queue",[]), favs=LS.get("fav",[]), history=LS.get("history",[]);
+let results=[], tab="results", nowPlaying=null, manage=false, editIdx=-1, curIndex="全部";
+
+const ZHUYIN="ㄅㄆㄇㄈㄉㄊㄋㄌㄍㄎㄏㄐㄑㄒㄓㄔㄕㄖㄗㄘㄙㄧㄨㄩㄚㄛㄜㄝㄞㄟㄠㄡㄢㄣㄤㄥㄦ".split("");
+const INDEXES=["全部",...ZHUYIN,..."ABCDEFGHIJKLMNOPQRSTUVWXYZ".split(""),..."123456789".split("")];
+const DEFAULT_SINGERS=[
+["周杰倫","ㄓ"],["五月天","ㄨ"],["蔡依林","ㄘ"],["林俊傑","ㄌ"],["鄧麗君","ㄉ"],["江蕙","ㄐ"],
+["費玉清","ㄈ"],["鳳飛飛","ㄈ"],["劉德華","ㄌ"],["張學友","ㄓ"],["陳奕迅","ㄔ"],["王菲","ㄨ"],
+["那英","ㄋ"],["孫燕姿","ㄙ"],["蕭敬騰","ㄒ"],["楊宗緯","ㄧ"],["李榮浩","ㄌ"],["薛之謙","ㄒ"],
+["毛不易","ㄇ"],["周深","ㄓ"],["張惠妹","ㄓ"],["田馥甄","ㄊ"],["林宥嘉","ㄌ"],["徐佳瑩","ㄒ"],
+["伍佰","ㄨ"],["謝金燕","ㄒ"],["黃乙玲","ㄏ"],["詹雅雯","ㄓ"],["龍千玉","ㄌ"],["葉啟田","ㄧ"],
+["洪榮宏","ㄏ"],["蔡小虎","ㄘ"],["王識賢","ㄨ"],["翁立友","ㄨ"],["許富凱","ㄒ"],["曹雅雯","ㄘ"],
+["陳雷","ㄔ"],["羅時豐","ㄌ"],["沈文程","ㄕ"],["余天","ㄩ"],["高凌風","ㄍ"],["劉文正","ㄌ"],
+["羅大佑","ㄌ"],["李宗盛","ㄌ"],["齊豫","ㄑ"],["蔡琴","ㄘ"],["蘇芮","ㄙ"],["潘越雲","ㄆ"],
+["黃鶯鶯","ㄏ"],["陳淑樺","ㄔ"],["S.H.E","S"],["動力火車","ㄉ"],["911","9"],["5566","5"],
+["F4","F"],["ENERGY","E"],["玖壹壹","ㄐ"],["告五人","ㄍ"],["理想混蛋","ㄌ"],["滅火器","ㄇ"],
+["茄子蛋","ㄑ"],["盧廣仲","ㄌ"],["韋禮安","ㄨ"],["艾怡良","ㄞ"],["吳青峰","ㄨ"],["蘇打綠","ㄙ"],
+["陶喆","ㄊ"],["王力宏","ㄨ"],["潘瑋柏","ㄆ"],["羅志祥","ㄌ"],["楊丞琳","ㄧ"],["梁靜茹","ㄌ"],
+["戴佩妮","ㄉ"],["張韶涵","ㄓ"],["王心凌","ㄨ"],["郭靜","ㄍ"],["范瑋琪","ㄈ"],["劉若英","ㄌ"],
+["莫文蔚","ㄇ"],["許茹芸","ㄒ"],["辛曉琪","ㄒ"],["彭佳慧","ㄆ"],["林憶蓮","ㄌ"],["陳慧琳","ㄔ"],
+["容祖兒","ㄖ"],["謝霆鋒","ㄒ"],["陳小春","ㄔ"],["鄭秀文","ㄓ"],["梅艷芳","ㄇ"],["張國榮","ㄓ"],
+["譚詠麟","ㄊ"],["Beyond","B"],["Adele","A"],["Taylor Swift","T"],["Bruno Mars","B"],["Ed Sheeran","E"],
+["Mỹ Tâm","M"],["Sơn Tùng M-TP","S"],["Hồ Ngọc Hà","H"],["巧虎","ㄑ"],["兒歌","ㄦ"]
+].map(a=>({name:a[0],idx:a[1]}));
+let singers=LS.get("singers",null);
+if(!Array.isArray(singers)||!singers.length){singers=DEFAULT_SINGERS.slice();LS.set("singers",singers);}
+
+const LANGS=[["國語","國語流行歌"],["台語","台語歌"],["粵語","粵語歌"],["英文","英文歌"],["越南語","nhạc việt karaoke"],["兒歌","兒歌"]];
+const SCENES=[["熱門排行","熱門歌曲"],["經典老歌","經典老歌"],["情歌對唱","情歌對唱"],["校園民歌","校園民歌"],["生日快樂","生日快樂歌"],["新歌","最新流行歌"]];
+
+function toast(msg){const t=$("#toast");t.textContent=msg;t.classList.add("show");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("show"),2200);}
+function esc(s){return String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function fmtDur(sec){if(!sec||sec<0)return"";const m=Math.floor(sec/60),s=Math.floor(sec%60);return m+":"+String(s).padStart(2,"0");}
+function isFav(id){return favs.some(f=>f.id===id);}
+
+function extractId(text){
+  text=(text||"").trim();
+  const m=text.match(/(?:youtube\.com\/(?:watch\?[^#]*v=|shorts\/|embed\/|live\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/);
+  if(m)return m[1];
+  if(/^[A-Za-z0-9_-]{11}$/.test(text))return text;
+  return null;
+}
+
+/* ---------- 搜尋（免金鑰公開服務，失敗時開 YouTube 搜尋） ---------- */
+function fetchJson(url,ms){
+  const ctl=new AbortController();const h=setTimeout(()=>ctl.abort(),ms||7000);
+  return fetch(url,{signal:ctl.signal}).then(r=>{clearTimeout(h);if(!r.ok)throw new Error(r.status);return r.json();});
+}
+async function searchYouTube(query){
+  const q=encodeURIComponent(query);
+  const piped=["pipedapi.kavin.rocks","pipedapi.adminforge.de","pipedapi.leptons.xyz","pipedapi-libre.kavin.rocks"].map(h=>
+    fetchJson("https://"+h+"/search?q="+q+"&filter=videos").then(d=>{
+      const items=(d.items||[]).map(it=>{const id=extractId(it.url||"");return id?{id,title:it.title||"",author:it.uploaderName||"",duration:it.duration||0}:null;}).filter(Boolean);
+      if(!items.length)throw new Error("empty");return items;
+    }));
+  const inv=["inv.nadeko.net","invidious.nerdvpn.de","yt.artemislena.eu","invidious.flokinet.to"].map(h=>
+    fetchJson("https://"+h+"/api/v1/search?q="+q+"&type=video").then(d=>{
+      const items=(Array.isArray(d)?d:[]).filter(it=>it.type==="video"&&it.videoId).map(it=>({id:it.videoId,title:it.title||"",author:it.author||"",duration:it.lengthSeconds||0}));
+      if(!items.length)throw new Error("empty");return items;
+    }));
+  return Promise.any([...piped,...inv]);
+}
+
+async function doSearch(raw){
+  raw=(raw||"").trim();if(!raw)return;
+  const id=extractId(raw);
+  if(id){play({id,title:"YouTube 影片",author:""});return;}
+  const query=$("#karaoke").checked?raw+" 伴唱 KTV":raw;
+  tab="results";syncTabs();
+  $("#status").innerHTML='<div class="status">🔍 搜尋「'+esc(raw)+'」中…</div>';
+  $("#list").innerHTML="";$("#emptyBox").innerHTML="";
+  try{
+    results=await searchYouTube(query);
+    $("#status").innerHTML='<div class="status">「'+esc(raw)+'」共 '+results.length+' 首，點圖就播</div>';
+  }catch(e){
+    results=[];
+    $("#status").innerHTML="";
+    $("#emptyBox").innerHTML='<div class="empty">搜尋服務暫時連不上 😅<br><br><a class="btn" style="text-decoration:none;display:inline-block" target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query='+encodeURIComponent(query)+'">到 YouTube 搜尋「'+esc(raw)+'」↗</a><br><br>找到後複製連結，貼回上面搜尋框就能播。</div>';
+    return;
+  }
+  render();
+}
+
+/* ---------- 播放 ---------- */
+function play(song){
+  nowPlaying=song;
+  $("#frame").innerHTML='<iframe src="https://www.youtube-nocookie.com/embed/'+song.id+'?autoplay=1&rel=0&playsinline=1" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>';
+  $("#pTitle").textContent=song.title||"YouTube 影片";
+  $("#pYt").href="https://www.youtube.com/watch?v="+song.id;
+  $("#playerModal").classList.add("open");
+  history=[song,...history.filter(h=>h.id!==song.id)].slice(0,60);LS.set("history",history);
+  if(tab==="history")render();
+}
+function closePlayer(){$("#playerModal").classList.remove("open");$("#frame").innerHTML="";nowPlaying=null;}
+function playNext(){
+  if(!queue.length){toast("待播清單是空的，先點幾首待播吧");return;}
+  const next=queue.shift();LS.set("queue",queue);syncCounts();play(next);
+  if(tab==="queue")render();
+}
+
+/* ---------- 清單 ---------- */
+function currentList(){return tab==="results"?results:tab==="queue"?queue:tab==="fav"?favs:history;}
+function render(){
+  const list=currentList(),box=$("#list"),empty=$("#emptyBox");
+  if(tab!=="results")$("#status").innerHTML="";
+  if(!list.length){
+    box.innerHTML="";
+    const msg={results:"輸入歌名或歌手搜尋，或點上面的歌手快選 🎤",queue:"還沒有待播歌曲，搜尋後按「＋待播」加進來",fav:"還沒有最愛，看到喜歡的按 ★",history:"還沒有播放記錄"}[tab];
+    if(tab!=="results"||!$("#emptyBox").innerHTML)empty.innerHTML='<div class="empty">'+msg+'</div>';
+    return;
+  }
+  empty.innerHTML="";
+  box.innerHTML=list.map((s,i)=>
+    '<div class="card"><div class="thumb" data-play="'+i+'"><img loading="lazy" src="https://i.ytimg.com/vi/'+s.id+'/hqdefault.jpg" alt="">'+
+    '<a class="yt" href="https://www.youtube.com/watch?v='+s.id+'" target="_blank" rel="noopener" onclick="event.stopPropagation()">YT ↗</a></div>'+
+    '<div class="body"><div class="title" data-play="'+i+'">'+esc(s.title)+'</div>'+
+    '<div class="meta">'+esc(s.author)+(s.duration?" · "+fmtDur(s.duration):"")+'</div>'+
+    '<div class="actions"><button class="play" data-play="'+i+'">▶ 點播</button>'+
+    (tab==="queue"
+      ?'<button data-up="'+i+'">⬆ 上移</button><button data-remove="'+i+'">✕ 移除</button>'
+      :'<button data-queue="'+i+'">＋待播</button>')+
+    '<button class="fav'+(isFav(s.id)?" on":"")+'" data-fav="'+i+'">★</button></div></div></div>'
+  ).join("");
+  box.querySelectorAll("[data-play]").forEach(el=>el.onclick=()=>play(list[+el.dataset.play]));
+  box.querySelectorAll("[data-queue]").forEach(el=>el.onclick=()=>{const s=list[+el.dataset.queue];queue.push(s);LS.set("queue",queue);syncCounts();toast("已加入待播："+s.title);});
+  box.querySelectorAll("[data-fav]").forEach(el=>el.onclick=()=>toggleFav(list[+el.dataset.fav]));
+  box.querySelectorAll("[data-remove]").forEach(el=>el.onclick=()=>{queue.splice(+el.dataset.remove,1);LS.set("queue",queue);syncCounts();render();});
+  box.querySelectorAll("[data-up]").forEach(el=>el.onclick=()=>{const i=+el.dataset.up;if(i>0){[queue[i-1],queue[i]]=[queue[i],queue[i-1]];LS.set("queue",queue);render();}});
+}
+function toggleFav(song){
+  if(isFav(song.id)){favs=favs.filter(f=>f.id!==song.id);toast("已取消最愛");}
+  else{favs=[song,...favs];toast("已加入我的最愛 ★");}
+  LS.set("fav",favs);render();
+}
+function syncCounts(){$("#queueCount").textContent=queue.length?"("+queue.length+")":"";}
+function syncTabs(){document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("on",t.dataset.tab===tab));}
+
+/* ---------- 歌手標籤 / 索引 / 管理 ---------- */
+function singerTag(s,i,editable){
+  if(editable&&manage)return '<span class="singerRow"><button class="tag" data-singer="'+i+'">'+esc(s.name)+'</button><button class="edit" data-edit="'+i+'" title="編輯">✎</button><button class="edit" data-del="'+i+'" title="刪除">✕</button></span>';
+  return '<button class="tag" data-singer="'+i+'">'+esc(s.name)+'</button>';
+}
+function renderSingers(){
+  $("#quickTags").innerHTML=singers.slice(0,18).map((s,i)=>singerTag(s,i,false)).join("");
+  $("#indexBar").innerHTML=INDEXES.map(x=>'<button class="idx'+(x===curIndex?" on":"")+'" data-idx="'+x+'">'+x+'</button>').join("");
+  const shown=singers.map((s,i)=>({s,i})).filter(o=>curIndex==="全部"||o.s.idx===curIndex);
+  $("#singerTags").innerHTML=shown.length?shown.map(o=>singerTag(o.s,o.i,true)).join(""):'<span style="color:var(--muted);font-size:14px">這個索引還沒有歌手</span>';
+  document.querySelectorAll("[data-singer]").forEach(el=>el.onclick=()=>{
+    $("#catModal").classList.remove("open");
+    $("#q").value=singers[+el.dataset.singer].name;
+    doSearch(singers[+el.dataset.singer].name);
+    window.scrollTo({top:0,behavior:"smooth"});
+  });
+  document.querySelectorAll("[data-idx]").forEach(el=>el.onclick=()=>{curIndex=el.dataset.idx;renderSingers();});
+  document.querySelectorAll("[data-del]").forEach(el=>el.onclick=()=>{
+    const s=singers[+el.dataset.del];
+    if(confirm("刪除歌手「"+s.name+"」？")){singers.splice(+el.dataset.del,1);LS.set("singers",singers);renderSingers();toast("已刪除 "+s.name);}
+  });
+  document.querySelectorAll("[data-edit]").forEach(el=>el.onclick=()=>{
+    editIdx=+el.dataset.edit;const s=singers[editIdx];
+    $("#singerName").value=s.name;$("#singerIdx").value=s.idx;
+    $("#saveSinger").textContent="儲存修改";$("#singerName").focus();
+  });
+}
+function renderCatTags(){
+  $("#langTags").innerHTML=LANGS.map(a=>'<button class="tag" data-cat="'+esc(a[1])+'">'+a[0]+'</button>').join("");
+  $("#sceneTags").innerHTML=SCENES.map(a=>'<button class="tag" data-cat="'+esc(a[1])+'">'+a[0]+'</button>').join("");
+  document.querySelectorAll("[data-cat]").forEach(el=>el.onclick=()=>{
+    $("#catModal").classList.remove("open");$("#q").value=el.dataset.cat;doSearch(el.dataset.cat);
+    window.scrollTo({top:0,behavior:"smooth"});
+  });
+}
+
+/* ---------- 事件 ---------- */
+$("#searchForm").onsubmit=e=>{e.preventDefault();doSearch($("#q").value);};
+$("#tabs").addEventListener("click",e=>{const b=e.target.closest(".tab");if(!b)return;tab=b.dataset.tab;syncTabs();$("#emptyBox").innerHTML="";render();});
+$("#catBtn").onclick=()=>{$("#catModal").classList.add("open");renderSingers();};
+$("#closeCat").onclick=()=>$("#catModal").classList.remove("open");
+$("#catModal").addEventListener("click",e=>{if(e.target.id==="catModal")e.target.classList.remove("open");});
+$("#closePlayer").onclick=closePlayer;
+$("#playerModal").addEventListener("click",e=>{if(e.target.id==="playerModal")closePlayer();});
+$("#nextBtn").onclick=playNext;
+$("#pFav").onclick=()=>{if(nowPlaying)toggleFav(nowPlaying);};
+$("#toggleManage").onclick=()=>{
+  manage=!manage;
+  $("#singerForm").style.display=manage?"block":"none";
+  $("#toggleManage").textContent=manage?"✅ 完成編輯":"✏️ 編輯歌手";
+  if(!manage){editIdx=-1;$("#singerName").value="";$("#saveSinger").textContent="新增歌手";}
+  renderSingers();
+};
+$("#singerIdx").innerHTML=INDEXES.slice(1).map(x=>'<option value="'+x+'">'+x+'</option>').join("");
+$("#saveSinger").onclick=()=>{
+  const name=$("#singerName").value.trim(),idx=$("#singerIdx").value;
+  if(!name){toast("先輸入歌手名稱");return;}
+  if(editIdx>=0){singers[editIdx]={name,idx};toast("已修改歌手："+name);editIdx=-1;$("#saveSinger").textContent="新增歌手";}
+  else{
+    if(singers.some(s=>s.name===name)){toast("這位歌手已經有了");return;}
+    singers.push({name,idx});toast("已新增歌手："+name);
+  }
+  LS.set("singers",singers);$("#singerName").value="";curIndex=idx;renderSingers();
+};
+
+renderCatTags();renderSingers();syncCounts();render();
+</script>
+</body>
+</html>
