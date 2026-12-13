@@ -22,7 +22,6 @@ body, html { margin: 0; padding: 0; background: var(--bg); font-family: "Microso
 .main-content { max-width: 800px; margin: 0 auto; background: white; min-height: 100vh; position: relative; }
 
 /* 橫幅 */
-.brand-banner { width: 100%; aspect-ratio: 16/9; background-image: url('https://wencastlewinston.github.io/lineage-Simulator/IMG_20260318_084529.png'); background-size: cover; background-position: center; position: relative; }
 #update-timer { position: absolute; bottom: 8px; right: 12px; font-size: 11px; color: white; text-shadow: 1px 1px 3px rgba(0,0,0,0.8); background: rgba(0,0,0,0.3); padding: 2px 8px; border-radius: 10px; pointer-events: none; }
 
 /* 搜尋欄與工具列 */
