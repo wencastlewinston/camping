@@ -6,6 +6,7 @@
     <title>WenCastle Camping｜溫家堡露營足跡</title>
     
     <meta name="theme-color" content="#2d5a27">
+    <meta name="color-scheme" content="light">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 
@@ -18,7 +19,7 @@
     --watermark-color: rgba(255, 255, 255, 0.5); 
 }
 
-body, html { margin: 0; padding: 0; background: var(--bg); font-family: "Microsoft JhengHei", sans-serif; scroll-behavior: smooth; overflow-x: hidden; }
+body, html { margin: 0; padding: 0; background: var(--bg); font-family: "Microsoft JhengHei","PingFang TC","Noto Sans TC",system-ui,sans-serif; color-scheme: light; scroll-behavior: smooth; overflow-x: hidden; }
 .rainbow-line { height: 4px; background: var(--rainbow); width: 100%; position: fixed; top: 0; z-index: 2000; }
 
 #loader { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: white; display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 5000; transition: opacity 0.0s ease; }
@@ -34,14 +35,14 @@ body, html { margin: 0; padding: 0; background: var(--bg); font-family: "Microso
 .brand-banner { width: 100%; aspect-ratio: 16/9; background-image: url('https://wencastlewinston.github.io/lineage-Simulator/IMG_20260318_084529.png'); background-size: cover; background-position: center; position: relative; }
 
 .camp-item { display: flex; padding: 15px; border-bottom: 1px solid #eee; gap: 15px; background: #fff; position: relative; box-sizing: border-box; }
-.col-thumb { width: 140px; flex-shrink: 0; position: relative; display: flex; flex-direction: column; gap: 5px; align-items: center; }
+.col-thumb { width: 128px; flex-shrink: 0; position: relative; display: flex; flex-direction: column; gap: 5px; align-items: center; }
 .thumb-box { width: 100%; aspect-ratio: 16/9; border-radius: 6px; overflow: hidden; background: #eee; position: relative; box-shadow: 0 2px 4px rgba(0,0,0,0.1); cursor: pointer; }
 .thumb-box img { width: 100%; height: 100%; object-fit: cover; display: block; }
 
-.thumb-id-row { display: flex; gap: 4px; align-items: center; width: 100%; justify-content: center; flex-wrap: wrap; z-index: 10; position: relative; }
-.id-btn { display: flex; align-items: center; justify-content: center; width: 28px; height: 26px; border-radius: 4px; background: #ddd; color: #333; font-size: 12px; cursor: pointer; transition: all 0.2s; }
-.id-btn.red-mode { background: #fee; color: var(--yt-red); border: 1px solid #fcc; }
-.id-btn.active { background: var(--yt-red); color: white; border-color: var(--yt-red); }
+.thumb-id-row { display: flex; gap: 6px; align-items: center; width: 100%; justify-content: center; flex-wrap: wrap; z-index: 10; position: relative; }
+.id-btn { display: flex; align-items: center; justify-content: center; width: 32px; height: 26px; border-radius: 4px; background: #ff0000; color: #fff; font-size: 12px; cursor: pointer; transition: all 0.2s; }
+.id-btn.red-mode { background: #ff0000; color: #fff; border: 0; opacity:.85 }
+.id-btn.active { background: #ff0000; color: white; opacity:1; transform:scale(1.05); box-shadow:0 0 6px rgba(255,0,0,.6); }
 .id-btn:hover { opacity: 0.8; }
 .album-icon-btn { cursor: pointer; font-size: 16px; padding: 0 2px; }
 
@@ -79,6 +80,7 @@ body.grid-mode .camp-name { white-space: normal !important; font-size: 14px !imp
 body.grid-mode .altitude-row, 
 body.grid-mode .tent-count-tag { display: none !important; }
 
+@media (min-width: 640px){.col-thumb{width:140px}}
 @media (min-width: 768px) {
     .brand-banner { aspect-ratio: 21/9; }
         #campBody, 
@@ -141,7 +143,7 @@ body.grid-mode .tent-count-tag { display: none !important; }
     margin-top: 10px; box-shadow: 0 -2px 10px rgba(0,0,0,0.05); 
 }
 .search-bar-row { display: flex; gap: 8px; align-items: center; margin-bottom: 10px; }
-#searchInput { flex: 1; padding: 10px 15px; border-radius: 20px; border: 1px solid #ccc; outline: none; font-size: 16px; min-width: 0; transition: border-color 0.2s ease, box-shadow 0.2s ease; }
+#searchInput { flex: 1; padding: 10px 15px 10px 38px; border-radius: 20px; border: 1px solid #ccc; outline: none; font-size: 16px; min-width: 0; transition: border-color 0.2s ease, box-shadow 0.2s ease; }
 #searchInput:focus { border-color: var(--primary); box-shadow: 0 0 5px rgba(45, 90, 39, 0.3); }
 .icon-btn { 
     width: 38px; height: 38px; flex-shrink: 0; border-radius: 50%; 
@@ -213,7 +215,24 @@ body.grid-mode .tent-count-tag { display: none !important; }
     .altitude-tag { font-size: 11px; }
 }
 
-.footer{padding:40px 20px;text-align:center;background:#f8faf8;border-top:1px solid #eee}.footer-big{font-size:20px;font-weight:bold;color:var(--primary);margin-bottom:8px}.footer-mid{font-size:15px;color:#444;margin-bottom:12px;letter-spacing:1px}.footer-small{font-size:12px;color:#888;letter-spacing:.5px}
+.footer{padding:40px 20px;text-align:center;background:#f8faf8;border-top:1px solid #eee}.footer-big{font-size:16px;font-weight:500;color:#000;margin-bottom:4px}.footer-mid{font-size:15px;color:#000;margin-bottom:4px}.footer-small{font-size:14px;color:#000}
+
+.count-badge{position:absolute;top:0;left:0;background:rgba(45,90,39,.7);color:#fff;font-size:11px;font-weight:bold;padding:2px 6px;border-radius:0 0 6px 0;z-index:3}
+.thumb-box::after{content:"WenCastle";position:absolute;right:5px;bottom:3px;color:var(--watermark-color);font-size:10px;font-weight:bold;z-index:3;text-shadow:0 1px 2px rgba(0,0,0,.4);pointer-events:none}
+.upcoming-thumb{width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:#e8f0e8;color:var(--primary);font-weight:bold}
+.status-badge{background:var(--coming-soon);color:#fff;font-size:11px;padding:2px 8px;border-radius:10px;margin-left:6px;vertical-align:middle}
+.video-overlay{position:fixed;inset:0;background:rgba(0,0,0,.88);display:none;z-index:4000;align-items:center;justify-content:center;padding:12px;box-sizing:border-box}
+.video-container{width:95%;max-width:800px;background:#111;border-radius:12px;overflow:hidden;box-shadow:0 10px 40px rgba(0,0,0,.5)}
+.video-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;color:#fff}
+#videoTitle{font-weight:bold;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.close-btn{cursor:pointer;color:#fff;background:rgba(255,255,255,.15);padding:5px 12px;border-radius:15px;font-size:13px;white-space:nowrap}
+#popup_player{width:100%;aspect-ratio:16/9;border:0;display:block;background:#000}
+.video-foot{padding:10px 14px;text-align:center}
+#ytOpenLink{display:inline-block;background:#ff0000;color:#fff;text-decoration:none;font-weight:bold;padding:8px 18px;border-radius:20px;font-size:14px}
+.update-row{display:flex;align-items:center;gap:8px;margin-top:8px;flex-wrap:wrap}
+#updateBtn{background:#fff;color:var(--primary);border:1px solid #d0ddd0;border-radius:15px;padding:6px 12px;font-size:12px;font-weight:bold;cursor:pointer;margin-left:auto}
+#updateTime{font-size:11px;color:#777}
+.main-photo-wrapper{display:flex;align-items:center;justify-content:center;flex:1;min-height:0;width:100%}
 </style></head>
 <body>
     <div class="rainbow-line"></div>
@@ -226,22 +245,22 @@ body.grid-mode .tent-count-tag { display: none !important; }
 
         <div class="search-container">
             <div class="search-bar-row">
-                <input type="text" id="searchInput" onkeyup="if(window.searchTable) searchTable()" placeholder="🔍 搜尋">
+                <span style="position:relative;flex:1;display:flex;min-width:0"><span style="position:absolute;left:14px;top:50%;transform:translateY(-50%);color:#999;font-size:17px;pointer-events:none">⌕</span><input type="text" id="searchInput" onkeyup="if(window.searchTable) searchTable()" placeholder="搜尋"></span>
                 
                 <a href="https://www.facebook.com/share/1EQ3BSyzmy/" target="_blank" class="icon-btn">
-                    <i class="fab fa-facebook-f fb-ic"></i>
+                    <span style="color:#1877f2;font-weight:900;font-size:20px;font-family:Arial">f</span>
                 </a>
                 
                 <a href="https://www.youtube.com/@WenCastle" target="_blank" class="icon-btn">
-                    <i class="fab fa-youtube yt-ic"></i>
+                    <span style="background:#ff0000;color:#fff;width:26px;height:18px;border-radius:5px;display:flex;align-items:center;justify-content:center;font-size:10px">▶</span>
                 </a>
                 
                 <button class="icon-btn" onclick="toggleView()" style="color: var(--primary); font-size: 18px;">
-                    <i class="fas fa-images"></i>
+                    <span style="font-size:19px">▦</span>
                 </button>
 
                 <button class="icon-btn" onclick="reverseAll()" style="color: var(--primary); font-size: 18px; font-weight: bold;">
-                    ⇅
+                    ↕
                 </button>
             </div>
             
@@ -263,9 +282,10 @@ body.grid-mode .tent-count-tag { display: none !important; }
                 <div class="stat-item-small">2訪 <b><span id="stat-visit2">0</span></b> 次</div>
                 <div class="stat-item-small">3訪+ <b><span id="stat-visit3">0</span></b> 次</div>
             </div>
+            <div class="update-row"><button id="updateBtn" onclick="fetchCampData(true)">⟳ 更新</button><span id="updateTime"></span></div>
         </div>
 
-        <div id="campBody"></div>
+        <div id="campBody"></div><div id="emptyMsg" style="display:none;text-align:center;color:#888;padding:30px 10px">沒有符合搜尋或篩選的紀錄</div>
         
         <div class="playlist-card">
             <div class="playlist-header" onclick="togglePlaylist('camping')">
@@ -286,8 +306,9 @@ body.grid-mode .tent-count-tag { display: none !important; }
 
     <div id="videoOverlay" class="video-overlay" onclick="closeVid()">
         <div class="video-container" onclick="event.stopPropagation()">
-            <div class="close-btn" onclick="closeVid()">✕ 關閉</div>
-            <iframe id="popup_player" src="" allowfullscreen allow="autoplay"></iframe>
+            <div class="video-head"><span id="videoTitle">溫家堡露營影片</span><span class="close-btn" onclick="closeVid()">✕ 關閉</span></div>
+            <iframe id="popup_player" src="" title="YouTube 影片播放器" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"></iframe>
+            <div class="video-foot"><a id="ytOpenLink" href="https://www.youtube.com/@WenCastle" target="_blank" rel="noopener">在 YouTube 開啟</a></div>
         </div>
     </div>
 
@@ -363,19 +384,24 @@ function switchThumb(btn, vid) {
     }
 }
 
-function openVid(u) { 
-    const yt = parseYoutube(u); 
+function openVid(u, title) { 
+    const yt = parseYoutube(u);
     if(!yt) return; 
     const player = document.getElementById('popup_player');
     const overlay = document.getElementById('videoOverlay');
-    if (player) {
-        if (yt.isList) {
-            player.src = `https://www.youtube.com/embed/videoseries?list=${yt.id}&autoplay=1&loop=1`;
-        } else {
-            player.src = `https://www.youtube.com/embed/${yt.id}?autoplay=1`;
-        }
+    const titleEl = document.getElementById('videoTitle');
+    const linkEl = document.getElementById('ytOpenLink');
+    if (titleEl) titleEl.textContent = title || '溫家堡露營影片';
+    const origin = encodeURIComponent(location.origin);
+    if (yt.isList) {
+        player.src = `https://www.youtube.com/embed/videoseries?list=${yt.id}&autoplay=1&playsinline=1&rel=0&origin=${origin}`;
+        if (linkEl) linkEl.href = `https://www.youtube.com/playlist?list=${yt.id}`;
+    } else {
+        player.src = `https://www.youtube.com/embed/${yt.id}?autoplay=1&playsinline=1&rel=0&origin=${origin}`;
+        if (linkEl) linkEl.href = `https://www.youtube.com/watch?v=${yt.id}`;
     }
     if (overlay) overlay.style.display = 'flex'; 
+    document.body.style.overflow = 'hidden';
 }
 
 function closeVid() { 
@@ -383,6 +409,7 @@ function closeVid() {
     const overlay = document.getElementById('videoOverlay');
     if (player) player.src = ""; 
     if (overlay) overlay.style.display = 'none'; 
+    document.body.style.overflow = 'auto';
 }
 
 function openAlbum(linksText) {
@@ -565,11 +592,11 @@ window.onscroll = () => {
     if(btn) btn.style.display = (window.scrollY > 300) ? "flex" : "none"; 
 };
 
-async function fetchCampData() {
+async function fetchCampData(manual) {
     try {
         const urls=[sheetUrl1];
 
-        const responses = await Promise.all(urls.map(url => fetch(url)));
+        const responses = await Promise.all(urls.map(url => fetch(url + (manual ? '&t=' + Date.now() : ''), {cache:'no-store'})));
         const dataTexts = await Promise.all(responses.map(res => res.text()));
 
         const parseCsv = (text) => {
@@ -670,7 +697,7 @@ async function fetchCampData() {
                 const altV = parseInt(altitude);
                 const barColor = altV > 1000 ? "var(--high)" : (altV > 500 ? "var(--mid)" : "var(--low)");
                 const barWidth = Math.min((altV / 2000) * 100, 100);
-                altHtml = `<div class="altitude-row"><div class="alt-bar-fill" style="width:${barWidth}%; background:${barColor}; opacity:0.3;"></div><span class="altitude-tag">⛰️ ${altitude}m</span></div>`;
+                altHtml = `<div class="altitude-row"><div class="alt-bar-fill" style="width:${barWidth}%; background:${barColor}; opacity:0.3;"></div><span class="altitude-tag">⛰️ ${String(altitude).replace(/m$/i,'')}m</span></div>`;
             }
             let tentHtml = (tentCount && tentCount.trim() !== "") ? `<div class="tent-count-tag"><span>🏕️ 同行帳數：${tentCount} 帳</span></div>` : "";
 
@@ -708,12 +735,12 @@ async function fetchCampData() {
             if (!isUpcoming) {
                 if (v1 && v1.trim() !== "") {
                     let safeV1 = v1.replace(/'/g, "\\'").replace(/"/g, '&quot;');
-                    mainThumbAction = `onclick="openVid('${safeV1}')"`;
+                    mainThumbAction = `onclick="openVid('${safeV1}', '${name.replace(/'/g,"\\'")}')"`;
                 } else if (playlist && playlist.trim() !== "") {
                     const ytPl = parseYoutube(playlist);
                     const plTarget = ytPl ? (ytPl.listId || ytPl.id) : playlist;
                     let safePl = plTarget.replace(/'/g, "\\'").replace(/"/g, '&quot;');
-                    mainThumbAction = `onclick="openVid('${safePl}')"`;
+                    mainThumbAction = `onclick="openVid('${safePl}', '${name.replace(/'/g,"\\'")}')"`;
                 }
             }
 
@@ -796,6 +823,7 @@ async function fetchCampData() {
         }
 
         if(window.updateStats) updateStats();
+        const ut=document.getElementById('updateTime'); if(ut){const d=new Date(); ut.textContent='已於 '+d.getFullYear()+'年'+(d.getMonth()+1)+'月'+d.getDate()+'日 '+(d.getHours()<12?'上午':'下午')+((d.getHours()%12)||12)+':'+String(d.getMinutes()).padStart(2,'0')+' 更新';}
 
     } catch (e) {
         console.error("載入失敗：", e);
