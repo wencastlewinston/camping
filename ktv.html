@@ -144,8 +144,11 @@ function extractId(t){t=(t||"").trim();const m=t.match(/(?:youtube\.com\/(?:watc
 function fetchJson(u){const c=new AbortController();const h=setTimeout(()=>c.abort(),7000);return fetch(u,{signal:c.signal}).then(r=>{clearTimeout(h);if(!r.ok)throw 0;return r.json();});}
 async function searchYT(query){const q=encodeURIComponent(query);
  const piped=["pipedapi.kavin.rocks","pipedapi.adminforge.de","pipedapi.leptons.xyz"].map(h=>fetchJson("https://"+h+"/search?q="+q+"&filter=videos").then(d=>{const it=(d.items||[]).map(x=>{const id=extractId(x.url||"");return id?{id,title:x.title||"",author:x.uploaderName||"",duration:x.duration||0}:null;}).filter(Boolean);if(!it.length)throw 0;return it;}));
- const inv=["inv.nadeko.net","invidious.nerdvpn.de","yt.artemislena.eu"].map(h=>fetchJson("https://"+h+"/api/v1/search?q="+q+"&type=video").then(d=>{const it=(Array.isArray(d)?d:[]).filter(x=>x.type==="video").map(x=>({id:x.videoId,title:x.title||"",author:x.author||"",duration:x.lengthSeconds||0}));if(!it.length)throw 0;return it;}));
- return Promise.any([...piped,...inv]);}
+ const inv=["yt.chocolatemoo53.com","y.com.sb","inv.nadeko.net","invidious.nerdvpn.de"].map(h=>fetchJson("https://"+h+"/api/v1/search?q="+q+"&type=video").then(d=>{const it=(Array.isArray(d)?d:[]).filter(x=>x.type==="video").map(x=>({id:x.videoId,title:x.title||"",author:x.author||"",duration:x.lengthSeconds||0}));if(!it.length)throw 0;return it;}));
+ try{return await Promise.any([...inv,...piped]);}catch(e){
+  const list=await fetchJson("https://api.invidious.io/instances.json?sort_by=health");
+  const hosts=(Array.isArray(list)?list:[]).map(x=>x[1]).filter(x=>x&&x.type==="https"&&x.api&&x.cors).map(x=>x.uri.replace(/^https?:\/\//,"").replace(/\/$/,"")).slice(0,6);
+  return Promise.any(hosts.map(h=>fetchJson("https://"+h+"/api/v1/search?q="+q+"&type=video").then(d=>{const it=(Array.isArray(d)?d:[]).filter(x=>x.type==="video").map(x=>({id:x.videoId,title:x.title||"",author:x.author||"",duration:x.lengthSeconds||0}));if(!it.length)throw 0;return it;})));}}
 async function doSearch(raw,queryOverride){raw=(raw||"").trim();if(!raw)return;const id=extractId(raw);
  if(id){let title="YouTube 影片";try{const d=await fetchJson("https://www.youtube.com/oembed?url="+encodeURIComponent("https://www.youtube.com/watch?v="+id)+"&format=json");title=d.title||title;}catch(e){}
   play({id,title,author:""});return;}
@@ -192,7 +195,7 @@ function bindCards(){const L=lists();
  document.querySelectorAll("[data-insert]").forEach(el=>el.onclick=()=>{const s=queue.splice(+el.dataset.insert,1)[0];LS.set("queue",queue);syncBadges();play(s);});}
 function toggleFav(s){if(isFav(s.id)){favs=favs.filter(f=>f.id!==s.id);toast("已取消收藏");}else{favs=[{...s,playCount:s.playCount||0},...favs];toast("已加入歌單 ❤️");}LS.set("fav",favs);syncBadges();renderView();updateFavBtn();}
 function play(s){if(!s)return;nowPlaying=s;playing=true;speedIdx=0;$("#speedBtn").textContent="速度 1x";$("#ppBtn").textContent="⏸ 暫停";
- $("#frame").innerHTML='<iframe id="ytFrame" src="https://www.youtube-nocookie.com/embed/'+s.id+'?autoplay=1&rel=0&playsinline=1&enablejsapi=1" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>';
+ $("#frame").innerHTML='<iframe id="ytFrame" src="https://www.youtube.com/embed/'+s.id+'?autoplay=1&rel=0&playsinline=1&enablejsapi=1&origin='+encodeURIComponent(location.origin)+'" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen" allowfullscreen></iframe>';
  $("#pTitle").textContent="🔴 "+(s.title||"");$("#pMeta").textContent=(s.author||"")+(s.duration?"・"+fmt(s.duration):"")+"・待播還有 "+queue.length+" 首";
  $("#pYt").href="https://www.youtube.com/watch?v="+s.id;$("#player").classList.add("open");$("#mini").style.display="none";updateFavBtn();
  history=[s,...history.filter(h=>h.id!==s.id)].slice(0,50);LS.set("history",history);
