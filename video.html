@@ -1,25 +1,156 @@
-<!DOCTYPE html><html lang="zh-TW"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>溫家堡影片牆</title>
-<style>*{box-sizing:border-box}body{margin:0;font-family:system-ui,"Noto Sans TC",sans-serif;background:#f7ead8;color:#3b2416;padding-bottom:84px}.banner{width:100%;display:block}.bar{display:flex;gap:8px;align-items:center;padding:12px 14px}.bar input{flex:1;min-width:0;height:40px;border:2px solid #e8a15c;border-radius:999px;padding:0 14px;font-size:15px;background:#fffaf2}.icon{width:44px;height:44px;border:0;border-radius:14px;background:#fff;font-size:20px}.avatar{width:44px;height:44px;border-radius:50%;background:#f4a261;color:#fff;display:grid;place-items:center;font-weight:800}.card{background:#fff7ea;margin:0 12px 16px;padding:16px;border-radius:24px}h2{margin:0 0 12px}.cats{display:flex;gap:10px;overflow-x:auto;padding-bottom:6px}.cat{flex:0 0 104px;border:0;border-radius:20px;padding:16px 8px;font-weight:700;cursor:pointer}.cat small{display:block;margin-top:6px;font-weight:400}.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:0 14px}.vid{background:#fff;border-radius:18px;overflow:hidden;cursor:pointer}.vid img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block}.vid div{padding:10px}.vid b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:14px}.vid span{font-size:12px;color:#8a6a55}.heart{float:right;border:0;background:none;font-size:18px}nav{position:fixed;left:12px;right:12px;bottom:10px;background:#fff7ea;border-radius:28px;display:flex;justify-content:space-around;padding:10px;box-shadow:0 4px 20px #0002}nav button{border:0;background:none;font-size:13px}nav b{display:block;font-size:20px}.on{color:#e76f1f}#player{position:fixed;inset:0;background:#000c;display:none;place-items:center;z-index:9}#player iframe{width:94vw;aspect-ratio:16/9;border:0}#player button{position:absolute;top:18px;right:18px;font-size:18px;border-radius:999px;border:0;padding:8px 14px}.head{padding:0 16px 10px}</style></head>
-<body><img class="banner" src="video-banner.svg" alt="溫家堡影片牆">
-<div class="bar"><input id="q" placeholder="搜尋影片、地點、日期…"><button class="icon" onclick="document.getElementById('q').focus()">🔍</button><div class="avatar">溫</div></div>
-<section class="card"><h2>分類瀏覽 ✨</h2><div class="cats" id="cats"></div></section>
-<div class="head"><h2>▶ YouTube 家庭影片・最新上傳</h2><span id="count">載入中…</span></div>
-<main class="grid" id="grid"></main>
-<nav><button class="on" onclick="setCat('')"><b>⌂</b>首頁</button><button onclick="document.querySelector('.card').scrollIntoView()"><b>▦</b>分類</button><button onclick="randomPlay()"><b>⤨</b>隨機播</button><button onclick="showFav()"><b>♡</b>收藏</button><button onclick="alert('溫士頓+玉鳳+瑄寶+饅頭+布丁=溫家堡')"><b>○</b>我的</button></nav>
-<div id="player"><button onclick="closeP()">✕ 關閉</button><iframe id="frame" allowfullscreen allow="autoplay"></iframe></div>
+<!DOCTYPE html>
+<html lang="zh-TW"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>溫家堡影片牆</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#fdf3e0;--surface:#fffaf0;--card:#fffdf7;--text:#4a3226;--dim:#a08a76;--border:#f3e3c8;--accent:#f08c2e;--accent-deep:#e07b1f;--peach:#ffd9b3}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:"Noto Sans TC",system-ui,-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;background:var(--bg);color:var(--text);padding-bottom:104px}
+button,input{font:inherit;color:inherit}button{cursor:pointer}
+.wrap{max-width:1280px;margin:auto}
+.banner{display:block;width:100%;aspect-ratio:2/1;object-fit:cover}
+@media(min-width:640px){.banner{border-radius:28px;margin-top:12px}.wrap{padding:0 24px}}
+header{position:sticky;top:0;z-index:30;background:rgba(253,243,224,.95);backdrop-filter:blur(8px)}
+.bar{display:flex;justify-content:flex-end;align-items:center;gap:10px;padding:12px 16px 8px}
+.searchbox{position:relative;flex:1;min-width:0}
+@media(min-width:640px){.searchbox{flex:0 0 288px}}
+.searchbox input{width:100%;height:40px;border:1px solid var(--border);border-radius:999px;background:var(--card);padding:0 36px 0 16px;font-size:14px;outline:none;box-shadow:0 4px 14px rgba(180,130,70,.12)}
+.searchbox input:focus{border-color:var(--accent)}
+.searchbox input::placeholder{color:var(--dim)}
+.clear{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:32px;height:32px;border:0;border-radius:50%;background:none;color:var(--dim);display:none}
+.iconbtn{width:40px;height:40px;flex:0 0 40px;border:0;border-radius:16px;background:var(--card);box-shadow:0 4px 14px rgba(180,130,70,.18);font-size:19px;font-weight:900}
+.avatar{width:40px;height:40px;flex:0 0 40px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(#ffd9b3,#ffb98a);color:#8a5a33;font-weight:900;box-shadow:0 0 0 2px #fff}
+main{padding:4px 16px 32px}
+.panel{background:var(--surface);border-radius:28px;padding:16px;box-shadow:0 6px 24px rgba(180,130,70,.10)}
+.panelhead{display:flex;justify-content:space-between;align-items:center}
+h2{margin:0;font-size:22px;font-weight:900}.spark{color:var(--accent)}
+.favhead{border:0;background:none;font-size:24px;color:#d8c3a5}.favhead.on{color:#ec7d99}
+.cats{display:flex;gap:10px;overflow-x:auto;padding:12px 0 4px;scrollbar-width:none}.cats::-webkit-scrollbar{display:none}
+.cat{flex:0 0 76px;border:0;border-radius:22px;padding:12px 8px;display:flex;flex-direction:column;align-items:center;gap:4px;transition:transform .15s}
+.cat:active{transform:scale(.95)}.cat .ic{font-size:25px;line-height:1.15}.cat b{font-size:13px;line-height:1.25}.cat small{font-size:11px;color:var(--dim)}
+.cat.active{box-shadow:0 8px 20px rgba(240,140,46,.35)}.cat.active b,.cat.active small{color:#fff}.cat.active small{opacity:.85}
+.section{display:flex;align-items:center;gap:8px;margin-top:24px}
+.yt{width:36px;height:24px;flex:0 0 36px;border-radius:7px;background:#ff0000;color:#fff;display:grid;place-items:center;font-size:12px}
+.section h2{font-size:17px;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.allbtn{border:0;background:none;color:var(--accent-deep);font-weight:700;font-size:15px}
+.meta{display:flex;justify-content:space-between;align-items:center;margin:6px 0 12px;color:var(--dim);font-size:13px}
+.round{width:36px;height:36px;border:0;border-radius:50%;background:var(--card);box-shadow:0 3px 10px rgba(180,130,70,.15);font-weight:900}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:20px 12px}
+@media(min-width:640px){.grid{grid-template-columns:repeat(3,1fr);gap:24px 16px}}
+@media(min-width:1024px){.grid{grid-template-columns:repeat(4,1fr)}}
+@media(min-width:1280px){.grid{grid-template-columns:repeat(5,1fr)}}
+.vid{min-width:0}.thumb{position:relative;display:block;width:100%;aspect-ratio:16/9;border:0;padding:0;overflow:hidden;border-radius:20px;background:#f7e8cf;box-shadow:0 6px 18px rgba(150,100,50,.16);transition:transform .15s}
+.thumb:active{transform:scale(.98)}.thumb img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .3s}.thumb:hover img{transform:scale(1.05)}
+.playmark{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:44px;height:44px;border-radius:50%;background:rgba(0,0,0,.45);color:#fff;display:grid;place-items:center;opacity:0;transition:opacity .2s;backdrop-filter:blur(4px)}
+.thumb:hover .playmark{opacity:1}
+.part{position:absolute;right:8px;bottom:8px;background:rgba(0,0,0,.65);color:#fff;border-radius:999px;padding:2px 8px;font-size:11px;font-weight:700}
+.vid h3{margin:10px 0 0;font-size:15px;font-weight:700;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.sub{display:flex;align-items:center;gap:4px;margin-top:4px;color:var(--dim);font-size:13px}
+.sub span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.heart{width:32px;height:32px;flex:0 0 32px;border:0;border-radius:50%;background:none;color:#d8c3a5;font-size:20px}.heart.on{color:#ec7d99}
+.more{display:block;margin:32px auto 0;border:0;border-radius:999px;background:var(--card);padding:12px 28px;font-size:14px;font-weight:700;box-shadow:0 4px 14px rgba(180,130,70,.18)}
+.empty{padding:80px 16px;text-align:center;color:var(--dim);font-size:14px}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:30;background:rgba(255,253,247,.97);border-radius:28px 28px 0 0;box-shadow:0 -8px 30px rgba(180,130,70,.18);backdrop-filter:blur(8px);padding-bottom:env(safe-area-inset-bottom)}
+nav .inner{max-width:576px;margin:auto;display:grid;grid-template-columns:repeat(5,1fr);align-items:end;padding:8px 8px}
+nav button{position:relative;border:0;background:none;color:#8a7460;font-size:13px;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 0}
+nav button .nic{font-size:23px;line-height:1.1}nav button.on{color:var(--accent-deep)}
+.shuffle{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(#ffb25e,var(--accent));color:#fff;font-size:24px;transform:translateY(-8px);box-shadow:0 8px 20px rgba(240,140,46,.45)}
+.badge{position:absolute;top:0;right:calc(50% - 22px);background:#ec7d99;color:#fff;border-radius:999px;padding:0 6px;font-size:10px}
+.sheetbg{position:fixed;inset:0;z-index:40;background:rgba(74,50,38,.45);display:none;align-items:flex-end}
+.sheet{width:100%;background:var(--surface);border-radius:28px 28px 0 0;padding:20px 20px calc(20px + env(safe-area-inset-bottom))}
+.sheetgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:16px}
+@media(min-width:640px){.sheetgrid{grid-template-columns:repeat(4,1fr)}}
+.sheetgrid .cat{flex:none;width:100%}
+#player{position:fixed;inset:0;z-index:50;background:rgba(43,29,20,.97);display:none;flex-direction:column;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+.playerinner{width:100%;max-width:1024px;margin:auto;padding:16px;display:flex;flex-direction:column;justify-content:center;flex:1;min-height:0}
+.framebox{overflow:hidden;border-radius:24px;background:#000;box-shadow:0 20px 50px rgba(0,0,0,.5);outline:1px solid rgba(255,255,255,.1)}
+.framebox iframe{display:block;width:100%;aspect-ratio:16/9;border:0}
+.ptitle{display:flex;justify-content:space-between;gap:12px;margin-top:16px}
+.ptitle h2{color:#fff6e8;font-size:16px;line-height:1.4}.ptitle p{margin:4px 0 0;color:#d8c3a5;font-size:13px}
+.pactions{display:flex;gap:8px;flex:0 0 auto}.pbtn{height:40px;border:1px solid rgba(255,255,255,.25);border-radius:999px;background:none;color:#fff;padding:0 14px;text-decoration:none;display:grid;place-items:center;font-size:13px}
+.pbtn.heartp{width:40px;padding:0;font-size:19px}.pbtn.on{color:#ec7d99}
+.pnav{display:flex;gap:8px;margin-top:16px}.pnav button{height:44px;border:1px solid rgba(255,255,255,.25);border-radius:999px;background:none;color:#fff;font-size:14px;font-weight:700}
+.pnav .step{flex:1}.pnav .rand{width:44px;flex:0 0 44px;border:0;background:var(--accent);font-size:20px}
+.close{position:absolute;right:16px;top:calc(16px + env(safe-area-inset-top));width:40px;height:40px;border:0;border-radius:50%;background:rgba(255,255,255,.1);color:#fff;font-size:18px;z-index:2}
+</style></head>
+<body>
+<div class="wrap"><img class="banner" src="video-banner.svg" alt="溫家堡影片牆橫幅：溫家堡一家四口卡通插畫"></div>
+<header><div class="wrap bar">
+<div class="searchbox"><input id="q" placeholder="搜尋影片、地點、日期…" aria-label="搜尋影片"><button class="clear" id="clear" aria-label="清除搜尋">✕</button></div>
+<button class="iconbtn" onclick="document.getElementById('q').focus()" aria-label="搜尋影片">⌕</button><span class="avatar">溫</span>
+</div></header>
+<main class="wrap">
+<section class="panel"><div class="panelhead"><h2>分類瀏覽 <span class="spark">✦</span></h2><button class="favhead" id="favhead" onclick="toggleFavOnly()" aria-label="看我的收藏">♡</button></div><div class="cats" id="cats"></div></section>
+<div class="section"><span class="yt">▶</span><h2 id="sectitle">YouTube 家庭影片・最新上傳</h2><button class="allbtn" id="allbtn" style="display:none" onclick="goHome()">查看全部 &gt;</button></div>
+<div class="meta"><span id="count">載入中…</span><button class="round" id="sortbtn" onclick="toggleSort()" aria-label="切換排序">⇅</button></div>
+<div class="grid" id="grid"></div><div class="empty" id="empty" style="display:none"></div>
+<button class="more" id="more" style="display:none" onclick="shown+=60;render()">載入更多</button>
+</main>
+<nav><div class="inner">
+<button id="navhome" class="on" onclick="goHome()"><span class="nic">⌂</span>首頁</button>
+<button id="navcat" onclick="openSheet()"><span class="nic">▦</span>分類</button>
+<button onclick="randomPlay()"><span class="shuffle">⤨</span>隨機播</button>
+<button id="navfav" onclick="toggleFavOnly()"><span class="nic">♡</span>收藏<span class="badge" id="favbadge" style="display:none"></span></button>
+<button onclick="alert('溫士頓+玉鳳+瑄寶+饅頭+布丁=溫家堡')"><span class="nic">○</span>我的</button>
+</div></nav>
+<div class="sheetbg" id="sheetbg" onclick="if(event.target==this)closeSheet()"><div class="sheet"><div class="panelhead"><h2>分類瀏覽 <span class="spark">✦</span></h2><button class="round" onclick="closeSheet()">✕</button></div><div class="sheetgrid" id="sheetcats"></div></div></div>
+<div id="player" role="dialog" aria-modal="true"><button class="close" onclick="closeP()" aria-label="關閉播放">✕</button>
+<div class="playerinner"><div class="framebox"><iframe id="frame" title="影片播放" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></div>
+<div class="ptitle"><div><h2 id="ptitle"></h2><p id="pmeta"></p></div><div class="pactions"><button class="pbtn heartp" id="pfav" onclick="toggleFav(current().id,true)">♡</button><a class="pbtn" id="pyt" target="_blank" rel="noreferrer">YouTube ↗</a></div></div>
+<div class="pnav"><button class="step" onclick="step(-1)">‹ 上一支</button><button class="rand" onclick="randomPlay()" aria-label="隨機播一支">⤨</button><button class="step" onclick="step(1)">下一支 ›</button></div>
+</div></div>
 <script>
 const PUB="https://docs.google.com/spreadsheets/d/e/2PACX-1vSU8nSVvI4rNFr0HXt6UN7rLp138Af8JuBkzEuzOX8FT75hJpoNE9UecJ-w1iAzLHGXbz3uo1-vpKwu/pub?single=true&output=csv&gid=";
-const CATS=[["露營足跡",720852657,"#b7e4c7","⛺"],["友情歲月",336172147,"#bde0fe","🍻"],["台越家庭",1540143863,"#ffc8dd","🏠"],["台越夫妻",1645964765,"#ffcfd2","💑"],["溫家堡主",179136893,"#cdb4db","🙋"],["堡主夫人",1493701320,"#f1c0e8","👩‍🍳"],["瑄寶姊姊",374414481,"#ffafcc","👧"],["饅頭弟弟",1825628599,"#a2d2ff","👦"],["溫家姊弟",1455218982,"#caffbf","👧👦"],["溫家旋律",383617265,"#fdffb6","🎵"],["同濟公益",905499798,"#ffd6a5","🌟"]];
-let all=[],cat="",favOnly=false,favs=new Set(JSON.parse(localStorage.getItem("wcb-favs")||"[]"));
+const CATS=[["全部","","#ffd9b3","#f6a24b","⌂"],["露營足跡",720852657,"#d9efc4","#8fbf5f","⛺"],["友情歲月",336172147,"#cfe8f7","#5fa8d3","👥"],["台越家庭",1540143863,"#fbd9e0","#ec7d99","♡"],["台越夫妻",1645964765,"#fce9b8","#e3ac3c","✦"],["溫家堡主",179136893,"#ffe3c2","#f08c2e","♛"],["堡主夫人",1493701320,"#fde3d3","#ef9a6c","👩‍🍳"],["瑄寶姊姊",374414481,"#fbd3e4","#e87bab","🌸"],["饅頭弟弟",1825628599,"#d3e6fb","#6c9fe8","🚀"],["溫家姊弟",1455218982,"#e2d8f7","#9a7fd4","🧩"],["溫家旋律",383617265,"#ddd3f5","#8b6fd8","♪"],["同濟公益",905499798,"#fbe7b2","#e0a83e","★"]];
+let all=[],cat="",favOnly=false,newest=true,shown=60,filtered=[],curIdx=-1;
+let favs=new Set(JSON.parse(localStorage.getItem("wencastle-video-wall-favorites")||localStorage.getItem("wcb-favs")||"[]"));
+const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function parseCSV(t){let rows=[],r=[],c="",q=false;for(let i=0;i<t.length;i++){let ch=t[i];if(q){if(ch=='"'&&t[i+1]=='"'){c+='"';i++}else if(ch=='"')q=false;else c+=ch}else if(ch=='"')q=true;else if(ch==","){r.push(c);c=""}else if(ch=="\n"){r.push(c);rows.push(r);r=[];c=""}else if(ch!="\r")c+=ch}if(c||r.length){r.push(c);rows.push(r)}return rows}
-async function load(){let texts=await Promise.all(CATS.map(c=>fetch(PUB+c[1]).then(r=>r.text())));texts.forEach((t,i)=>{parseCSV(t).slice(1).forEach(cols=>{let title=cols[3]||""; [cols[4],cols[5],cols[6]].forEach((id,j)=>{id=(id||"").trim();if(id)all.push({id,title:title+(j?" ("+(j+1)+")":""),date:cols[2]||"",cat:CATS[i][0],loc:cols[10]||""})})})});all.sort((a,b)=>b.date.localeCompare(a.date));renderCats();render()}
-function renderCats(){let h=`<button class="cat" style="background:#f4a261" onclick="setCat('')">⌂ 全部<small>${all.length} 支</small></button>`;CATS.forEach(c=>{let n=all.filter(v=>v.cat==c[0]).length;h+=`<button class="cat" style="background:${c[2]}" onclick="setCat('${c[0]}')">${c[3]} ${c[0]}<small>${n} 支</small></button>`});cats.innerHTML=h}
-function setCat(c){cat=c;favOnly=false;render();window.scrollTo(0,0)}
-function showFav(){favOnly=true;render()}
-function render(){let q=document.getElementById("q").value.trim();let list=all.filter(v=>(!cat||v.cat==cat)&&(!favOnly||favs.has(v.id))&&(!q||(v.title+v.date+v.loc+v.cat).includes(q)));count.textContent=list.length+" 支影片";grid.innerHTML=list.map(v=>`<article class="vid" onclick="play('${v.id}')"><img loading="lazy" src="https://i.ytimg.com/vi/${v.id}/hqdefault.jpg"><div><button class="heart" onclick="event.stopPropagation();toggleFav('${v.id}')">${favs.has(v.id)?"♥":"♡"}</button><b>${v.title}</b><span>${v.date}・${v.cat} ${v.loc}</span></div></article>`).join("")}
-function toggleFav(id){favs.has(id)?favs.delete(id):favs.add(id);localStorage.setItem("wcb-favs",JSON.stringify([...favs]));render()}
-function play(id){frame.src="https://www.youtube.com/embed/"+id+"?autoplay=1";player.style.display="grid"}
-function closeP(){frame.src="";player.style.display="none"}
-function randomPlay(){if(all.length)play(all[Math.floor(Math.random()*all.length)].id)}
-document.getElementById("q").addEventListener("input",render);load().catch(()=>count.textContent="載入失敗，請重新整理");
+function dateVal(s){let p=String(s).split(/[./-]/).map(x=>parseInt(x,10));if(!p[0])return 0;let y=p[0]<1000?p[0]+1911:p[0];return new Date(y,(p[1]||1)-1,p[2]||1).getTime()}
+function dispDate(s){let t=dateVal(s);if(!t)return s;let d=new Date(t);return d.getFullYear()+"/"+(d.getMonth()+1)+"/"+d.getDate()}
+async function load(){let texts=await Promise.all(CATS.slice(1).map(c=>fetch(PUB+c[1]).then(r=>r.text())));
+texts.forEach((t,i)=>{parseCSV(t).slice(1).forEach(cols=>{let ids=[cols[4],cols[5],cols[6]].map(x=>(x||"").trim()).filter(Boolean);
+ids.forEach((id,j)=>all.push({id,title:cols[3]||"",date:cols[2]||"",cat:CATS[i+1][0],loc:cols[10]||"",part:j+1,total:ids.length}))})});
+renderCats();render()}
+function catBtn(c){let name=c[0]=="全部"?"":c[0],n=name?all.filter(v=>v.cat==name).length:all.length,active=cat==name&&!favOnly;
+return `<button class="cat ${active?"active":""}" style="background:${active?c[3]:c[2]}" onclick="setCat('${name}')"><span class="ic">${c[4]}</span><b>${c[0]}</b><small>${n} 支</small></button>`}
+function renderCats(){$("cats").innerHTML=CATS.map(catBtn).join("");$("sheetcats").innerHTML=CATS.map(catBtn).join("")}
+function setCat(c){cat=c;favOnly=false;shown=60;closeSheet();renderCats();render()}
+function goHome(){cat="";favOnly=false;$("q").value="";shown=60;renderCats();render();window.scrollTo({top:0,behavior:"smooth"})}
+function toggleFavOnly(){favOnly=!favOnly;shown=60;renderCats();render();window.scrollTo({top:0,behavior:"smooth"})}
+function toggleSort(){newest=!newest;render()}
+function openSheet(){$("sheetbg").style.display="flex"}function closeSheet(){$("sheetbg").style.display="none"}
+function render(){let q=$("q").value.trim().toLowerCase();$("clear").style.display=q?"block":"none";
+filtered=all.filter(v=>(!cat||v.cat==cat)&&(!favOnly||favs.has(v.id))&&(!q||(v.title+" "+v.date+" "+v.loc+" "+v.cat).toLowerCase().includes(q)));
+filtered.sort((a,b)=>newest?dateVal(b.date)-dateVal(a.date):dateVal(a.date)-dateVal(b.date));
+$("count").textContent=filtered.length+" 支影片";
+$("sectitle").textContent=favOnly?"我的收藏":q?"搜尋結果":cat?cat+"・"+(newest?"最新在前":"最舊在前"):"YouTube 家庭影片・"+(newest?"最新上傳":"最早上傳");
+$("allbtn").style.display=(cat||q||favOnly)?"block":"none";
+$("favhead").className="favhead"+(favOnly?" on":"");$("favhead").textContent=favOnly?"♥":"♡";
+$("navhome").className=(!cat&&!q&&!favOnly)?"on":"";$("navcat").className=cat?"on":"";$("navfav").className=favOnly?"on":"";
+$("favbadge").style.display=favs.size?"block":"none";$("favbadge").textContent=favs.size;
+$("grid").innerHTML=filtered.slice(0,shown).map((v,i)=>`<article class="vid">
+<button class="thumb" onclick="play(${i})" aria-label="播放 ${esc(v.title)}"><img loading="lazy" src="https://i.ytimg.com/vi/${v.id}/hqdefault.jpg" alt=""><span class="playmark">▶</span>${v.total>1?`<span class="part">第 ${v.part}/${v.total} 集</span>`:""}</button>
+<h3>${esc(v.title)}</h3><div class="sub"><span>${esc(dispDate(v.date))}・${esc(v.cat)}${v.loc?"・"+esc(v.loc):""}</span>
+<button class="heart ${favs.has(v.id)?"on":""}" onclick="toggleFav('${v.id}')" aria-label="收藏">${favs.has(v.id)?"♥":"♡"}</button></div></article>`).join("");
+$("empty").style.display=filtered.length?"none":"block";
+$("empty").textContent=favOnly?"還沒有收藏，點影片右下角的愛心就能收藏喔。":"找不到符合的影片，換個關鍵字或分類看看。";
+$("more").style.display=shown<filtered.length?"block":"none";
+$("more").textContent="載入更多（還有 "+(filtered.length-shown)+" 支）"}
+function toggleFav(id,keep){favs.has(id)?favs.delete(id):favs.add(id);localStorage.setItem("wencastle-video-wall-favorites",JSON.stringify([...favs]));render();if(keep)syncPlayer()}
+function current(){return filtered[curIdx]}
+function play(i){curIdx=i;syncPlayer();$("player").style.display="flex";document.body.style.overflow="hidden"}
+function syncPlayer(){let v=current();if(!v)return;$("frame").src="https://www.youtube.com/embed/"+v.id+"?autoplay=1&rel=0";
+$("ptitle").textContent=v.title+(v.total>1?"　第 "+v.part+"/"+v.total+" 集":"");
+$("pmeta").textContent=dispDate(v.date)+"・"+v.cat+(v.loc?"・"+v.loc:"")+"・第 "+(curIdx+1)+"/"+filtered.length+" 支";
+$("pyt").href="https://www.youtube.com/watch?v="+v.id;
+$("pfav").textContent=favs.has(v.id)?"♥":"♡";$("pfav").className="pbtn heartp"+(favs.has(v.id)?" on":"")}
+function closeP(){$("frame").src="";$("player").style.display="none";document.body.style.overflow=""}
+function step(d){if(!filtered.length)return;play((curIdx+d+filtered.length)%filtered.length)}
+function randomPlay(){let pool=filtered.length?filtered:all;if(!pool.length)return;if(pool===all){filtered=all.slice()}play(Math.floor(Math.random()*filtered.length))}
+$("q").addEventListener("input",()=>{shown=60;render()});
+$("clear").onclick=()=>{$("q").value="";shown=60;render();$("q").focus()};
+document.addEventListener("keydown",e=>{if($("player").style.display!="flex")return;if(e.key=="Escape")closeP();if(e.key=="ArrowRight")step(1);if(e.key=="ArrowLeft")step(-1)});
+load().catch(()=>{$("count").textContent="載入失敗，請重新整理"});
 </script></body></html>
