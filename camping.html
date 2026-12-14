@@ -1,65 +1,807 @@
-<!DOCTYPE html><html lang="zh-TW"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>WenCastle Camping｜溫家堡露營足跡</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
-<style>
-:root{--bg:#eef6ec;--card:#fffdf7;--text:#2f4630;--dim:#7a8b7a;--border:#d8e8d2;--accent:#2e7d32;--accent2:#f08c2e}
-*{box-sizing:border-box}body{margin:0;font-family:"Noto Sans TC",system-ui,sans-serif;background:var(--bg);color:var(--text)}
-.wrap{max-width:1100px;margin:auto;padding:0 16px 48px}
-header{padding:28px 0 8px;text-align:center}h1{margin:0;font-size:clamp(28px,6vw,44px);font-weight:900;color:var(--accent)}
-.sub{color:var(--dim);margin:6px 0 0;font-weight:700}
-.bar{position:sticky;top:0;z-index:20;background:rgba(238,246,236,.95);backdrop-filter:blur(8px);padding:12px 0;display:flex;gap:8px;flex-wrap:wrap}
-.bar input,.bar select{height:42px;border:1px solid var(--border);border-radius:999px;background:var(--card);padding:0 14px;font:inherit;outline:none}
-.bar input{flex:1;min-width:160px}.count{color:var(--dim);font-weight:700;margin:4px 2px 14px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px}
-.card{background:var(--card);border:1px solid var(--border);border-radius:20px;overflow:hidden;box-shadow:0 6px 18px rgba(46,125,50,.10)}
-.thumb{position:relative;aspect-ratio:16/9;background:#cfe3c8;cursor:pointer}.thumb img{width:100%;height:100%;object-fit:cover;display:block}
-.badge{position:absolute;left:10px;top:10px;background:var(--accent);color:#fff;font-weight:900;padding:4px 10px;border-radius:999px;font-size:13px}
-.play{position:absolute;inset:0;display:grid;place-items:center;font-size:44px;color:#fff;text-shadow:0 2px 12px rgba(0,0,0,.5)}
-.body{padding:14px}.title{font-weight:900;font-size:17px;line-height:1.4}.meta{color:var(--dim);font-size:13px;margin-top:6px;line-height:1.7}
-.eps{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}.eps button{border:0;background:#e3f0dd;color:var(--accent);font-weight:900;border-radius:999px;padding:6px 12px;cursor:pointer}
-.eps button.on{background:var(--accent);color:#fff}
-.empty{text-align:center;color:var(--dim);padding:48px 0;font-weight:700}
-.overlay{position:fixed;inset:0;background:#1d140f;z-index:50;display:none;flex-direction:column}
-.overlay.open{display:flex}.ovbar{display:flex;align-items:center;gap:10px;padding:14px;color:#fff}
-.ovbar b{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.ovbar button,.ovbar a{border:0;background:#3a2a20;color:#fff;border-radius:999px;padding:8px 14px;text-decoration:none;font-weight:700;cursor:pointer}
-.frame{flex:1;display:grid;place-items:center;padding:0 12px 20px}.frame iframe{width:min(1100px,100%);aspect-ratio:16/9;border:0;border-radius:16px;background:#000}
-footer{text-align:center;color:var(--dim);padding:28px 0 8px;font-size:13px}
-</style></head><body><div class="wrap">
-<header><h1>⛺ WenCastle Camping</h1><p class="sub">溫家堡露營足跡</p></header>
-<div class="bar"><input id="q" type="search" placeholder="搜尋營地…"><select id="year"><option value="">全部年份</option></select><select id="region"><option value="">全部地區</option></select></div>
-<div class="count" id="count">載入中…</div><div class="grid" id="grid"></div><div class="empty" id="empty" hidden>沒有符合的露營紀錄</div>
-<footer>溫士頓＋玉鳳＋瑄寶＋饅頭＋布丁＝溫家堡</footer></div>
-<div class="overlay" id="ov"><div class="ovbar"><b id="ovt"></b><a id="ovyt" target="_blank" rel="noopener">在 YouTube 開啟</a><button id="ovclose">關閉 ✕</button></div><div class="frame" id="frame"></div></div>
-<script>
-const PUB="https://docs.google.com/spreadsheets/d/e/2PACX-1vSU8nSVvI4rNFr0HXt6UN7rLp138Af8JuBkzEuzOX8FT75hJpoNE9UecJ-w1iAzLHGXbz3uo1-vpKwu/pub?single=true&output=csv&gid=720852657";
-let rows=[];
-function parseCSV(t){const out=[];let r=[],c="",q=false;for(let i=0;i<t.length;i++){const ch=t[i];if(q){if(ch=='"'){if(t[i+1]=='"'){c+='"';i++}else q=false}else c+=ch}else if(ch=='"')q=true;else if(ch==","){r.push(c);c=""}else if(ch=="\n"){r.push(c);out.push(r);r=[];c=""}else if(ch!="\r")c+=ch}if(c||r.length){r.push(c);out.push(r)}return out}
-const esc=s=>String(s||"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
-async function load(){
- try{
-  const t=await (await fetch(PUB)).text();const data=parseCSV(t);const head=data[0].map(h=>h.trim());
-  const idx=n=>head.findIndex(h=>h.includes(n));
-  const iNo=idx("露數"),iDate=idx("日期"),iName=idx("營地"),iV1=idx("影片ID1"),iV2=idx("影片ID2"),iV3=idx("影片ID3"),iAlt=idx("海拔"),iReg=idx("地區"),iTent=idx("帳數"),iWea=idx("天氣");
-  rows=data.slice(1).filter(r=>r[iName]&&r[iName].trim()).map(r=>({no:(r[iNo]||"").trim(),date:(r[iDate]||"").trim(),name:r[iName].trim(),vids:[r[iV1],r[iV2],r[iV3]].map(v=>(v||"").trim()).filter(Boolean),alt:(r[iAlt]||"").trim(),region:(r[iReg]||"").trim(),tent:(r[iTent]||"").trim(),weather:(r[iWea]||"").trim()}));
-  const years=[...new Set(rows.map(r=>r.date.slice(0,4)).filter(Boolean))].sort().reverse();
-  const regs=[...new Set(rows.map(r=>r.region).filter(Boolean))].sort();
-  year.innerHTML='<option value="">全部年份</option>'+years.map(y=>`<option>${esc(y)}</option>`).join("");
-  region.innerHTML='<option value="">全部地區</option>'+regs.map(y=>`<option>${esc(y)}</option>`).join("");
-  render();
- }catch(e){count.textContent="載入失敗，請重新整理";}
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>WenCastle Camping｜溫家堡露營足跡</title>
+    
+    <meta name="theme-color" content="#2d5a27">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+<style>:root { 
+    --primary: #2d5a27; --primary-light: #43a047; --bg: #f4f7f4; 
+    --yt-red: #ff0000; --fb-blue: #1877f2; --forest-green: #8bc34a;
+    --coming-soon: #e67e22; --low: #8bc34a; --mid: #2d5a27; --high: #1a73e8;
+    --rainbow: linear-gradient(90deg, #ff0000, #ff7f00, #ffff00, #00ff00, #0000ff, #4b0082, #8b00ff); 
+    --watermark-color: rgba(255, 255, 255, 0.5); 
 }
-function render(){
- const kw=q.value.trim(),y=year.value,rg=region.value;
- const list=rows.filter(r=>(!kw||r.name.includes(kw)||r.region.includes(kw))&&(!y||r.date.startsWith(y))&&(!rg||r.region===rg));
- count.textContent=`露營足跡 ${list.length} 露`;
- empty.hidden=list.length>0;
- grid.innerHTML=list.map((r,i)=>`<article class="card"><div class="thumb" data-open="${rows.indexOf(r)}" data-ep="0">${r.vids[0]?`<img loading="lazy" src="https://i.ytimg.com/vi/${esc(r.vids[0])}/hqdefault.jpg" alt="">`:""}<span class="badge">第${esc(r.no||i+1)}露</span><span class="play">▶</span></div><div class="body"><div class="title">${esc(r.name)}</div><div class="meta">${esc(r.date)}${r.region?"・"+esc(r.region):""}${r.alt?"・海拔 "+esc(r.alt):""}${r.tent?"・"+esc(r.tent)+"帳":""}${r.weather?"・"+esc(r.weather):""}</div>${r.vids.length>1?`<div class="eps">${r.vids.map((v,j)=>`<button data-open="${rows.indexOf(r)}" data-ep="${j}">影片 ${j+1}</button>`).join("")}</div>`:""}</div></article>`).join("");
- grid.querySelectorAll("[data-open]").forEach(el=>el.onclick=()=>openVideo(+el.dataset.open,+el.dataset.ep));
+
+body, html { margin: 0; padding: 0; background: var(--bg); font-family: "Microsoft JhengHei", sans-serif; scroll-behavior: smooth; overflow-x: hidden; }
+.rainbow-line { height: 4px; background: var(--rainbow); width: 100%; position: fixed; top: 0; z-index: 2000; }
+
+#loader { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: white; display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 5000; transition: opacity 0.0s ease; }
+.loader-icon { font-size: 50px; margin-bottom: 10px; animation: pulse 1.5s infinite; }
+.loader-text { font-weight: bold; color: var(--primary); letter-spacing: 2px; }
+@keyframes pulse { 0% { opacity: 0.3; transform: scale(0.9); } 50% { opacity: 1; transform: scale(1); } 100% { opacity: 0.3; transform: scale(0.9); } }
+
+.fade-in { animation: fadeIn 0.4s ease forwards; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+.header-fixed { position: sticky; top: 4px; z-index: 1000; background: var(--primary); height: 5px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+.main-content { max-width: 1200px; margin: 0 auto; background: white; min-height: 100vh; position: relative; box-shadow: 0 0 15px rgba(0,0,0,0.05); }
+.brand-banner { width: 100%; aspect-ratio: 16/9; background-image: url('https://wencastlewinston.github.io/lineage-Simulator/IMG_20260318_084529.png'); background-size: cover; background-position: center; position: relative; }
+
+.camp-item { display: flex; padding: 15px; border-bottom: 1px solid #eee; gap: 15px; background: #fff; position: relative; box-sizing: border-box; }
+.col-thumb { width: 140px; flex-shrink: 0; position: relative; display: flex; flex-direction: column; gap: 5px; align-items: center; }
+.thumb-box { width: 100%; aspect-ratio: 16/9; border-radius: 6px; overflow: hidden; background: #eee; position: relative; box-shadow: 0 2px 4px rgba(0,0,0,0.1); cursor: pointer; }
+.thumb-box img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+.thumb-id-row { display: flex; gap: 4px; align-items: center; width: 100%; justify-content: center; flex-wrap: wrap; z-index: 10; position: relative; }
+.id-btn { display: flex; align-items: center; justify-content: center; width: 28px; height: 26px; border-radius: 4px; background: #ddd; color: #333; font-size: 12px; cursor: pointer; transition: all 0.2s; }
+.id-btn.red-mode { background: #fee; color: var(--yt-red); border: 1px solid #fcc; }
+.id-btn.active { background: var(--yt-red); color: white; border-color: var(--yt-red); }
+.id-btn:hover { opacity: 0.8; }
+.album-icon-btn { cursor: pointer; font-size: 16px; padding: 0 2px; }
+
+.col-info { flex: 1; display: flex; flex-direction: column; gap: 3px; min-width: 0; justify-content: center; }
+.camp-date { color: #888; font-size: 13px; line-height: 1.2; font-weight: 500; } 
+.camp-location { color: #000; font-size: 14px; font-weight: bold; margin-top: 1px; letter-spacing: 0.5px; }
+.camp-name { font-weight: bold; font-size: 18px; letter-spacing: 0.3px; background: linear-gradient(to right, var(--primary), var(--primary-light)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; white-space: normal; word-break: break-all; line-height: 1.3; }
+
+body.grid-mode #campBody, 
+body.grid-mode #list-camping:not([style*="display: none"]),
+body.grid-mode #list-other:not([style*="display: none"]),
+body.grid-mode #list-other3:not([style*="display: none"]),
+body.grid-mode #list-other4:not([style*="display: none"]),
+body.grid-mode #list-other5:not([style*="display: none"]),
+body.grid-mode #list-other6:not([style*="display: none"]),
+body.grid-mode #list-other7:not([style*="display: none"]),
+body.grid-mode #list-other8:not([style*="display: none"]),
+body.grid-mode #list-other9:not([style*="display: none"]),
+body.grid-mode #list-other10:not([style*="display: none"]) { 
+    display: grid !important; 
+    grid-template-columns: 1fr 1fr !important; 
+    gap: 8px !important; 
+    padding: 8px !important; 
+    background: #f0f0f0;
 }
-function openVideo(i,ep){const r=rows[i],id=r.vids[ep];if(!id)return;ovt.textContent=`第${r.no}露 ${r.name}`;ovyt.href="https://www.youtube.com/watch?v="+id;frame.innerHTML=`<iframe src="https://www.youtube.com/embed/${id}?autoplay=1&rel=0" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`;ov.classList.add("open")}
-ovclose.onclick=()=>{ov.classList.remove("open");frame.innerHTML=""};
-document.addEventListener("keydown",e=>{if(e.key==="Escape")ovclose.onclick()});
-q.oninput=render;year.onchange=render;region.onchange=render;load();
-</script></body></html>
+body.grid-mode .camp-item { 
+    flex-direction: column !important; 
+    padding: 10px !important; 
+    gap: 8px !important; 
+    border-radius: 8px; 
+    border: 1px solid #ddd;
+}
+body.grid-mode .col-thumb { width: 100% !important; }
+body.grid-mode .camp-name { white-space: normal !important; font-size: 14px !important; line-height: 1.3; word-break: break-all; }
+body.grid-mode .altitude-row, 
+body.grid-mode .tent-count-tag { display: none !important; }
+
+@media (min-width: 768px) {
+    .brand-banner { aspect-ratio: 21/9; }
+        #campBody, 
+    #list-camping:not([style*="display: none"]), 
+    #list-other:not([style*="display: none"]),
+    #list-other3:not([style*="display: none"]),
+    #list-other4:not([style*="display: none"]),
+    #list-other5:not([style*="display: none"]),
+    #list-other6:not([style*="display: none"]),
+    #list-other7:not([style*="display: none"]),
+    #list-other8:not([style*="display: none"]),
+    #list-other9:not([style*="display: none"]),
+    #list-other10:not([style*="display: none"]) { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; padding: 15px; }
+    .camp-item { border: 1px solid #eee; border-radius: 8px; }
+    body.grid-mode #campBody, 
+    body.grid-mode #list-camping:not([style*="display: none"]), 
+    body.grid-mode #list-other:not([style*="display: none"]),
+    body.grid-mode #list-other3:not([style*="display: none"]),
+    body.grid-mode #list-other4:not([style*="display: none"]),
+    body.grid-mode #list-other5:not([style*="display: none"]),
+    body.grid-mode #list-other6:not([style*="display: none"]),
+    body.grid-mode #list-other7:not([style*="display: none"]),
+    body.grid-mode #list-other8:not([style*="display: none"]),
+    body.grid-mode #list-other9:not([style*="display: none"]),
+    body.grid-mode #list-other10:not([style*="display: none"]) { grid-template-columns: repeat(3, 1fr) !important; }
+}
+
+@media (min-width: 1024px) {
+    #campBody, 
+    #list-camping:not([style*="display: none"]), 
+    #list-other:not([style*="display: none"]),
+    #list-other3:not([style*="display: none"]),
+    #list-other4:not([style*="display: none"]),
+    #list-other5:not([style*="display: none"]),
+    #list-other6:not([style*="display: none"]),
+    #list-other7:not([style*="display: none"]),
+    #list-other8:not([style*="display: none"]),
+    #list-other9:not([style*="display: none"]),
+    #list-other10:not([style*="display: none"]) { grid-template-columns: repeat(3, 1fr); }
+    body.grid-mode #campBody, 
+    body.grid-mode #list-camping:not([style*="display: none"]), 
+    body.grid-mode #list-other:not([style*="display: none"]),
+    body.grid-mode #list-other3:not([style*="display: none"]),
+    body.grid-mode #list-other4:not([style*="display: none"]),
+    body.grid-mode #list-other5:not([style*="display: none"]),
+    body.grid-mode #list-other6:not([style*="display: none"]),
+    body.grid-mode #list-other7:not([style*="display: none"]),
+    body.grid-mode #list-other8:not([style*="display: none"]),
+    body.grid-mode #list-other9:not([style*="display: none"]),
+    body.grid-mode #list-other10:not([style*="display: none"]) { grid-template-columns: repeat(4, 1fr) !important; }
+}
+
+.footer { padding: 40px 20px; text-align: center; background: #f8faf8; border-top: 1px solid #eee; }
+#goTopBtn { position: fixed; bottom: 30px; right: 20px; width: 40px; height: 40px; background: var(--primary); color: white; border-radius: 50%; display: none; align-items: center; justify-content: center; z-index: 2500; }
+
+.search-container { 
+    padding: 15px 10px; background: #f1f3f1; border-bottom: 1px solid #ddd; 
+    position: sticky; top: 9px; z-index: 900; 
+    border-top-left-radius: 25px; border-top-right-radius: 25px; 
+    margin-top: 10px; box-shadow: 0 -2px 10px rgba(0,0,0,0.05); 
+}
+.search-bar-row { display: flex; gap: 8px; align-items: center; margin-bottom: 10px; }
+#searchInput { flex: 1; padding: 10px 15px; border-radius: 20px; border: 1px solid #ccc; outline: none; font-size: 16px; min-width: 0; transition: border-color 0.2s ease, box-shadow 0.2s ease; }
+#searchInput:focus { border-color: var(--primary); box-shadow: 0 0 5px rgba(45, 90, 39, 0.3); }
+.icon-btn { 
+    width: 38px; height: 38px; flex-shrink: 0; border-radius: 50%; 
+    border: 1px solid #ddd; background: white; cursor: pointer; 
+    display: flex; align-items: center; justify-content: center; 
+    text-decoration: none; box-shadow: 0 1px 3px rgba(0,0,0,0.1); 
+    transition: transform 0.2s ease, background-color 0.2s ease;
+}
+.icon-btn:hover { transform: translateY(-2px); background-color: #f9f9f9; }
+.icon-btn i { font-size: 20px; }
+.fb-ic { color: var(--fb-blue); }
+.yt-ic { color: var(--yt-red); font-size: 18px !important; }
+
+.tool-bar { display: flex; overflow-x: auto; gap: 8px; padding: 2px 0 8px 0; align-items: center; -webkit-overflow-scrolling: touch; }
+.tool-bar::-webkit-scrollbar { display: none; }
+.tag { background: white; padding: 6px 14px; border-radius: 15px; font-size: 13px; border: 1px solid #ddd; cursor: pointer; white-space: nowrap; font-weight: bold; color: #666; transition: all 0.2s ease; }
+.tag:hover { border-color: var(--primary); color: var(--primary); }
+.tag.active { background: var(--primary); color: white; border-color: var(--primary); }
+
+.stat-row { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 5px; }
+.stat-item-small { white-space: nowrap; font-size: 11px; color: #555; background: #e8eee8; padding: 4px 10px; border-radius: 12px; border: 1px solid #d0ddd0; }
+.stat-item-small b { color: var(--primary); font-size: 13px; }
+
+@media (min-width: 768px) {
+    .search-container { padding: 20px 20px; margin-top: 15px; }
+    .search-bar-row { gap: 12px; }
+    #searchInput { padding: 12px 20px; font-size: 16px; }
+    .icon-btn { width: 42px; height: 42px; }
+    .tool-bar { gap: 10px; padding: 5px 0 10px 0; }
+    .tag { padding: 8px 18px; font-size: 14px; }
+    .stat-row { gap: 10px; margin-top: 8px; }
+    .stat-item-small { font-size: 13px; padding: 6px 14px; }
+    .stat-item-small b { font-size: 15px; }
+}
+
+.album-icon-btn { font-size: 19px; cursor: pointer; margin-left: 2px; display: flex; align-items: flex-end; }
+.album-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.95); display: none; z-index: 4000; align-items: center; justify-content: center; backdrop-filter: blur(10px); }
+.album-container { width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative; }
+.album-control-btn { position: absolute; top: 20px; right: 70px; color: white; font-size: 24px; cursor: pointer; z-index: 4005; background: rgba(255,255,255,0.1); width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; border-radius: 50%; }
+.album-close-btn { position: absolute; top: 20px; right: 20px; color: white; font-size: 32px; cursor: pointer; z-index: 4001; }
+#mainPhoto { max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 4px; }
+.filmstrip-container { height: 100px; width: 100%; background: rgba(0,0,0,0.5); display: flex; align-items: center; padding: 10px 0; }
+.filmstrip { display: flex; gap: 8px; overflow-x: auto; padding: 0 20px; width: 100%; }
+.strip-thumb { width: 60px; height: 60px; object-fit: cover; border-radius: 4px; cursor: pointer; opacity: 0.4; }
+.strip-thumb.active { opacity: 1; border: 2px solid var(--primary-light); }
+
+.playlist-card { margin: 10px 15px; border-radius: 10px; overflow: hidden; border: 2px solid #43a047; background: #fff; }
+.playlist-header { background: #43a047; color: white; padding: 15px; cursor: pointer; display: flex; justify-content: space-between; font-weight: bold; }
+.playlist-content { padding: 5px 0; background: #fff; }
+.revisit-tag { font-size: 10px; color: var(--primary); font-weight: bold; background: rgba(45, 90, 39, 0.1); padding: 2px 6px; border-radius: 8px; display: inline-flex; align-items: center; gap: 2px; border: 1px solid rgba(45, 90, 39, 0.2); white-space: nowrap; }
+
+.tent-count-tag { margin-top: 2px; display: inline-flex; }
+.tent-count-tag span { font-size: 10px; color: #666; background: #f0f0f0; padding: 1px 6px; border-radius: 4px; font-weight: normal; }
+
+.altitude-row { position: relative; margin-top: 2px; width: 100%; max-width: 120px; height: 14px; background: #f0f0f0; border-radius: 10px; overflow: hidden; display: flex; align-items: center; box-sizing: border-box; }
+.alt-bar-fill { position: absolute; left: 0; top: 0; height: 100%; transition: width 1s ease-out; z-index: 1; border-radius: 10px; }
+.altitude-tag { position: relative; z-index: 2; color: #444; font-size: 10px; font-weight: bold; padding-left: 6px; }
+
+@media (min-width: 768px) {
+    .album-control-btn { top: 30px; right: 90px; width: 50px; height: 50px; font-size: 28px; }
+    .album-close-btn { top: 30px; right: 30px; font-size: 38px; }
+    .main-photo-wrapper { padding: 20px; }
+    .filmstrip-container { height: 120px; }
+    .strip-thumb { width: 80px; height: 80px; }
+    .playlist-card { margin: 20px; }
+    .playlist-header { padding: 18px 24px; font-size: 18px; }
+    .playlist-content { padding: 10px 0; }
+    .altitude-row { max-width: 150px; height: 16px; }
+    .altitude-tag { font-size: 11px; }
+}
+
+.footer{padding:40px 20px;text-align:center;background:#f8faf8;border-top:1px solid #eee}.footer-big{font-size:20px;font-weight:bold;color:var(--primary);margin-bottom:8px}.footer-mid{font-size:15px;color:#444;margin-bottom:12px;letter-spacing:1px}.footer-small{font-size:12px;color:#888;letter-spacing:.5px}
+</style></head>
+<body>
+    <div class="rainbow-line"></div>
+    
+    <div class="header-fixed"></div>
+
+    <div class="main-content" id="mainWrapper">
+
+        <div class="brand-banner fade-in"></div>
+
+        <div class="search-container">
+            <div class="search-bar-row">
+                <input type="text" id="searchInput" onkeyup="if(window.searchTable) searchTable()" placeholder="🔍 搜尋">
+                
+                <a href="https://www.facebook.com/share/1EQ3BSyzmy/" target="_blank" class="icon-btn">
+                    <i class="fab fa-facebook-f fb-ic"></i>
+                </a>
+                
+                <a href="https://www.youtube.com/@WenCastle" target="_blank" class="icon-btn">
+                    <i class="fab fa-youtube yt-ic"></i>
+                </a>
+                
+                <button class="icon-btn" onclick="toggleView()" style="color: var(--primary); font-size: 18px;">
+                    <i class="fas fa-images"></i>
+                </button>
+
+                <button class="icon-btn" onclick="reverseAll()" style="color: var(--primary); font-size: 18px; font-weight: bold;">
+                    ⇅
+                </button>
+            </div>
+            
+            <div class="tool-bar">
+                <div class="tag active year-tag" onclick="filterData('', this, 'year')">全部</div>
+                <div class="tag year-tag" onclick="filterData('115', this, 'year')">115年</div>
+                <div class="tag year-tag" onclick="filterData('114', this, 'year')">114年</div>
+                <div class="tag year-tag" onclick="filterData('113', this, 'year')">113年</div>
+                <div class="tag year-tag" onclick="filterData('112', this, 'year')">112年</div>
+            </div>
+
+            <div class="tool-bar" id="area-tool-bar" style="border-top: 1px solid #eee; padding-top: 5px;">
+                <div class="tag active area-tag" onclick="filterData('', this, 'area')">所有地區</div>
+            </div>
+
+            <div class="stat-row">
+                <div class="stat-item-small">已完成 <b><span id="stat-total">0</span></b> 露</div>
+                <div class="stat-item-small">造訪 <b><span id="stat-camps">0</span></b> 處</div>
+                <div class="stat-item-small">2訪 <b><span id="stat-visit2">0</span></b> 次</div>
+                <div class="stat-item-small">3訪+ <b><span id="stat-visit3">0</span></b> 次</div>
+            </div>
+        </div>
+
+        <div id="campBody"></div>
+        
+        <div class="playlist-card">
+            <div class="playlist-header" onclick="togglePlaylist('camping')">
+                <span>⛺【露營足跡】有種幸福❤️叫一起露營，親子與友情的連結🔗回憶 <span class="playlist-count" id="count-camping">(0)</span></span>
+                <span id="arrow-camping">收合</span>
+            </div>
+            <div id="list-camping" class="playlist-content" style="display:block;"></div>
+        </div>
+
+        <div class="footer">
+            <div class="footer-big">溫士頓+玉鳳+瑄寶+饅頭+布丁=溫家堡 🏠</div>
+            <div class="footer-mid">記錄每一刻與家人共度的美好時光</div>
+            <div class="footer-small">溫家堡 WenCastle ⓒ 2021-2026</div>
+        </div>
+    </div>
+
+    <div id="goTopBtn" onclick="window.scrollTo(0,0)">↑</div>
+
+    <div id="videoOverlay" class="video-overlay" onclick="closeVid()">
+        <div class="video-container" onclick="event.stopPropagation()">
+            <div class="close-btn" onclick="closeVid()">✕ 關閉</div>
+            <iframe id="popup_player" src="" allowfullscreen allow="autoplay"></iframe>
+        </div>
+    </div>
+
+    <div id="albumOverlay" class="album-overlay" onclick="closeAlbum()">
+        <div class="album-container" onclick="event.stopPropagation()">
+            <div id="autoPlayBtn" class="album-control-btn" onclick="toggleAutoPlay()">▶️</div>
+            <div class="album-close-btn" onclick="closeAlbum()">✕</div>
+            <div class="main-photo-wrapper">
+                <img id="mainPhoto" src="" alt="溫家堡美照">
+            </div>
+            <div class="filmstrip-container">
+                <div class="filmstrip" id="filmstrip"></div>
+            </div>
+        </div>
+    </div>
+<script>const sheetUrl1="https://docs.google.com/spreadsheets/d/e/2PACX-1vSU8nSVvI4rNFr0HXt6UN7rLp138Af8JuBkzEuzOX8FT75hJpoNE9UecJ-w1iAzLHGXbz3uo1-vpKwu/pub?gid=720852657&single=true&output=csv";let currentYearFilter="",currentAreaFilter="",currentAlbum=[],currentIndex=0,touchStartX=0,touchEndX=0,autoPlayTimer=null,isAutoPlaying=false;
+function parseYoutube(idOrUrl) {
+    if (!idOrUrl || idOrUrl.trim() === "") return null;
+    const str = idOrUrl.trim();
+
+    if (str.includes("list=")) {
+        const listId = str.split("list=")[1].split("&")[0];
+        return { id: listId, listId: listId, isList: true };
+    }
+
+    if (str.startsWith("PL") || str.startsWith("OLAK5uy_")) {
+        return { id: str, listId: str, isList: true };
+    }
+
+    let vid = null;
+    if (str.includes("shorts/")) {
+        vid = str.split("shorts/")[1].split("?")[0].split("&")[0].split("/")[0];
+    } else if (str.includes("v=")) {
+        vid = str.split("v=")[1].split("&")[0];
+    } else if (str.includes("youtu.be/")) {
+        vid = str.split("youtu.be/")[1].split("?")[0].split("&")[0];
+    } else {
+        const match = str.match(/([a-zA-Z0-9_-]{11})/);
+        if (match) {
+            vid = match[1];
+        }
+    }
+
+    if (vid) {
+        return { id: vid, listId: null, isList: false };
+    }
+
+    return null;
+}
+
+function switchThumb(btn, vid) {
+    const container = btn.closest('.col-thumb');
+    const thumbImg = container ? container.querySelector('.camp-thumb-img') : null;
+    const thumbBox = container ? container.querySelector('.thumb-box') : null;
+    const btns = container ? container.querySelectorAll('.id-btn') : [];
+    
+    btns.forEach(b => {
+        b.classList.remove('active');
+        const icon = b.querySelector('i');
+        if (icon) { icon.classList.remove('fa-play'); icon.classList.add('fa-stop'); }
+    });
+
+    btn.classList.add('active');
+    const currentIcon = btn.querySelector('i');
+    if (currentIcon) { currentIcon.classList.remove('fa-stop'); currentIcon.classList.add('fa-play'); }
+
+    const yt = parseYoutube(vid);
+    if (yt && thumbImg) {
+        if (!yt.isList && yt.id) {
+            thumbImg.src = `https://img.youtube.com/vi/${yt.id}/mqdefault.jpg`;
+        }
+        if (thumbBox) thumbBox.onclick = () => openVid(vid);
+    }
+}
+
+function openVid(u) { 
+    const yt = parseYoutube(u); 
+    if(!yt) return; 
+    const player = document.getElementById('popup_player');
+    const overlay = document.getElementById('videoOverlay');
+    if (player) {
+        if (yt.isList) {
+            player.src = `https://www.youtube.com/embed/videoseries?list=${yt.id}&autoplay=1&loop=1`;
+        } else {
+            player.src = `https://www.youtube.com/embed/${yt.id}?autoplay=1`;
+        }
+    }
+    if (overlay) overlay.style.display = 'flex'; 
+}
+
+function closeVid() { 
+    const player = document.getElementById('popup_player');
+    const overlay = document.getElementById('videoOverlay');
+    if (player) player.src = ""; 
+    if (overlay) overlay.style.display = 'none'; 
+}
+
+function openAlbum(linksText) {
+    if (!linksText || linksText.trim() === "" || linksText === "undefined") return;
+    currentAlbum = linksText.replace(/"/g, '').split(/[\s,]+/).filter(link => link.startsWith('http'));
+    if (currentAlbum.length === 0) return;
+    currentIndex = 0;
+    renderPhoto();
+    const overlay = document.getElementById('albumOverlay');
+    if (overlay) overlay.style.display = 'flex';
+    document.body.style.overflow = 'hidden';
+}
+
+function renderPhoto() {
+    const mainPhoto = document.getElementById('mainPhoto');
+    const strip = document.getElementById('filmstrip');
+    if (!mainPhoto || !strip) return;
+    mainPhoto.style.opacity = '0.5';
+    mainPhoto.src = currentAlbum[currentIndex];
+    mainPhoto.onload = () => { mainPhoto.style.opacity = '1'; };
+    strip.innerHTML = "";
+    currentAlbum.forEach((link, index) => {
+        const img = document.createElement('img');
+        img.src = link.includes('iili.io') ? link.replace(/\.(jpg|png|jpeg)$/i, '.md.$1') : link; 
+        img.className = `strip-thumb ${index === currentIndex ? 'active' : ''}`;
+        img.onclick = (e) => { e.stopPropagation(); stopAutoPlay(); currentIndex = index; renderPhoto(); };
+        strip.appendChild(img);
+    });
+    const activeThumb = strip.querySelector('.active');
+    if (activeThumb) activeThumb.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+}
+
+function toggleAutoPlay() { if (isAutoPlaying) stopAutoPlay(); else startAutoPlay(); }
+function startAutoPlay() {
+    if (currentAlbum.length <= 1) return;
+    isAutoPlaying = true;
+    const btn = document.getElementById('autoPlayBtn');
+    if (btn) { btn.innerText = "⏸️"; btn.classList.add('playing'); }
+    autoPlayTimer = setInterval(() => {
+        currentIndex = (currentIndex < currentAlbum.length - 1) ? currentIndex + 1 : 0;
+        renderPhoto();
+    }, 3000);
+}
+function stopAutoPlay() {
+    isAutoPlaying = false;
+    const btn = document.getElementById('autoPlayBtn');
+    if (btn) { btn.innerText = "▶️"; btn.classList.remove('playing'); }
+    if (autoPlayTimer) { clearInterval(autoPlayTimer); autoPlayTimer = null; }
+}
+function closeAlbum() { 
+    stopAutoPlay();
+    const overlay = document.getElementById('albumOverlay');
+    if (overlay) overlay.style.display = 'none'; 
+    document.body.style.overflow = 'auto';
+}
+
+const albumOverlay = document.getElementById('albumOverlay');
+if (albumOverlay) {
+    albumOverlay.addEventListener('touchstart', e => { touchStartX = e.changedTouches[0].screenX; }, false);
+    albumOverlay.addEventListener('touchend', e => { touchEndX = e.changedTouches[0].screenX; 
+        if (Math.abs(touchEndX - touchStartX) > 50) {
+            stopAutoPlay();
+            if (touchEndX < touchStartX) { if (currentIndex < currentAlbum.length - 1) { currentIndex++; renderPhoto(); } }
+            else { if (currentIndex > 0) { currentIndex--; renderPhoto(); } }
+        }
+    }, false);
+}
+
+function filterData(val, btn, type) {
+    if (type === 'year') {
+        document.querySelectorAll('.year-tag').forEach(t => t.classList.remove('active'));
+        currentYearFilter = val;
+    } else {
+        document.querySelectorAll('.area-tag').forEach(t => t.classList.remove('active'));
+        currentAreaFilter = val;
+    }
+    if (btn) btn.classList.add('active');
+    searchTable();
+}
+
+function searchTable() { 
+    const searchInput = document.getElementById("searchInput") ? document.getElementById("searchInput").value.toUpperCase() : ""; 
+    document.querySelectorAll(".camp-item").forEach(item => { 
+        const text = item.textContent.toUpperCase();
+        const locEl = item.querySelector(".camp-location");
+        const locText = locEl ? locEl.textContent.toUpperCase() : "";
+
+        const matchYear = currentYearFilter === "" || text.includes(currentYearFilter);
+        const matchArea = currentAreaFilter === "" || locText.includes(currentAreaFilter.toUpperCase());
+        const matchSearch = searchInput === "" || text.includes(searchInput);
+
+        const isMatch = matchYear && matchArea && matchSearch;
+        item.style.display = isMatch ? "" : "none"; 
+    }); 
+    if (window.updateStats) updateStats(); 
+}
+
+function updateStats() {
+    const mainContainers = document.querySelectorAll('#campBody, #list-camping');
+    let visibleItems = [];
+    mainContainers.forEach(container => {
+        if (container) {
+            const items = Array.from(container.querySelectorAll('.camp-item:not(.is-upcoming)')).filter(item => item.style.display !== 'none');
+            visibleItems = visibleItems.concat(items);
+        }
+    });
+
+    const totalEl = document.getElementById('stat-total');
+    if(totalEl) {
+        totalEl.innerText = visibleItems.length;
+        const campsEl = document.getElementById('stat-camps');
+        if (campsEl) campsEl.innerText = visibleItems.filter(item => !item.querySelector('.revisit-tag')).length;
+        
+        const visit2El = document.getElementById('stat-visit2');
+        if (visit2El) {
+            visit2El.innerText = visibleItems.filter(item => {
+                const tag = item.querySelector('.revisit-tag');
+                return tag && tag.getAttribute('data-visit') === "2";
+            }).length;
+        }
+
+        const visit3El = document.getElementById('stat-visit3');
+        if (visit3El) {
+            visit3El.innerText = visibleItems.filter(item => {
+                const tag = item.querySelector('.revisit-tag');
+                return tag && parseInt(tag.getAttribute('data-visit')) >= 3;
+            }).length;
+        }
+    }
+}
+
+function toggleView() { document.body.classList.toggle("grid-mode"); }
+
+function togglePlaylist(type = 'camping') { 
+    const types = ['camping', 'other', 'other3', 'other4', 'other5', 'other6', 'other7', 'other8', 'other9', 'other10', 'other11'];
+    types.forEach(t => {
+        if (t !== type) {
+            const otherContent = document.getElementById(`list-${t}`);
+            const otherArrow = document.getElementById(`arrow-${t}`);
+            if (otherContent) otherContent.style.display = "none";
+            if (otherArrow) otherArrow.innerText = "展開";
+        }
+    });
+
+    const content = document.getElementById(`list-${type}`); 
+    const arrow = document.getElementById(`arrow-${type}`);
+    if (content) {
+        const isHidden = content.style.display === "none";
+        content.style.display = isHidden ? "block" : "none"; 
+        if (arrow) arrow.innerText = isHidden ? "收合" : "展開";
+    }
+}
+
+function reverseAll() { 
+    const boxes = [
+        document.getElementById('campBody'),
+        document.getElementById('list-camping'),
+        document.getElementById('list-other'),
+        document.getElementById('list-other3'),
+        document.getElementById('list-other4'),
+        document.getElementById('list-other5'),
+        document.getElementById('list-other6'),
+        document.getElementById('list-other7'),
+        document.getElementById('list-other8'),
+        document.getElementById('list-other9'),
+        document.getElementById('list-other10'),
+        document.getElementById('list-other11')
+    ];
+    boxes.forEach(box => { 
+        if (box) {
+            const items = Array.from(box.children); 
+            box.innerHTML = ''; 
+            items.reverse().forEach(item => box.appendChild(item)); 
+        }
+    }); 
+}
+
+window.onscroll = () => { 
+    const btn = document.getElementById("goTopBtn");
+    if(btn) btn.style.display = (window.scrollY > 300) ? "flex" : "none"; 
+};
+
+async function fetchCampData() {
+    try {
+        const urls=[sheetUrl1];
+
+        const responses = await Promise.all(urls.map(url => fetch(url)));
+        const dataTexts = await Promise.all(responses.map(res => res.text()));
+
+        const parseCsv = (text) => {
+            const rows = [];
+            let currentRow = "";
+            let insideQuotes = false;
+            for (let i = 0; i < text.length; i++) {
+                const char = text[i];
+                if (char === '"') insideQuotes = !insideQuotes;
+                if (char === '\n' && !insideQuotes) { rows.push(currentRow); currentRow = ""; }
+                else { currentRow += char; }
+            }
+            if (currentRow) rows.push(currentRow);
+            return rows;
+        };
+
+        const allRows = dataTexts.map(text => parseCsv(text));
+
+        const campBody = document.getElementById('campBody');
+        const listContainers = [
+            document.getElementById('list-camping'),
+            document.getElementById('list-other'),
+            document.getElementById('list-other3'),
+            document.getElementById('list-other4'),
+            document.getElementById('list-other5'),
+            document.getElementById('list-other6'),
+            document.getElementById('list-other7'),
+            document.getElementById('list-other8'),
+            document.getElementById('list-other9'),
+            document.getElementById('list-other10'),
+            document.getElementById('list-other11')
+        ];
+
+        const countIds = [
+            'count-camping',
+            'count-other',
+            'count-other3',
+            'count-other4',
+            'count-other5',
+            'count-other6',
+            'count-other7',
+            'count-other8',
+            'count-other9',
+            'count-other10',
+            'count-other11'
+        ];
+
+        const areaBar = document.getElementById('area-tool-bar');
+
+        if (campBody) campBody.innerHTML = "";
+        listContainers.forEach(container => {
+            if (container) container.innerHTML = "";
+        });
+
+        const currentTrack = {};
+        const areas = new Set();
+
+        const createCampItem = (cols, isFriendList = false) => {
+            const [cat, count, date, name, v1, v2, v3, playlist, , altitude, location, tentCount, weather, photoLinks] = cols;
+            if (location && location.trim() !== "") {
+                const cleanLoc = location.trim().replace(/^[\[\(\{（【]+|[\]\}\)）】]+$/g, '').trim();
+                if (cleanLoc) {
+                    const mainCity = cleanLoc.length >= 2 ? cleanLoc.substring(0, 2) : cleanLoc;
+                    if (mainCity) areas.add(mainCity);
+                }
+            }
+
+            let seasonIcon = "";
+            if (date) {
+                const month = parseInt(date.split('.')[1]);
+                if (month >= 3 && month <= 5) seasonIcon = " 🌸";
+                else if (month >= 6 && month <= 8) seasonIcon = " ☀️";
+                else if (month >= 9 && month <= 11) seasonIcon = " 🍁";
+                else seasonIcon = " ❄️";
+            }
+
+            let weatherIcon = "";
+            if (weather) {
+                const w = weather.trim();
+                if (w === "1") weatherIcon = "🌤️";
+                else if (w === "2") weatherIcon = " ☁️";
+                else if (w === "3") weatherIcon = " 🌧️";
+                else if (w === "4") weatherIcon = " ⛈️";
+                else if (w !== "") weatherIcon = ` ${w}`;
+            }
+
+            const hasVideo = (v1 && v1.trim() !== "") || (v2 && v2.trim() !== "") || (v3 && v3.trim() !== "") || (playlist && playlist.trim() !== "");
+            const isUpcoming = !hasVideo;
+            let revisitHtml = "";
+            if (!isFriendList) {
+                currentTrack[name] = (currentTrack[name] || 0) + 1;
+                const thisVisitNum = currentTrack[name];
+                revisitHtml = (thisVisitNum > 1) ? `<div class="revisit-tag" data-visit="${thisVisitNum}">${"🏅".repeat(thisVisitNum)} 第 ${thisVisitNum} 訪</div>` : "";
+            }
+
+            let altHtml = "";
+            if (altitude) {
+                const altV = parseInt(altitude);
+                const barColor = altV > 1000 ? "var(--high)" : (altV > 500 ? "var(--mid)" : "var(--low)");
+                const barWidth = Math.min((altV / 2000) * 100, 100);
+                altHtml = `<div class="altitude-row"><div class="alt-bar-fill" style="width:${barWidth}%; background:${barColor}; opacity:0.3;"></div><span class="altitude-tag">⛰️ ${altitude}m</span></div>`;
+            }
+            let tentHtml = (tentCount && tentCount.trim() !== "") ? `<div class="tent-count-tag"><span>🏕️ 同行帳數：${tentCount} 帳</span></div>` : "";
+
+            let idBtnsHtml = `<div class="thumb-id-row">`;
+            [v1, v2, v3].forEach((vid, index) => {
+                if (vid && vid.trim() !== "") {
+                    let iconClass = index === 0 ? 'fa-play' : 'fa-stop';
+                    let safeVid = vid.replace(/'/g, "\\'").replace(/"/g, '&quot;');
+                    idBtnsHtml += `<div class="id-btn red-mode ${index===0 && (!playlist || playlist.trim() === "") ? 'active' : ''}" onclick="event.stopPropagation(); if(window.switchThumb) switchThumb(this, '${safeVid}')"><i class="fas ${iconClass}"></i></div>`;
+                }
+            });
+            if (playlist && playlist.trim() !== "") {
+                const ytPl = (window.parseYoutube) ? parseYoutube(playlist) : null;
+                const plTarget = ytPl ? (ytPl.listId || ytPl.id) : playlist;
+                let safePl = plTarget.replace(/'/g, "\\'").replace(/"/g, '&quot;');
+                const isFirstActive = (!v1 || v1.trim() === "");
+                idBtnsHtml += `<div class="id-btn red-mode ${isFirstActive ? 'active' : ''}" onclick="event.stopPropagation(); if(window.openVid) openVid('${safePl}')"><i class="fas fa-list"></i></div>`;
+            }
+            if (photoLinks && photoLinks.includes("http")) {
+                let safeAlbum = photoLinks.replace(/\n/g, ' ').replace(/`/g, '\\`').replace(/'/g, "\\'");
+                idBtnsHtml += `<span class="album-icon-btn" onclick="event.stopPropagation(); if(window.openAlbum) openAlbum(\`${safeAlbum}\`)">📸</span>`;
+            }
+            idBtnsHtml += `</div>`;
+
+            const item = document.createElement('div');
+            item.className = `camp-item fade-in ${isUpcoming ? 'is-upcoming' : ''}`;
+            
+            const yt1 = (window.parseYoutube) ? parseYoutube(v1) : null;
+            let thumbUrl = "";
+            if (yt1) {
+                thumbUrl = `https://img.youtube.com/vi/${yt1.id}/mqdefault.jpg`;
+            }
+
+            let mainThumbAction = "";
+            if (!isUpcoming) {
+                if (v1 && v1.trim() !== "") {
+                    let safeV1 = v1.replace(/'/g, "\\'").replace(/"/g, '&quot;');
+                    mainThumbAction = `onclick="openVid('${safeV1}')"`;
+                } else if (playlist && playlist.trim() !== "") {
+                    const ytPl = parseYoutube(playlist);
+                    const plTarget = ytPl ? (ytPl.listId || ytPl.id) : playlist;
+                    let safePl = plTarget.replace(/'/g, "\\'").replace(/"/g, '&quot;');
+                    mainThumbAction = `onclick="openVid('${safePl}')"`;
+                }
+            }
+
+            let displayLocation = "";
+            if (location && location.trim() !== "") {
+                const cleanLoc = location.trim().replace(/^[\[\(\{（【]+|[\]\}\)）】]+$/g, '').trim();
+                if (cleanLoc) {
+                    displayLocation = `[${cleanLoc}]`;
+                }
+            }
+
+            item.innerHTML = `
+                <div class="col-thumb">
+                    <div class="thumb-box" ${mainThumbAction}>
+                        ${isUpcoming ? `<div class="upcoming-thumb"><span class="center-text">預備..</span></div>` : `<img src="${thumbUrl}" class="camp-thumb-img" loading="lazy">`}
+                        <div class="count-badge">${count}</div>
+                    </div>
+                    ${isUpcoming ? '' : idBtnsHtml}${(!isUpcoming && revisitHtml) ? revisitHtml : ''}
+                </div>
+                <div class="col-info">
+                    <div class="camp-date">📅 ${date}${seasonIcon}${weatherIcon}</div>
+                    <div class="camp-location">${displayLocation}</div>
+                    <div class="camp-name-row"><span class="camp-name">${name}</span>${isUpcoming ? '<span class="status-badge">期待中</span>' : ''}</div>
+                    ${altHtml}${tentHtml}
+                </div>`;
+            return { item, cat: cat ? cat.trim() : "" };
+        };
+
+        const processRow = (row) => {
+            const cols = [];
+            let currCol = "";
+            let inQ = false;
+            for (let i = 0; i < row.length; i++) {
+                const c = row[i];
+                if (c === '"') inQ = !inQ;
+                else if (c === ',' && !inQ) { cols.push(currCol.trim()); currCol = ""; }
+                else currCol += c;
+            }
+            cols.push(currCol.trim());
+            return cols;
+        };
+
+        allRows[0].slice(1).forEach((row) => {
+            const cols = processRow(row);
+            if (cols.length < 4) return;
+            const { item, cat } = createCampItem(cols, false);
+            if (cat === "露營") {
+                if (listContainers[0]) listContainers[0].appendChild(item);
+            } else {
+                if (campBody) campBody.prepend(item);
+            }
+        });
+
+        
+        listContainers.forEach((container, idx) => {
+            if (container) {
+                const countEl = document.getElementById(countIds[idx]);
+                if (countEl) {
+                    const totalItems = container.querySelectorAll('.camp-item').length;
+                    countEl.innerText = `(${totalItems})`;
+                }
+            }
+        });
+
+        if (areaBar) {
+            areaBar.innerHTML = '';
+            const allTag = document.createElement('div');
+            allTag.className = 'tag active area-tag';
+            allTag.innerText = '所有地區';
+            allTag.onclick = function() { filterData('', this, 'area'); };
+            areaBar.appendChild(allTag);
+
+            Array.from(areas).sort().forEach(city => {
+                const tag = document.createElement('div');
+                tag.className = 'tag area-tag'; 
+                tag.innerText = city;
+                tag.onclick = function() { filterData(city, this, 'area'); };
+                areaBar.appendChild(tag);
+            });
+        }
+
+        if(window.updateStats) updateStats();
+
+    } catch (e) {
+        console.error("載入失敗：", e);
+    }
+}
+
+fetchCampData();
+</script></body>
+</html>
