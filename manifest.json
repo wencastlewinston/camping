@@ -1,0 +1,1 @@
+{"name": "溫家堡 WenCastle", "short_name": "溫家堡", "start_url": ".", "display": "standalone", "background_color": "#fdf3e0", "theme_color": "#fdf3e0", "icons": [{"src": "icon.svg", "sizes": "512x512", "type": "image/svg+xml", "purpose": "any"}]}
