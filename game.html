@@ -1,0 +1,988 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>溫家堡・露營營地</title>
+<meta name="description" content="溫家堡露營遊戲：搭帳篷、煮晚餐、抓蟲蟲、看星星、釣魚、射箭、划船、找寶藏、烤肉，九關連玩挑戰總星27！">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  font-family:"Noto Sans TC",system-ui,-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;
+  background:#070f2b;color:#2b2118;
+}
+button{font-family:inherit;cursor:pointer;border:none}
+#app{
+  max-width:430px;margin:0 auto;min-height:100dvh;position:relative;overflow:hidden;
+  background:
+    radial-gradient(2px 2px at 12% 6%,#fff 50%,transparent 51%),
+    radial-gradient(1.5px 1.5px at 32% 3%,#ffe9a8 50%,transparent 51%),
+    radial-gradient(2px 2px at 58% 8%,#fff 50%,transparent 51%),
+    radial-gradient(1.5px 1.5px at 78% 4%,#cfe4ff 50%,transparent 51%),
+    radial-gradient(2px 2px at 90% 12%,#fff 50%,transparent 51%),
+    radial-gradient(1.5px 1.5px at 45% 14%,#fff 50%,transparent 51%),
+    linear-gradient(180deg,#0a173f 0%,#12255c 34%,#1c3a74 52%,#274b7d 62%,#3d6b57 78%,#2e5a43 100%);
+  box-shadow:0 0 40px rgba(0,0,0,.55);
+}
+/* ---------- 頂欄 ---------- */
+.topbar{
+  display:flex;align-items:center;justify-content:space-between;gap:6px;
+  padding:calc(10px + env(safe-area-inset-top)) 10px 0;position:relative;z-index:5;
+}
+.pill{
+  display:inline-flex;align-items:center;gap:4px;white-space:nowrap;flex:0 1 auto;min-width:0;
+  background:rgba(8,16,44,.62);color:#fff;border:1.5px solid rgba(255,255,255,.35);
+  border-radius:999px;padding:5px 10px;font-size:12.5px;font-weight:700;line-height:1.2;
+  backdrop-filter:blur(3px);
+}
+.pill b{color:#ffd76a;font-variant-numeric:tabular-nums}
+.capsule{display:inline-flex;gap:0;padding:0;overflow:hidden}
+.capsule span{display:inline-flex;align-items:center;gap:3px;padding:5px 9px;white-space:nowrap}
+.capsule span+span{border-left:1.5px solid rgba(255,255,255,.3)}
+@media(max-width:360px){.pill{font-size:11.5px;padding:5px 8px}.capsule{padding:0}.capsule span{padding:5px 7px}}
+/* ---------- 木牌 ---------- */
+.sign-wrap{display:flex;justify-content:center;padding:12px 16px 0;position:relative;z-index:4}
+.sign{
+  position:relative;text-align:center;color:#fff8e7;font-weight:900;letter-spacing:.14em;
+  font-size:clamp(21px,6.2vw,27px);padding:12px 26px 13px;border-radius:14px;
+  background:
+    repeating-linear-gradient(180deg,rgba(0,0,0,.14) 0 2px,transparent 2px 26px),
+    linear-gradient(180deg,#a06a34,#7c4f22 55%,#8f5c2a);
+  border:3px solid #5d3a16;
+  box-shadow:0 6px 0 #4a2d10,0 12px 22px rgba(0,0,0,.45),inset 0 2px 0 rgba(255,230,180,.5);
+  text-shadow:0 2px 0 rgba(60,32,5,.8);
+}
+.sign::before,.sign::after{
+  content:"";position:absolute;top:-14px;width:5px;height:16px;border-radius:3px;
+  background:repeating-linear-gradient(180deg,#d8b98a 0 3px,#a9824f 3px 6px);
+}
+.sign::before{left:34px;transform:rotate(9deg)}
+.sign::after{right:34px;transform:rotate(-9deg)}
+.sign small{display:block;font-size:11px;letter-spacing:.42em;font-weight:700;color:#ffe2a8;margin-top:3px}
+/* ---------- Q版營地場景 ---------- */
+.scene{position:relative;z-index:2;margin-top:2px}
+.scene svg{display:block;width:100%;height:auto}
+.flame{transform-origin:center bottom;animation:flick 0.9s ease-in-out infinite alternate}
+.flame2{animation-duration:.65s}
+@keyframes flick{from{transform:scaleY(.88) rotate(-2deg)}to{transform:scaleY(1.12) rotate(2deg)}}
+.tw{animation:tw 1.8s ease-in-out infinite alternate}
+.tw2{animation-delay:.7s}.tw3{animation-delay:1.2s}
+@keyframes tw{from{opacity:.25}to{opacity:1}}
+.bob{animation:bob 2.4s ease-in-out infinite}
+.bob2{animation-delay:.5s}.bob3{animation-delay:1s}.bob4{animation-delay:1.5s}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+.smoke{animation:smoke 3.2s ease-in infinite;opacity:0}
+.smoke2{animation-delay:1.1s}.smoke3{animation-delay:2.2s}
+@keyframes smoke{0%{transform:translateY(0) scale(.6);opacity:0}25%{opacity:.75}100%{transform:translateY(-34px) translateX(7px) scale(1.5);opacity:0}}
+/* ---------- 奶油底選單 ---------- */
+.sheet{
+  position:relative;z-index:3;background:linear-gradient(180deg,#fff8e3,#ffefc9);
+  border-radius:26px 26px 0 0;margin-top:-16px;padding:16px 14px calc(20px + env(safe-area-inset-bottom));
+  box-shadow:0 -8px 24px rgba(0,0,0,.35);
+}
+.board{
+  position:relative;color:#fff6df;border-radius:14px;padding:12px 14px 11px;margin-bottom:13px;
+  background:
+    repeating-linear-gradient(180deg,rgba(0,0,0,.15) 0 2px,transparent 2px 30px),
+    linear-gradient(180deg,#96622e,#74481d);
+  border:2.5px solid #57350f;box-shadow:inset 0 2px 0 rgba(255,230,180,.45),0 5px 12px rgba(90,55,10,.35);
+}
+.board::before,.board::after{content:"";position:absolute;top:8px;width:8px;height:8px;border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,#f4e3bb,#9a7a45 70%);box-shadow:inset 0 -1px 2px rgba(0,0,0,.5)}
+.board::before{left:9px}.board::after{right:9px}
+.board h2{margin:0 0 3px;font-size:15px;letter-spacing:.18em;color:#ffe2a8;text-align:center}
+.board .task-title{font-size:19px;font-weight:900;text-align:center;line-height:1.35}
+.board .task-desc{font-size:13px;line-height:1.55;text-align:center;color:#ffedc4;margin-top:2px}
+.board .task-best{text-align:center;font-size:12.5px;margin-top:5px;color:#ffd76a;font-weight:700;min-height:18px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.level{
+  background:#fffdf6;border:2.5px solid #ecd9ac;border-radius:16px;padding:10px 4px 8px;
+  display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0;
+  box-shadow:0 3px 0 #e4cf9e;transition:transform .08s,border-color .12s,background .12s;color:#4a3517;
+}
+.level:active{transform:translateY(2px);box-shadow:0 1px 0 #e4cf9e}
+.level.sel{border-color:#f07818;background:#fff1d6;box-shadow:0 3px 0 #d96a0d}
+.level .ico{font-size:30px;line-height:1.15}
+.level .nm{font-size:14.5px;font-weight:900;white-space:nowrap}
+.level .st{font-size:12px;letter-spacing:1px;color:#f5a623;line-height:1.2;white-space:nowrap}
+.level .st .off{color:#e2d3ae}
+.start{
+  width:100%;margin-top:14px;padding:15px;border-radius:999px;color:#fff;
+  font-size:19px;font-weight:900;letter-spacing:.12em;
+  background:linear-gradient(180deg,#ff9a2e,#f06800);
+  box-shadow:0 6px 0 #b54e00,0 12px 20px rgba(240,104,0,.35),inset 0 2px 0 rgba(255,255,255,.55);
+  text-shadow:0 1.5px 0 rgba(140,60,0,.6);
+}
+.start:active{transform:translateY(4px);box-shadow:0 2px 0 #b54e00}
+.chain{
+  width:100%;margin-top:10px;padding:11px;border-radius:999px;font-size:15px;font-weight:900;letter-spacing:.08em;
+  color:#7c4a12;background:#fffdf6;border:2.5px solid #e8c87e;box-shadow:0 4px 0 #dfc084;
+}
+.chain:active{transform:translateY(3px);box-shadow:0 1px 0 #dfc084}
+.foot{text-align:center;font-size:11.5px;color:#a98a55;margin-top:12px;line-height:1.6}
+/* ---------- 遊戲畫面 ---------- */
+#overlay{position:fixed;inset:0;z-index:50;display:none;background:rgba(5,10,32,.72)}
+#overlay.open{display:block}
+.panel{
+  max-width:430px;margin:0 auto;height:100dvh;display:flex;flex-direction:column;overflow:hidden;
+  background:linear-gradient(180deg,#12255c 0,#1c3a74 120px,#fff6df 121px,#ffefc9);
+}
+.g-head{padding:calc(10px + env(safe-area-inset-top)) 12px 10px;color:#fff}
+.g-top{display:flex;align-items:center;gap:8px}
+.g-close{
+  flex:0 0 auto;width:38px;height:38px;border-radius:50%;font-size:17px;font-weight:900;color:#fff;
+  background:rgba(255,255,255,.16);border:1.5px solid rgba(255,255,255,.45);
+}
+.g-title{flex:1 1 auto;min-width:0;font-size:20px;font-weight:900;letter-spacing:.06em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.g-hud{flex:0 1 auto;white-space:nowrap;background:rgba(8,16,44,.6);border:1.5px solid rgba(255,255,255,.35);
+  border-radius:999px;padding:5px 11px;font-size:13px;font-weight:700}
+.g-hud b{color:#ffd76a;font-variant-numeric:tabular-nums}
+.g-tip{font-size:13px;color:#dbe7ff;margin-top:7px;line-height:1.5;padding:0 2px}
+.g-body{flex:1 1 auto;overflow-y:auto;padding:14px 14px calc(18px + env(safe-area-inset-bottom));position:relative}
+.stage{
+  position:relative;border-radius:18px;overflow:hidden;border:2.5px solid #ecd9ac;background:#fffdf6;
+  min-height:320px;box-shadow:0 5px 14px rgba(90,55,10,.18);
+}
+.big-emoji{text-align:center;font-size:74px;line-height:1.25;padding-top:16px}
+.msg{text-align:center;font-size:17px;font-weight:900;color:#5a3d14;padding:6px 14px;line-height:1.5;min-height:52px}
+.msg small{display:block;font-size:13px;font-weight:500;color:#97793f}
+.act{
+  display:block;margin:12px auto 16px;padding:13px 34px;border-radius:999px;color:#fff;max-width:calc(100% - 28px);
+  font-size:17px;font-weight:900;letter-spacing:.1em;background:linear-gradient(180deg,#ff9a2e,#f06800);
+  box-shadow:0 5px 0 #b54e00,inset 0 2px 0 rgba(255,255,255,.55);
+}
+.act:active{transform:translateY(3px);box-shadow:0 2px 0 #b54e00}
+.act:disabled{filter:grayscale(.6);opacity:.55}
+.progress-dots{text-align:center;font-size:15px;letter-spacing:5px;padding-top:12px;color:#e2d3ae}
+.progress-dots .on{color:#f07818}
+/* 時機條 */
+.timing{margin:26px 20px 8px}
+.tbar{position:relative;height:34px;border-radius:999px;background:linear-gradient(90deg,#f3d9a4,#ffe9bd);border:2.5px solid #d9b96f;overflow:hidden}
+.tzone{position:absolute;top:0;bottom:0;background:rgba(84,184,92,.75);border-left:2px dashed #2e7d32;border-right:2px dashed #2e7d32}
+.tzone::after{content:"★";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font-size:16px}
+.tneedle{position:absolute;top:-2px;bottom:-2px;width:7px;margin-left:-3.5px;border-radius:4px;background:#e63b2e;box-shadow:0 0 0 2px #fff,0 2px 6px rgba(0,0,0,.35)}
+/* 食材 */
+.recipe{display:flex;flex-wrap:wrap;justify-content:center;gap:5px;padding:14px 12px 4px;font-size:13.5px;font-weight:700;color:#7c4a12}
+.recipe span{background:#fff1d6;border:1.5px dashed #e0aa4e;border-radius:999px;padding:4px 10px;white-space:nowrap}
+.recipe span.done{background:#dff3d8;border-color:#7cc46a;color:#2e7d32;text-decoration:line-through}
+.foods{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;padding:16px 14px 20px}
+.food{background:#fff;border:2.5px solid #ecd9ac;border-radius:16px;padding:10px 6px 8px;width:78px;
+  display:flex;flex-direction:column;align-items:center;gap:2px;box-shadow:0 3px 0 #e4cf9e;color:#4a3517}
+.food .fi{font-size:34px;line-height:1.2}
+.food .fn{font-size:13px;font-weight:900;white-space:nowrap}
+.food.used{opacity:.32;pointer-events:none}
+.shake{animation:shake .35s}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+/* 抓蟲 */
+.bug-field{position:relative;height:360px;background:
+  radial-gradient(2px 2px at 20% 15%,#fff 50%,transparent 51%),radial-gradient(2px 2px at 70% 10%,#ffe9a8 50%,transparent 51%),
+  linear-gradient(180deg,#16295e 0%,#274b7d 45%,#2e5a43 46%,#3d7a52 100%)}
+.bug{position:absolute;font-size:40px;line-height:1;background:none;padding:6px;transform:translate(-50%,-50%);
+  animation:bugpop .18s ease-out;filter:drop-shadow(0 3px 3px rgba(0,0,0,.4))}
+@keyframes bugpop{from{transform:translate(-50%,-50%) scale(.3)}to{transform:translate(-50%,-50%) scale(1)}}
+.float{position:absolute;font-weight:900;font-size:19px;transform:translate(-50%,-50%);pointer-events:none;
+  animation:floatup .8s ease-out forwards;text-shadow:0 2px 3px rgba(0,0,0,.5);z-index:3}
+@keyframes floatup{to{transform:translate(-50%,-160%);opacity:0}}
+/* 星星 */
+.sky-field{position:relative;height:360px;background:linear-gradient(180deg,#0a173f,#1c3a74 70%,#274b7d)}
+.sky-field svg{position:absolute;inset:0;width:100%;height:100%}
+.cstar{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;background:none;
+  color:#ffe9a8;font-size:30px;line-height:44px;text-shadow:0 0 12px #ffd76a;z-index:2}
+.cstar.next{animation:pulse 1s ease-in-out infinite;color:#fff}
+.cstar.lit{color:#ffd76a}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.35)}}
+.meteor{position:absolute;font-size:38px;background:none;padding:8px;z-index:3;filter:drop-shadow(0 0 10px #ffd76a)}
+/* 釣魚 / 射箭 / 划船 */
+.pond{position:relative;height:300px;background:linear-gradient(180deg,#16295e 0 34%,#2a6ea8 35%,#1d5484)}
+.pond .dock{position:absolute;left:0;bottom:56px;width:46%;height:14px;background:repeating-linear-gradient(90deg,#96622e 0 26px,#74481d 26px 30px);border-radius:4px}
+.pond .fisher{position:absolute;left:26%;bottom:64px;font-size:52px}
+.pond .bobber{position:absolute;right:22%;bottom:96px;font-size:26px;transition:transform .15s}
+.pond .bobber.bite{animation:bite .28s ease-in-out infinite alternate}
+@keyframes bite{from{transform:translateY(0)}to{transform:translateY(9px)}}
+.pond .bang{position:absolute;right:19%;bottom:140px;font-size:40px;font-weight:900;color:#ffd76a;display:none;text-shadow:0 2px 0 #b54e00}
+.pond .fishshow{position:absolute;right:14%;bottom:120px;font-size:54px;display:none}
+.target-wrap{position:relative;height:340px;display:flex;align-items:center;justify-content:center;background:linear-gradient(180deg,#16295e,#2e5a43)}
+.target{position:relative;width:250px;height:250px;border-radius:50%;flex:0 0 auto;
+  background:radial-gradient(circle,#e63b2e 0 12%,#fff 12.5% 30%,#2a6ea8 30.5% 52%,#fff 52.5% 74%,#333 74.5% 100%);
+  box-shadow:0 10px 24px rgba(0,0,0,.45),inset 0 0 0 4px rgba(0,0,0,.15)}
+.cross{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;pointer-events:none;z-index:3}
+.cross::before,.cross::after{content:"";position:absolute;background:#e63b2e;box-shadow:0 0 0 1.5px #fff}
+.cross::before{left:50%;top:0;width:3px;height:100%;margin-left:-1.5px}
+.cross::after{top:50%;left:0;height:3px;width:100%;margin-top:-1.5px}
+.arrowmark{position:absolute;font-size:22px;transform:translate(-50%,-50%);z-index:2;pointer-events:none}
+.river{position:relative;height:250px;background:linear-gradient(180deg,#16295e 0 30%,#2a6ea8 31%,#1d5484 88%,#3d7a52 89%)}
+.river .boat{position:absolute;bottom:52px;font-size:56px;transition:left .18s;transform:translateX(-50%)}
+.river .goal{position:absolute;right:8px;bottom:96px;font-size:36px}
+.paddles{display:flex;gap:12px;padding:16px 18px 20px}
+.paddle{flex:1;padding:16px 4px;border-radius:18px;font-size:18px;font-weight:900;color:#fff;
+  background:linear-gradient(180deg,#3f9be0,#1d6fb4);box-shadow:0 5px 0 #14507f}
+.paddle:active{transform:translateY(3px);box-shadow:0 2px 0 #14507f}
+.paddle.hint{outline:4px solid #ffd76a;outline-offset:2px}
+/* 寶藏 */
+.dig-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;padding:16px}
+.dig{aspect-ratio:1;border-radius:14px;font-size:26px;background:linear-gradient(180deg,#8a5a2b,#6f451d);
+  border:2.5px solid #57350f;box-shadow:0 3px 0 #4a2d10;color:#fff;display:flex;align-items:center;justify-content:center}
+.dig:active{transform:translateY(2px)}
+.dig.open{background:#e9d9b8;border-color:#cbb27c;box-shadow:none;cursor:default}
+/* 烤肉 */
+.grill{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:16px 14px 6px;
+  background:linear-gradient(180deg,#3a3a42,#232329);border-radius:18px;margin:14px}
+.skewer{background:#fffdf6;border-radius:14px;padding:8px 6px 9px;border:2.5px solid #d8d8de;color:#4a3517;min-width:0}
+.skewer .si{font-size:36px;line-height:1.2;display:block}
+.skewer .sn{font-size:12.5px;font-weight:900;white-space:nowrap;display:block}
+.cookbar{height:12px;border-radius:999px;background:#eee2c4;margin-top:6px;position:relative;overflow:hidden}
+.cookzone{position:absolute;top:0;bottom:0;left:62%;width:24%;background:rgba(84,184,92,.55)}
+.cookfill{position:absolute;top:0;bottom:0;left:0;width:0;background:linear-gradient(90deg,#ffd76a,#f07818,#8a3b12)}
+.skewer.done{opacity:.75}
+.skewer .verdict{font-size:12px;font-weight:900;min-height:16px;display:block;margin-top:3px}
+/* 結果 */
+.result{text-align:center;padding:26px 18px 8px}
+.result .r-ico{font-size:66px;line-height:1.2}
+.result h3{margin:4px 0 2px;font-size:24px;font-weight:900;color:#5a3d14}
+.result .r-stars{font-size:44px;letter-spacing:6px;color:#f5a623;line-height:1.3}
+.result .r-stars .off{color:#e2d3ae}
+.result .r-detail{font-size:14.5px;color:#7c5a24;line-height:1.7}
+.result .r-best{font-size:13px;color:#97793f;margin-top:4px}
+.r-btns{display:flex;flex-direction:column;gap:10px;padding:16px 20px 22px}
+.r-btns .act{margin:0;width:100%;max-width:none}
+.r-btns .sub{padding:12px;border-radius:999px;font-size:15px;font-weight:900;color:#7c4a12;
+  background:#fff;border:2.5px solid #e8c87e;box-shadow:0 4px 0 #dfc084}
+.confetti{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:4}
+.confetti i{position:absolute;top:-14px;width:9px;height:14px;border-radius:2px;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(560px) rotate(620deg);opacity:.15}}
+@media(max-width:360px){.level .ico{font-size:26px}.level .nm{font-size:13px}.g-title{font-size:18px}}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="topbar">
+    <div class="pill" id="progressPill">🌙 今晚活動 <b>0/9</b></div>
+    <div class="pill capsule" aria-label="金幣與星星">
+      <span>🪙 <b id="coinNum">0</b></span><span>⭐ <b id="starNum">0/27</b></span>
+    </div>
+  </div>
+
+  <div class="sign-wrap"><div class="sign">溫家堡・露營營地<small>WENCASTLE CAMP</small></div></div>
+
+  <div class="scene" aria-hidden="true">
+  <svg viewBox="0 0 430 238" role="img" aria-label="Q版溫家堡營地">
+    <circle cx="372" cy="34" r="21" fill="#ffeeb8"/>
+    <circle cx="364" cy="28" r="17" fill="#12255c" opacity=".28"/>
+    <g fill="#fff">
+      <circle class="tw" cx="38" cy="26" r="2.4"/><circle class="tw tw2" cx="96" cy="14" r="1.8"/>
+      <circle class="tw tw3" cx="160" cy="32" r="2.2"/><circle class="tw tw2" cx="228" cy="16" r="1.7"/>
+      <circle class="tw" cx="292" cy="38" r="2.3"/><circle class="tw tw3" cx="330" cy="12" r="1.6"/>
+      <circle class="tw tw2" cx="64" cy="58" r="1.6"/><circle class="tw" cx="205" cy="56" r="1.8"/>
+    </g>
+    <polygon points="0,128 78,62 150,128" fill="#1d3468"/>
+    <polygon points="104,128 196,48 288,128" fill="#243f7a"/>
+    <polygon points="252,128 348,58 430,128" fill="#1d3468"/>
+    <polygon points="182,62 196,48 211,62 203,68 196,62 189,68" fill="#eaf2ff"/>
+    <!-- 燈串 -->
+    <path d="M14 92 Q215 138 416 88" fill="none" stroke="#0d1c44" stroke-width="2.5"/>
+    <g>
+      <circle class="tw" cx="62" cy="104" r="5" fill="#ffd76a"/><circle class="tw tw2" cx="118" cy="113" r="5" fill="#ff9a9a"/>
+      <circle class="tw tw3" cx="176" cy="117" r="5" fill="#9ad6ff"/><circle class="tw" cx="234" cy="116" r="5" fill="#ffd76a"/>
+      <circle class="tw tw2" cx="292" cy="110" r="5" fill="#a8e6a1"/><circle class="tw tw3" cx="350" cy="100" r="5" fill="#ffb3e2"/>
+    </g>
+    <!-- 松樹 -->
+    <g>
+      <rect x="24" y="168" width="9" height="26" rx="3" fill="#6f451d"/>
+      <polygon points="28,104 6,152 50,152" fill="#1f5c3d"/><polygon points="28,126 2,178 54,178" fill="#27734c"/>
+      <rect x="394" y="168" width="9" height="26" rx="3" fill="#6f451d"/>
+      <polygon points="398,100 374,150 422,150" fill="#1f5c3d"/><polygon points="398,124 370,178 426,178" fill="#27734c"/>
+      <rect x="66" y="182" width="7" height="18" rx="3" fill="#6f451d"/>
+      <polygon points="69,140 50,182 88,182" fill="#2c8557"/>
+      <rect x="356" y="182" width="7" height="18" rx="3" fill="#6f451d"/>
+      <polygon points="359,140 340,182 378,182" fill="#2c8557"/>
+    </g>
+    <!-- 地面 -->
+    <ellipse cx="215" cy="240" rx="270" ry="58" fill="#35704c"/>
+    <ellipse cx="215" cy="244" rx="270" ry="52" fill="#3f8459"/>
+    <!-- 帳篷 -->
+    <g>
+      <polygon points="104,202 158,128 212,202" fill="#f07818"/>
+      <polygon points="158,128 212,202 186,202 158,152" fill="#d96a0d"/>
+      <polygon points="138,202 158,158 178,202" fill="#7c3c08"/>
+      <polygon points="146,202 158,172 170,202" fill="#ffd76a" opacity=".9"/>
+      <line x1="104" y1="202" x2="86" y2="214" stroke="#d8b98a" stroke-width="2.5"/>
+      <line x1="212" y1="202" x2="230" y2="214" stroke="#d8b98a" stroke-width="2.5"/>
+    </g>
+    <!-- 營火 -->
+    <g>
+      <circle class="smoke" cx="268" cy="168" r="7" fill="#e8eef7"/>
+      <circle class="smoke smoke2" cx="268" cy="168" r="6" fill="#e8eef7"/>
+      <circle class="smoke smoke3" cx="268" cy="168" r="8" fill="#e8eef7"/>
+      <ellipse cx="268" cy="210" rx="34" ry="9" fill="#5b4632"/>
+      <rect x="240" y="202" width="56" height="9" rx="4.5" fill="#7c4f22" transform="rotate(-7 268 206)"/>
+      <rect x="240" y="202" width="56" height="9" rx="4.5" fill="#96622e" transform="rotate(8 268 206)"/>
+      <path class="flame" d="M268 158 C282 178 286 192 268 206 C250 192 254 178 268 158Z" fill="#f06800"/>
+      <path class="flame flame2" d="M268 174 C277 187 279 196 268 205 C257 196 259 187 268 174Z" fill="#ffb52e"/>
+      <path class="flame" d="M268 188 C273 195 274 200 268 205 C262 200 263 195 268 188Z" fill="#ffe9a8"/>
+    </g>
+    <!-- Q版家人：堡主綠 / 玉鳳卡其 / 瑄寶粉 / 饅頭藍 -->
+    <g class="bob">
+      <rect x="222" y="196" width="22" height="24" rx="9" fill="#3d9e57"/>
+      <circle cx="233" cy="186" r="13" fill="#ffd9b3"/>
+      <path d="M220 184 a13 13 0 0 1 26 0 l0 -3 a13 10 0 0 0 -26 0Z" fill="#3a2a1c"/>
+      <circle cx="228" cy="187" r="1.8" fill="#2b2118"/><circle cx="238" cy="187" r="1.8" fill="#2b2118"/>
+      <path d="M229 193 q4 3 8 0" stroke="#2b2118" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+    </g>
+    <g class="bob bob2">
+      <rect x="296" y="196" width="22" height="24" rx="9" fill="#c2a35e"/>
+      <circle cx="307" cy="186" r="13" fill="#ffe0bd"/>
+      <path d="M294 190 a13 13 0 0 1 26 0 l3 16 -6 0 -2 -12 -16 0 -2 12 -6 0Z" fill="#241a12"/>
+      <circle cx="302" cy="187" r="1.8" fill="#2b2118"/><circle cx="312" cy="187" r="1.8" fill="#2b2118"/>
+      <path d="M303 193 q4 3 8 0" stroke="#2b2118" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+      <circle cx="298" cy="192" r="2.6" fill="#ffb3b3" opacity=".8"/><circle cx="316" cy="192" r="2.6" fill="#ffb3b3" opacity=".8"/>
+    </g>
+    <g class="bob bob3">
+      <rect x="176" y="204" width="18" height="19" rx="8" fill="#ff8fb8"/>
+      <circle cx="185" cy="196" r="11" fill="#ffe0bd"/>
+      <circle cx="174" cy="189" r="5" fill="#241a12"/><circle cx="196" cy="189" r="5" fill="#241a12"/>
+      <path d="M174 194 a11 11 0 0 1 22 0 l0 -2 a11 9 0 0 0 -22 0Z" fill="#241a12"/>
+      <circle cx="181" cy="197" r="1.6" fill="#2b2118"/><circle cx="189" cy="197" r="1.6" fill="#2b2118"/>
+      <path d="M182 202 q3 2.5 6 0" stroke="#2b2118" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+    </g>
+    <g class="bob bob4">
+      <rect x="328" y="204" width="18" height="19" rx="8" fill="#4a9be0"/>
+      <circle cx="337" cy="196" r="11" fill="#ffd9b3"/>
+      <path d="M326 194 a11 11 0 0 1 22 0 l0 -2 a11 9 0 0 0 -22 0Z" fill="#3a2a1c"/>
+      <circle cx="333" cy="197" r="1.6" fill="#2b2118"/><circle cx="341" cy="197" r="1.6" fill="#2b2118"/>
+      <path d="M334 202 q3 2.5 6 0" stroke="#2b2118" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+    </g>
+    <g fill="#ffe9a8">
+      <circle class="tw" cx="120" cy="196" r="2.6"/><circle class="tw tw2" cx="316" cy="164" r="2.6"/>
+      <circle class="tw tw3" cx="240" cy="146" r="2.4"/><circle class="tw" cx="92" cy="168" r="2.2"/>
+    </g>
+  </svg>
+  </div>
+
+  <div class="sheet">
+    <div class="board">
+      <h2>📋 今日任務</h2>
+      <div class="task-title" id="taskTitle"></div>
+      <div class="task-desc" id="taskDesc"></div>
+      <div class="task-best" id="taskBest"></div>
+    </div>
+
+    <div class="grid" id="levelGrid"></div>
+
+    <button class="start" id="startBtn">▶ 開始這一關</button>
+    <button class="chain" id="chainBtn">🌙 連玩九關挑戰（總星 27 ⭐）</button>
+    <div class="foot">溫家堡 WenCastle・露營遊戲<br>最佳紀錄會存在這台裝置裡，下次來繼續挑戰！</div>
+  </div>
+</div>
+
+<div id="overlay" role="dialog" aria-modal="true">
+  <div class="panel">
+    <div class="g-head">
+      <div class="g-top">
+        <button class="g-close" id="closeBtn" aria-label="回到營地">✕</button>
+        <div class="g-title" id="gTitle"></div>
+        <div class="g-hud" id="gHud"></div>
+      </div>
+      <div class="g-tip" id="gTip"></div>
+    </div>
+    <div class="g-body" id="gBody"></div>
+  </div>
+</div>
+
+<script>
+"use strict";
+/* ================= 資料 ================= */
+var LEVELS=[
+ {ico:"⛺",name:"搭帳篷",desc:"看準時機停在綠色星星區，把帳篷一步步搭好！",tip:"紅針跑到綠色星星區時，按下按鈕固定！越靠近星星分數越高。"},
+ {ico:"🍜",name:"煮晚餐",desc:"照順序包越式春捲，再看準時機攪拌熱湯！",tip:"先照食譜順序點食材包春捲，接著在星星區攪拌湯鍋。"},
+ {ico:"🦋",name:"抓蟲蟲",desc:"30 秒內點蟲蟲得分，小心蜜蜂會扣分！",tip:"點蟲蟲得分，螢火蟲分數最高；千萬別點到蜜蜂 🐝，會扣 5 分！"},
+ {ico:"⭐",name:"看星星",desc:"依序連起星座，再抓住劃過夜空的流星！",tip:"照閃爍提示依序點星星連成星座，之後流星出現要趕快點它！"},
+ {ico:"🎣",name:"釣魚",desc:"等魚咬餌出現「！」，立刻拉竿釣大魚！",tip:"按拋竿後耐心等，浮標下沉出現「！」的瞬間按拉竿，太早太晚魚就跑了。"},
+ {ico:"🏹",name:"射箭",desc:"瞄準移動的十字，射中靶心拿滿分！",tip:"十字會一直移動，看準它到靶心附近時按射箭，共 5 箭。"},
+ {ico:"🚣",name:"划船",desc:"左右槳輪流划，划到對岸的營火邊！",tip:"照提示輪流按左槳、右槳，划滿 24 下到對岸，越快分數越高。"},
+ {ico:"🗺️",name:"找寶藏",desc:"挖土找寶藏箱，靠冷熱提示縮小範圍！",tip:"點格子挖土，🔥很近、🌡️有點近、❄️很遠。12 鏟內挖到寶藏箱！"},
+ {ico:"🍖",name:"烤肉",desc:"看準熟度起鍋，別把肉串烤焦了！",tip:"每串的熟度條跑到綠色區時點它起鍋，太生或烤焦都扣分。"}
+];
+var LS_KEY="wencastle_camp_game_v1";
+var save={bestStars:[0,0,0,0,0,0,0,0,0],bestScore:[0,0,0,0,0,0,0,0,0],coins:0};
+try{
+  var raw=localStorage.getItem(LS_KEY);
+  if(raw){var p=JSON.parse(raw);
+    if(Array.isArray(p.bestStars))save.bestStars=p.bestStars.slice(0,9);
+    if(Array.isArray(p.bestScore))save.bestScore=p.bestScore.slice(0,9);
+    if(typeof p.coins==="number")save.coins=p.coins;
+    while(save.bestStars.length<9)save.bestStars.push(0);
+    while(save.bestScore.length<9)save.bestScore.push(0);
+  }
+}catch(e){}
+function persist(){try{localStorage.setItem(LS_KEY,JSON.stringify(save));}catch(e){}}
+
+/* ================= 主畫面 ================= */
+var selected=0;
+var $=function(id){return document.getElementById(id);};
+function starsHtml(n){var s="";for(var i=0;i<3;i++)s+=i<n?"★":'<span class="off">★</span>';return s;}
+function totalStars(){return save.bestStars.reduce(function(a,b){return a+(b||0);},0);}
+function doneCount(){return save.bestStars.filter(function(s){return s>0;}).length;}
+
+function renderHome(){
+  $("progressPill").innerHTML="🌙 今晚活動 <b>"+doneCount()+"/9</b>";
+  $("coinNum").textContent=save.coins;
+  $("starNum").textContent=totalStars()+"/27";
+  var lv=LEVELS[selected];
+  $("taskTitle").textContent=lv.ico+" 第 "+(selected+1)+" 關・"+lv.name;
+  $("taskDesc").textContent=lv.desc;
+  $("taskBest").innerHTML=save.bestStars[selected]>0
+    ?"最佳紀錄 "+starsHtml(save.bestStars[selected])+"・"+save.bestScore[selected]+" 分"
+    :"還沒玩過這一關，來挑戰看看吧！";
+  var grid=$("levelGrid");grid.innerHTML="";
+  LEVELS.forEach(function(l,i){
+    var b=document.createElement("button");
+    b.className="level"+(i===selected?" sel":"");
+    b.innerHTML='<span class="ico">'+l.ico+'</span><span class="nm">'+l.name+'</span><span class="st">'+starsHtml(save.bestStars[i]||0)+"</span>";
+    b.onclick=function(){selected=i;renderHome();};
+    grid.appendChild(b);
+  });
+  $("startBtn").textContent="▶ 開始「"+lv.name+"」";
+}
+$("startBtn").onclick=function(){chain=null;startLevel(selected);};
+$("chainBtn").onclick=function(){chain={idx:0,stars:[]};startLevel(0);};
+
+/* ================= 遊戲引擎 ================= */
+var chain=null,current=-1,timers=[];
+function every(ms,fn){var id=setInterval(fn,ms);timers.push(id);return id;}
+function after(ms,fn){var id=setTimeout(fn,ms);timers.push(id);return id;}
+function clearTimers(){timers.forEach(function(id){clearInterval(id);clearTimeout(id);});timers=[];}
+function hud(html){$("gHud").innerHTML=html;}
+function body(){return $("gBody");}
+function clampScore(s){return Math.max(0,Math.min(100,Math.round(s)));}
+function starsFor(score){return score>=85?3:score>=60?2:1;}
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
+function dots(done,total){var s="";for(var i=0;i<total;i++)s+='<span class="'+(i<done?"on":"")+'">●</span>';return s;}
+
+function startLevel(i){
+  clearTimers();current=i;selected=i;
+  var lv=LEVELS[i];
+  $("overlay").classList.add("open");
+  $("gTitle").textContent=lv.ico+" 第 "+(i+1)+" 關・"+lv.name+(chain?"（連玩中）":"");
+  $("gTip").textContent=lv.tip;
+  hud("");
+  body().scrollTop=0;
+  GAMES[i]();
+}
+function closeGame(){
+  clearTimers();chain=null;current=-1;
+  $("overlay").classList.remove("open");
+  renderHome();
+}
+$("closeBtn").onclick=closeGame;
+
+function finish(score,detail){
+  clearTimers();
+  score=clampScore(score);
+  var stars=starsFor(score);
+  var isBest=score>save.bestScore[current];
+  if(isBest){save.bestScore[current]=score;save.bestStars[current]=Math.max(save.bestStars[current],stars);}
+  else if(stars>save.bestStars[current]){save.bestStars[current]=stars;}
+  var earned=stars*10+Math.floor(score/10);
+  save.coins+=earned;persist();
+  if(chain)chain.stars[current]=stars;
+
+  var lv=LEVELS[current];
+  var last=current===8;
+  var nextLabel=chain?(last?"🏆 看連玩總成績":"▶ 下一關："+LEVELS[current+1].name)
+                     :(last?"🏕️ 回到營地":"▶ 下一關："+LEVELS[current+1].name);
+  var conf="";var colors=["#f07818","#ffd76a","#7cc46a","#4a9be0","#ff8fb8"];
+  for(var i=0;i<26;i++){
+    conf+='<i style="left:'+(Math.random()*100)+'%;background:'+colors[i%5]+
+      ';animation-duration:'+(1.6+Math.random()*1.6)+'s;animation-delay:'+(Math.random()*.5)+'s"></i>';
+  }
+  hud("⭐ <b>"+totalStars()+"/27</b>");
+  body().innerHTML=
+    '<div class="stage"><div class="confetti">'+conf+'</div><div class="result">'+
+    '<div class="r-ico">'+lv.ico+'</div>'+
+    "<h3>"+(stars===3?"太厲害了，滿星！":stars===2?"做得好！":"完成啦！")+"</h3>"+
+    '<div class="r-stars">'+starsHtml(stars)+"</div>"+
+    '<div class="r-detail">'+detail+"<br>得分 <b>"+score+"</b> 分・獲得 🪙 "+earned+"</div>"+
+    '<div class="r-best">最佳紀錄 '+starsHtml(save.bestStars[current])+"・"+save.bestScore[current]+" 分"+(isBest?"（新紀錄！🎉）":"")+"</div>"+
+    "</div>"+
+    '<div class="r-btns">'+
+      '<button class="act" id="nextBtn">'+nextLabel+"</button>"+
+      '<button class="sub" id="replayBtn">🔄 再玩一次這一關</button>'+
+      '<button class="sub" id="homeBtn">🏕️ 回到營地選單</button>'+
+    "</div></div>";
+  $("replayBtn").onclick=function(){startLevel(current);};
+  $("homeBtn").onclick=closeGame;
+  $("nextBtn").onclick=function(){
+    if(chain&&last){showChainResult();return;}
+    if(last){closeGame();return;}
+    if(chain)chain.idx=current+1;
+    startLevel(current+1);
+  };
+}
+function showChainResult(){
+  var sum=chain.stars.reduce(function(a,b){return a+(b||0);},0);
+  chain=null;
+  hud("⭐ <b>"+totalStars()+"/27</b>");
+  body().innerHTML=
+    '<div class="stage"><div class="result">'+
+    '<div class="r-ico">🏆</div><h3>九關連玩完成！</h3>'+
+    '<div class="r-stars" style="font-size:34px">⭐ '+sum+" / 27</div>"+
+    '<div class="r-detail">'+(sum>=24?"溫家堡露營大師就是你！":sum>=18?"超棒的露營之夜！":sum>=12?"好玩的一晚，再挑戰滿星吧！":"完成九關就很厲害了！")+
+    "<br>累積最佳總星 ⭐ "+totalStars()+" / 27・金幣 🪙 "+save.coins+"</div>"+
+    '</div><div class="r-btns">'+
+    '<button class="act" id="againChain">🌙 再連玩一次九關</button>'+
+    '<button class="sub" id="homeBtn2">🏕️ 回到營地選單</button>'+
+    "</div></div>";
+  $("againChain").onclick=function(){chain={idx:0,stars:[]};startLevel(0);};
+  $("homeBtn2").onclick=closeGame;
+}
+
+/* 時機條小遊戲（搭帳篷 / 攪拌共用） */
+function timingRounds(opts){
+  // opts: {emoji, steps:[label], btn, speeds:[], onDone(avgScore)}
+  var round=0,scores=[];
+  function render(){
+    var zoneC=32+Math.random()*36, zoneW=20-round*2;
+    body().innerHTML=
+      '<div class="stage"><div class="progress-dots">'+dots(round,opts.steps.length)+"</div>"+
+      '<div class="big-emoji">'+opts.emoji+"</div>"+
+      '<div class="msg">'+opts.steps[round]+"<small>紅針進到綠色星星區時按下按鈕！</small></div>"+
+      '<div class="timing"><div class="tbar"><div class="tzone" style="left:'+(zoneC-zoneW/2)+"%;width:"+zoneW+'%"></div><div class="tneedle" id="needle"></div></div></div>'+
+      '<button class="act" id="hitBtn">'+opts.btn+"</button></div>";
+    hud("第 <b>"+(round+1)+"/"+opts.steps.length+"</b> 步");
+    var pos=0,dir=1,speed=opts.speeds[Math.min(round,opts.speeds.length-1)];
+    var needle=$("needle");
+    var iv=every(16,function(){
+      pos+=dir*speed;if(pos>=100){pos=100;dir=-1;}if(pos<=0){pos=0;dir=1;}
+      needle.style.left=pos+"%";
+    });
+    $("hitBtn").onclick=function(){
+      clearInterval(iv);
+      var dist=Math.abs(pos-zoneC);
+      var s=dist<=zoneW/2?Math.round(100-dist*2.2):Math.max(15,Math.round(72-dist*1.6));
+      scores.push(s);round++;
+      if(round>=opts.steps.length){
+        var avg=scores.reduce(function(a,b){return a+b;},0)/scores.length;
+        opts.onDone(avg,scores);
+      }else{
+        body().querySelector(".msg").innerHTML=(s>=90?"⭐ 完美！":s>=70?"👍 很好！":"💪 繼續加油！")+"<small>這一步 "+s+" 分</small>";
+        $("hitBtn").disabled=true;
+        after(650,render);
+      }
+    };
+  }
+  render();
+}
+
+/* ================= 九關 ================= */
+var GAMES=[
+
+/* 1 搭帳篷 */
+function(){
+  timingRounds({
+    emoji:"⛺",btn:"🔨 固定！",
+    steps:["第 1 步：鋪好地墊","第 2 步：立起營柱","第 3 步：拉緊營繩","第 4 步：敲下營釘"],
+    speeds:[1.15,1.45,1.75,2.05],
+    onDone:function(avg,scores){
+      finish(avg,"帳篷搭好了，今晚睡得香香的！<br>每一步："+scores.join("・")+" 分");
+    }
+  });
+},
+
+/* 2 煮晚餐 */
+function(){
+  var recipe=[
+    {ico:"🫓",name:"米紙"},{ico:"🥬",name:"生菜"},{ico:"🍤",name:"蝦仁"},
+    {ico:"🍜",name:"米線"},{ico:"🌿",name:"香草"},{ico:"🥕",name:"紅蘿蔔絲"}
+  ];
+  var idx=0,wrong=0;
+  var order=shuffle(recipe.map(function(r,i){return i;}));
+  function renderFoods(){
+    hud("春捲 <b>"+idx+"/"+recipe.length+"</b>");
+    body().innerHTML=
+      '<div class="stage"><div class="big-emoji" style="font-size:56px;padding-top:12px">🌯</div>'+
+      '<div class="msg">照食譜順序包越式春捲<small>下一個要放：<b>'+recipe[idx].ico+" "+recipe[idx].name+"</b></small></div>"+
+      '<div class="recipe">'+recipe.map(function(r,i){
+        return '<span class="'+(i<idx?"done":"")+'">'+(i+1)+". "+r.ico+r.name+"</span>";
+      }).join("")+"</div>"+
+      '<div class="foods" id="foods"></div></div>';
+    var box=$("foods");
+    order.forEach(function(i){
+      var b=document.createElement("button");
+      b.className="food"+(i<idx?" used":"");
+      b.innerHTML='<span class="fi">'+recipe[i].ico+'</span><span class="fn">'+recipe[i].name+"</span>";
+      b.onclick=function(){
+        if(i===idx){idx++;if(idx>=recipe.length)stirPhase();else renderFoods();}
+        else{wrong++;b.classList.remove("shake");void b.offsetWidth;b.classList.add("shake");}
+      };
+      box.appendChild(b);
+    });
+  }
+  function stirPhase(){
+    var foodScore=Math.max(30,100-wrong*12);
+    body().innerHTML='<div class="stage"><div class="big-emoji">🌯</div><div class="msg">春捲包好了！<small>接著來攪拌熱湯，準備開飯～</small></div></div>';
+    after(1000,function(){
+      timingRounds({
+        emoji:"🍲",btn:"🥄 攪拌！",
+        steps:["攪拌第 1 下：慢慢攪","攪拌第 2 下：均勻攪","攪拌第 3 下：最後一下"],
+        speeds:[1.5,1.8,2.1],
+        onDone:function(avg){
+          finish(foodScore*0.55+avg*0.45,
+            "越式春捲＋熱湯，晚餐開動！<br>包春捲 "+Math.round(foodScore)+" 分・攪拌 "+Math.round(avg)+" 分");
+        }
+      });
+    });
+  }
+  renderFoods();
+},
+
+/* 3 抓蟲蟲 */
+function(){
+  var BUGS=[["🦋",3],["🐞",3],["🦗",2],["🪲",2],["🐛",2],["✨",5],["🐝",-5],["🐝",-5]];
+  var score=0,timeLeft=30,over=false;
+  body().innerHTML='<div class="stage"><div class="bug-field" id="field"></div>'+
+    '<div class="msg" style="min-height:40px">點蟲蟲得分，別點蜜蜂 🐝！</div></div>';
+  var field=$("field");
+  function showHud(){hud("⏱ <b>"+timeLeft+"</b> 秒・得分 <b>"+score+"</b>");}
+  showHud();
+  function spawn(){
+    if(over)return;
+    var pick=BUGS[Math.floor(Math.random()*BUGS.length)];
+    var b=document.createElement("button");
+    b.className="bug";b.textContent=pick[0];
+    b.style.left=(10+Math.random()*80)+"%";
+    b.style.top=(12+Math.random()*76)+"%";
+    b.setAttribute("aria-label",pick[0]);
+    b.onclick=function(ev){
+      score=Math.max(0,score+pick[1]);showHud();
+      var f=document.createElement("span");f.className="float";
+      f.textContent=(pick[1]>0?"+":"")+pick[1];
+      f.style.left=b.style.left;f.style.top=b.style.top;
+      f.style.color=pick[1]>0?"#a8e6a1":"#ff8a7a";
+      field.appendChild(f);after(820,function(){f.remove();});
+      b.remove();
+    };
+    field.appendChild(b);
+    after(1350,function(){b.remove();});
+  }
+  spawn();spawn();
+  every(620,spawn);
+  every(1000,function(){
+    timeLeft--;showHud();
+    if(timeLeft<=0&&!over){
+      over=true;
+      finish(score*2.2,"抓到好多蟲蟲，營地熱鬧起來！<br>30 秒共得 "+score+" 點");
+    }
+  });
+},
+
+/* 4 看星星 */
+function(){
+  var PTS=[[18,72],[30,52],[44,60],[55,38],[68,46],[80,26],[88,42]];
+  var idx=0,wrong=0;
+  function renderSky(){
+    hud("星座 <b>"+idx+"/"+PTS.length+"</b>");
+    var lines="";
+    for(var i=1;i<idx;i++){
+      lines+='<line x1="'+PTS[i-1][0]+'%" y1="'+PTS[i-1][1]+'%" x2="'+PTS[i][0]+'%" y2="'+PTS[i][1]+'%" stroke="#ffd76a" stroke-width="2.5" stroke-dasharray="1 6" stroke-linecap="round"/>';
+    }
+    var deco="";
+    for(var d=0;d<26;d++){
+      deco+='<circle cx="'+(Math.random()*100)+'%" cy="'+(Math.random()*88)+'%" r="'+(1+Math.random()*1.4)+'" fill="#fff" opacity="'+(.3+Math.random()*.6)+'"/>';
+    }
+    body().innerHTML='<div class="stage"><div class="sky-field" id="sky"><svg>'+deco+lines+"</svg></div>"+
+      '<div class="msg" style="min-height:40px">點閃爍的星星，連出溫家堡星座 ✨</div></div>';
+    var sky=$("sky");
+    PTS.forEach(function(p,i){
+      var b=document.createElement("button");
+      b.className="cstar"+(i<idx?" lit":i===idx?" next":"");
+      b.textContent=i<idx?"★":"☆";
+      b.style.left=p[0]+"%";b.style.top=p[1]+"%";
+      b.onclick=function(){
+        if(i===idx){idx++;if(idx>=PTS.length)meteorPhase();else renderSky();}
+        else if(i>idx){wrong++;b.classList.remove("shake");void b.offsetWidth;b.classList.add("shake");}
+      };
+      sky.appendChild(b);
+    });
+  }
+  function meteorPhase(){
+    var caught=0,round=0,total=5;
+    function nextMeteor(){
+      if(round>=total){
+        var starScore=Math.max(40,100-wrong*8);
+        finish(starScore*0.55+(caught/total*100)*0.45,
+          "星座連好了，還抓到 "+caught+" 顆流星，許個願吧！🌠");
+        return;
+      }
+      round++;
+      hud("流星 <b>"+caught+"/"+total+"</b>");
+      body().innerHTML='<div class="stage"><div class="sky-field" id="sky"></div>'+
+        '<div class="msg" style="min-height:40px">🌠 流星來了，快點它許願！（第 '+round+" 顆）</div></div>";
+      var sky=$("sky");
+      var m=document.createElement("button");
+      m.className="meteor";m.textContent="☄️";
+      var x=78+Math.random()*12,y=6+Math.random()*20;
+      m.style.left=x+"%";m.style.top=y+"%";
+      var alive=true;
+      m.onclick=function(){if(!alive)return;alive=false;caught++;m.textContent="🌟";after(380,nextMeteor);};
+      sky.appendChild(m);
+      var iv=every(50,function(){
+        if(!alive){clearInterval(iv);return;}
+        x-=2.6;y+=1.7;m.style.left=x+"%";m.style.top=y+"%";
+        if(x<2||y>82){alive=false;clearInterval(iv);nextMeteor();}
+      });
+    }
+    body().innerHTML='<div class="stage"><div class="big-emoji">🌌</div><div class="msg">星座完成！<small>接著等流星劃過夜空…</small></div></div>';
+    after(1100,nextMeteor);
+  }
+  renderSky();
+},
+
+/* 5 釣魚 */
+function(){
+  var round=0,total=5,scores=[];
+  var FISH=[["🐟","小魚"],["🐠","熱帶魚"],["🐡","河豚"],["🦐","蝦子"],["🐙","章魚"]];
+  function render(state,extra){
+    hud("第 <b>"+Math.min(round+1,total)+"/"+total+"</b> 竿");
+    body().innerHTML=
+      '<div class="stage"><div class="progress-dots">'+dots(round,total)+"</div>"+
+      '<div class="pond"><div class="dock"></div><div class="fisher">🧑‍🎣</div>'+
+      '<div class="bang" id="bang">！</div><div class="fishshow" id="fishShow"></div>'+
+      '<div class="bobber" id="bobber">🔴</div></div>'+
+      '<div class="msg" id="fishMsg">'+extra+"</div>"+
+      '<button class="act" id="fishBtn">'+(state==="idle"?"🎣 拋竿":state==="wait"?"…等魚咬餌…":"🎣 拉竿！")+"</button></div>";
+  }
+  function idle(){render("idle","按拋竿，把釣餌丟進湖裡！");$("fishBtn").onclick=cast;}
+  function cast(){
+    render("wait","耐心等…浮標下沉出現「！」就拉竿！");
+    var biteAt=1200+Math.random()*2200,biteTime=0,done=false;
+    var biteTimer=after(biteAt,function(){
+      biteTime=Date.now();
+      $("bobber").classList.add("bite");$("bang").style.display="block";
+      $("fishMsg").innerHTML="魚咬餌了，快拉竿！";
+      $("fishBtn").textContent="🎣 拉竿！";
+      after(850,function(){
+        if(done)return;done=true;
+        scores.push(10);round++;
+        render("idle","哎呀，魚跑掉了…💨");
+        next();
+      });
+    });
+    $("fishBtn").onclick=function(){
+      if(done)return;
+      if(!biteTime){
+        done=true;clearTimeout(biteTimer);scores.push(5);round++;
+        render("idle","太早拉竿，魚被嚇跑了！😅");
+        next();return;
+      }
+      done=true;
+      var react=Date.now()-biteTime;
+      var s=react<260?100:react<420?88:react<600?72:55;
+      scores.push(s);round++;
+      var fish=FISH[Math.floor(Math.random()*FISH.length)];
+      render("idle","釣到"+fish[1]+"啦！反應 "+(react/1000).toFixed(2)+" 秒・"+s+" 分");
+      var fs=$("fishShow");fs.textContent=fish[0];fs.style.display="block";
+      next();
+    };
+  }
+  function next(){
+    $("fishBtn").disabled=true;
+    after(1300,function(){
+      if(round>=total){
+        var avg=scores.reduce(function(a,b){return a+b;},0)/scores.length;
+        finish(avg,"今晚加菜囉！每竿："+scores.join("・")+" 分");
+      }else idle();
+    });
+  }
+  idle();
+},
+
+/* 6 射箭 */
+function(){
+  var shots=0,total=5,scores=[];
+  body().innerHTML=
+    '<div class="stage"><div class="progress-dots" id="dots">'+dots(0,total)+"</div>"+
+    '<div class="target-wrap" id="twrap"><div class="target" id="target"><div class="cross" id="cross"></div></div></div>'+
+    '<div class="msg" id="archMsg" style="min-height:40px">十字移到靶心附近時射箭！</div>'+
+    '<button class="act" id="shootBtn">🏹 射箭！</button></div>';
+  hud("第 <b>1/"+total+"</b> 箭");
+  var t=Math.random()*10;
+  var cross=$("cross");
+  function posAt(tt){
+    return {x:50+Math.sin(tt*1.7)*38,y:50+Math.cos(tt*2.3)*38};
+  }
+  every(30,function(){t+=0.03;var p=posAt(t);cross.style.left=p.x+"%";cross.style.top=p.y+"%";});
+  $("shootBtn").onclick=function(){
+    var p=posAt(t);
+    var dist=Math.hypot(p.x-50,p.y-50); // 0~53
+    var s=dist<=7?100:dist<=15?85:dist<=24?68:dist<=34?48:dist<=44?30:15;
+    scores.push(s);shots++;
+    var mark=document.createElement("span");
+    mark.className="arrowmark";mark.textContent="➶";
+    mark.style.left=p.x+"%";mark.style.top=p.y+"%";
+    $("target").appendChild(mark);
+    $("dots").innerHTML=dots(shots,total);
+    $("archMsg").innerHTML=(s===100?"🎯 正中靶心！":s>=68?"👍 射得好！":"💪 再瞄準一點！")+" 這箭 "+s+" 分";
+    if(shots>=total){
+      $("shootBtn").disabled=true;
+      var avg=scores.reduce(function(a,b){return a+b;},0)/scores.length;
+      after(1100,function(){finish(avg,"五箭成績："+scores.join("・")+" 分");});
+    }else{
+      hud("第 <b>"+(shots+1)+"/"+total+"</b> 箭");
+    }
+  };
+},
+
+/* 7 划船 */
+function(){
+  var need=24,done=0,expect="L",wrong=0,startAt=Date.now();
+  body().innerHTML=
+    '<div class="stage"><div class="river"><div class="goal">🔥</div><div class="boat" id="boat">🚣</div></div>'+
+    '<div class="msg" id="rowMsg" style="min-height:40px">照亮起的按鈕輪流划！</div>'+
+    '<div class="paddles"><button class="paddle" id="padL">◀ 左槳</button><button class="paddle" id="padR">右槳 ▶</button></div></div>';
+  function update(){
+    $("boat").style.left=(12+done/need*72)+"%";
+    $("padL").classList.toggle("hint",expect==="L");
+    $("padR").classList.toggle("hint",expect==="R");
+    hud("划了 <b>"+done+"/"+need+"</b> 下");
+  }
+  function paddle(side){
+    if(done>=need)return;
+    if(side!==expect){
+      wrong++;
+      $("rowMsg").textContent="划錯邊了，船打轉啦！🌀 照亮的按鈕划～";
+      return;
+    }
+    done++;expect=expect==="L"?"R":"L";
+    $("rowMsg").textContent=done>=need?"到對岸啦！🎉":(done%6===0?"划得好，繼續！💦":"嘩啦嘩啦～");
+    update();
+    if(done>=need){
+      var sec=(Date.now()-startAt)/1000;
+      var s=110-sec*2.2-wrong*4;
+      after(700,function(){
+        finish(s,"划到對岸的營火邊了！<br>用時 "+sec.toFixed(1)+" 秒・划錯 "+wrong+" 次");
+      });
+    }
+  }
+  $("padL").onclick=function(){paddle("L");};
+  $("padR").onclick=function(){paddle("R");};
+  update();
+},
+
+/* 8 找寶藏 */
+function(){
+  var size=5,maxDig=12,dug=0,found=false;
+  var tx=Math.floor(Math.random()*size),ty=Math.floor(Math.random()*size);
+  var gems={};
+  while(Object.keys(gems).length<3){
+    var gx=Math.floor(Math.random()*size),gy=Math.floor(Math.random()*size);
+    if(gx===tx&&gy===ty)continue;
+    gems[gx+","+gy]=true;
+  }
+  var gemFound=0;
+  body().innerHTML='<div class="stage"><div class="msg" id="digMsg" style="padding-top:14px">寶藏埋在營地某處，開始挖吧！<small>🔥很近・🌡️有點近・❄️很遠</small></div>'+
+    '<div class="dig-grid" id="digGrid"></div></div>';
+  function showHud(){hud("⛏️ 剩 <b>"+(maxDig-dug)+"</b> 鏟");}
+  showHud();
+  var grid=$("digGrid");
+  for(var y=0;y<size;y++)for(var x=0;x<size;x++)(function(x,y){
+    var b=document.createElement("button");
+    b.className="dig";b.textContent="🌱";
+    b.onclick=function(){
+      if(found||b.classList.contains("open"))return;
+      b.classList.add("open");dug++;showHud();
+      if(x===tx&&y===ty){
+        found=true;b.textContent="🧰";
+        var s=45+(maxDig-dug+1)*4+gemFound*6;
+        $("digMsg").innerHTML="挖到寶藏箱啦！🎉";
+        after(900,function(){
+          finish(s,"找到溫家堡寶藏！用了 "+dug+" 鏟・寶石 💎×"+gemFound);
+        });
+        return;
+      }
+      if(gems[x+","+y]){gemFound++;b.textContent="💎";$("digMsg").innerHTML="挖到寶石！💎 繼續找寶藏箱～";}
+      else{
+        var d=Math.abs(x-tx)+Math.abs(y-ty);
+        b.textContent=d<=1?"🔥":d<=3?"🌡️":"❄️";
+        $("digMsg").innerHTML=d<=1?"🔥 好燙！寶藏就在旁邊！":d<=3?"🌡️ 溫溫的，有點接近了":"❄️ 好冷，離寶藏很遠";
+      }
+      if(dug>=maxDig&&!found){
+        found=true;
+        var cells=grid.children;
+        cells[ty*size+tx].textContent="🧰";
+        cells[ty*size+tx].classList.add("open");
+        $("digMsg").innerHTML="鏟子用完了，寶藏在這裡！";
+        after(1200,function(){
+          finish(30+gemFound*8,"差一點點！寶石 💎×"+gemFound+"，下次一定挖到！");
+        });
+      }
+    };
+    grid.appendChild(b);
+  })(x,y);
+},
+
+/* 9 烤肉 */
+function(){
+  var ITEMS=[["🍖","肉串"],["🌽","玉米"],["🍗","雞翅"],["🦐","蝦子"],["🍄","香菇"],["🌭","香腸"]];
+  var state=ITEMS.map(function(it,i){
+    return {ico:it[0],name:it[1],p:-i*14-Math.random()*10,speed:2.1+Math.random()*1.1,done:false,score:0};
+  });
+  body().innerHTML='<div class="stage"><div class="msg" style="padding-top:14px;min-height:40px">熟度條到綠色區就點它起鍋！🔥</div>'+
+    '<div class="grill" id="grill"></div><div style="height:14px"></div></div>';
+  var grill=$("grill"),els=[];
+  state.forEach(function(it,i){
+    var b=document.createElement("button");
+    b.className="skewer";
+    b.innerHTML='<span class="si">'+it.ico+'</span><span class="sn">'+it.name+'</span>'+
+      '<span class="cookbar" style="display:block"><span class="cookzone"></span><span class="cookfill"></span></span>'+
+      '<span class="verdict">烤著…</span>';
+    b.onclick=function(){serve(i);};
+    grill.appendChild(b);els.push(b);
+  });
+  function showHud(){
+    var n=state.filter(function(s){return s.done;}).length;
+    hud("起鍋 <b>"+n+"/"+state.length+"</b>");
+  }
+  showHud();
+  function verdict(p){
+    if(p<45)return[25,"🥶 太生了"];
+    if(p<62)return[60,"😐 差一點熟"];
+    if(p<=86)return[100,"😋 完美熟度！"];
+    if(p<=97)return[62,"😬 有點過頭"];
+    return[15,"🔥 烤焦了…"];
+  }
+  function serve(i){
+    var it=state[i];if(it.done||it.p<0)return;
+    it.done=true;
+    var v=verdict(it.p);it.score=v[0];
+    els[i].classList.add("done");
+    els[i].querySelector(".verdict").textContent=v[1];
+    showHud();checkEnd();
+  }
+  function checkEnd(){
+    if(state.every(function(s){return s.done;})){
+      var avg=state.reduce(function(a,s){return a+s.score;},0)/state.length;
+      after(900,function(){
+        finish(avg,"烤肉大餐上桌，配營火最對味！<br>每串："+state.map(function(s){return s.score;}).join("・")+" 分");
+      });
+    }
+  }
+  every(100,function(){
+    state.forEach(function(it,i){
+      if(it.done)return;
+      it.p+=it.speed;
+      var fill=els[i].querySelector(".cookfill");
+      fill.style.width=Math.max(0,Math.min(100,it.p))+"%";
+      if(it.p>=100){it.p=100;serve(i);}
+    });
+  });
+}
+];
+
+renderHome();
+</script>
+</body>
+</html>

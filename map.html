@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>溫家堡露營地圖｜29露打卡</title>
+<meta name="description" content="溫家堡 WenCastle 露營地圖打卡：29露、25處營地，台灣地圖釘點、清單與導航。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#fdf3e0;--surface:#fffaf0;--card:#fffdf7;--text:#4a3226;--dim:#9a7f68;--border:#f0ddba;--accent:#f08c2e;--accent-deep:#d96f12;--green:#5d8a4a;--green-deep:#3f6b32;--sea:#dcefe8;--sea2:#c7e6dc;--wood:#8a5a33;--wood2:#6f4423;--shadow:0 8px 24px rgba(140,90,40,.14)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:"Noto Sans TC",system-ui,-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;background:var(--bg);color:var(--text);overflow-x:hidden}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:inherit}
+.wrap{width:100%;max-width:1060px;margin:0 auto;padding:0 14px 48px}
+
+/* ===== 橫幅：木牌 ===== */
+.banner{position:relative;width:100%;height:clamp(238px,34vw,360px);overflow:hidden;background:linear-gradient(180deg,#bfe3d8 0%,#e8f3d9 55%,#f7e8c3 100%)}
+.banner>svg{position:absolute;inset:0;display:block;width:100%;height:100%}
+.woodsign{position:absolute;left:50%;top:50%;transform:translate(-50%,-52%);width:min(88%,560px);text-align:center;
+  background:
+    repeating-linear-gradient(180deg,rgba(0,0,0,.14) 0 2px,transparent 2px 34px),
+    linear-gradient(180deg,#a06a38,#845228 55%,#71431f);
+  border:4px solid #5d3717;border-radius:18px;padding:14px 14px 12px;
+  box-shadow:0 14px 30px rgba(80,45,10,.35),inset 0 2px 0 rgba(255,235,200,.45),inset 0 -3px 0 rgba(0,0,0,.25)}
+.woodsign::before,.woodsign::after{content:"";position:absolute;top:-34px;width:5px;height:38px;border-radius:3px;
+  background:repeating-linear-gradient(180deg,#c9a15e 0 5px,#a37c3e 5px 10px)}
+.woodsign::before{left:12%}.woodsign::after{right:12%}
+.woodsign .nail{position:absolute;top:8px;width:9px;height:9px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#f4d9a0,#8a6a34 70%)}
+.woodsign .nail.l{left:10px}.woodsign .nail.r{right:10px}
+.woodsign h1{margin:0;color:#fff6e3;font-size:clamp(28px,8.4vw,52px);font-weight:900;letter-spacing:.06em;line-height:1.15;text-shadow:0 3px 0 rgba(60,32,5,.55)}
+.woodsign p{margin:5px 0 0;color:#ffe2b0;font-size:clamp(12px,3.4vw,16px);font-weight:700;letter-spacing:.14em}
+.woodsign .icons{display:flex;justify-content:center;align-items:center;gap:10px;margin-top:6px;color:#ffe9c4;font-size:clamp(12px,3.2vw,15px);font-weight:700}
+.woodsign .icons svg{width:30px;height:24px;flex:0 0 auto}
+
+/* ===== 統計 ===== */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:16px 0 14px}
+.stat{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:12px 6px;text-align:center;box-shadow:var(--shadow)}
+.stat b{display:block;font-size:clamp(22px,6vw,34px);font-weight:900;color:var(--accent-deep);line-height:1.1}
+.stat span{font-size:12px;font-weight:700;color:var(--dim)}
+@media(max-width:430px){.stats{gap:7px}.stat{border-radius:14px;padding:10px 2px}.stat span{font-size:11px}}
+
+/* ===== 區塊 ===== */
+section.card{background:var(--surface);border:1px solid var(--border);border-radius:24px;padding:16px;box-shadow:var(--shadow);margin:0 0 16px}
+.sec-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.sec-head h2{margin:0;font-size:20px;font-weight:900}
+.sec-head .hint{font-size:12px;color:var(--dim);font-weight:500}
+.seg{display:flex;background:#f3e3c8;border-radius:999px;padding:3px;gap:3px}
+.seg button{border:0;background:transparent;border-radius:999px;padding:7px 14px;font-size:13px;font-weight:700;color:var(--dim)}
+.seg button.on{background:#fff;color:var(--accent-deep);box-shadow:0 2px 8px rgba(140,90,40,.2)}
+
+/* ===== 地圖 ===== */
+.mapbox{position:relative;max-width:600px;margin:0 auto;border-radius:20px;overflow:hidden;border:1px solid #bcdccf;background:linear-gradient(160deg,var(--sea),var(--sea2))}
+.mapbox svg{display:block;width:100%;height:auto;max-height:640px}
+.pin{cursor:pointer;outline:none}
+.pin circle.core{fill:#e2543e;stroke:#fff;stroke-width:2.2;filter:drop-shadow(0 3px 4px rgba(90,40,10,.4));transition:transform .15s;transform-origin:center;transform-box:fill-box}
+.pin text{fill:#fff;font-size:9.5px;font-weight:900;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.pin:hover circle.core,.pin:focus circle.core{transform:scale(1.25)}
+.pin.sel circle.core{fill:var(--green-deep);transform:scale(1.35)}
+.pin.added circle.core{fill:var(--accent-deep)}
+.map-note{font-size:12px;color:var(--dim);line-height:1.7;margin:10px 2px 0}
+.pending-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.pending-row .lbl{font-size:13px;font-weight:900;color:var(--wood2)}
+.chip-btn{border:1.5px dashed #c9a15e;background:#fff8ea;border-radius:999px;padding:7px 13px;font-size:13px;font-weight:700;color:var(--wood2)}
+.chip-btn:active{transform:scale(.97)}
+
+/* ===== 詳情 ===== */
+.detail{display:none;border:2px solid var(--accent);background:linear-gradient(180deg,#fff8ea,#fffdf7);border-radius:20px;padding:16px;margin-top:14px}
+.detail.show{display:block}
+.detail .no{display:inline-block;background:var(--accent);color:#fff;font-weight:900;font-size:12px;border-radius:999px;padding:3px 11px}
+.detail .no.pending{background:#c9a15e}
+.detail h3{margin:8px 0 4px;font-size:24px;font-weight:900;word-break:break-word}
+.detail .meta{color:var(--dim);font-size:14px;font-weight:500;line-height:1.8}
+.detail .note{font-size:14px;line-height:1.7;margin-top:6px;white-space:pre-wrap;word-break:break-word}
+.detail .actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:13px}
+.btn{display:inline-flex;align-items:center;gap:6px;border:0;border-radius:999px;padding:11px 18px;font-size:14px;font-weight:900;text-decoration:none}
+.btn.primary{background:var(--green);color:#fff;box-shadow:0 6px 16px rgba(63,107,50,.35)}
+.btn.ghost{background:#fff;border:1.5px solid var(--border);color:var(--text)}
+.btn.danger{background:#fff;border:1.5px solid #f0c4b8;color:#c0452c}
+.btn:active{transform:scale(.97)}
+
+/* ===== 搜尋 / 篩選 / 清單 ===== */
+.tools{display:flex;flex-direction:column;gap:10px;margin-bottom:12px}
+.search{position:relative}
+.search input{width:100%;height:46px;border:1.5px solid var(--border);border-radius:999px;background:#fff;padding:0 18px 0 44px;font-size:15px;outline:none}
+.search input:focus{border-color:var(--accent)}
+.search .mag{position:absolute;left:16px;top:50%;transform:translateY(-50%);color:var(--dim);pointer-events:none}
+.filters{display:flex;gap:7px;flex-wrap:wrap}
+.filters button{border:1.5px solid var(--border);background:#fff;border-radius:999px;padding:7px 15px;font-size:13px;font-weight:700;color:var(--dim)}
+.filters button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.list{display:grid;grid-template-columns:1fr;gap:10px}
+@media(min-width:700px){.list{grid-template-columns:1fr 1fr}}
+.item{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:var(--card);border:1.5px solid var(--border);border-radius:18px;padding:12px 14px;min-width:0}
+.item:active{transform:scale(.99)}
+.item.sel{border-color:var(--green);box-shadow:0 0 0 2px rgba(93,138,74,.25)}
+.item .badge{flex:0 0 44px;width:44px;height:44px;border-radius:50%;background:linear-gradient(160deg,#f6a24a,var(--accent-deep));color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05}
+.item .badge b{font-size:16px;font-weight:900}
+.item .badge span{font-size:9px;font-weight:700;opacity:.9}
+.item.pending .badge{background:linear-gradient(160deg,#d3af72,#b28a45)}
+.item .body{flex:1;min-width:0}
+.item .name{font-size:16px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item .sub{font-size:12.5px;color:var(--dim);font-weight:500;margin-top:2px}
+.item .tag{flex:0 0 auto;font-size:11px;font-weight:900;border-radius:999px;padding:4px 9px;background:#e8f2e2;color:var(--green-deep)}
+.item .tag.wait{background:#f7ecd2;color:#96742e}
+.empty{text-align:center;color:var(--dim);font-size:14px;padding:28px 10px;line-height:1.8}
+
+/* ===== 新增打卡 ===== */
+form.add{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+form.add .full{grid-column:1/-1}
+form.add label{display:block;font-size:13px;font-weight:900;margin-bottom:5px}
+form.add input,form.add select,form.add textarea{width:100%;min-width:0;border:1.5px solid var(--border);border-radius:14px;background:#fff;padding:11px 13px;font-size:15px;outline:none}
+form.add input:focus,form.add select:focus,form.add textarea:focus{border-color:var(--accent)}
+form.add textarea{resize:vertical;min-height:64px}
+@media(max-width:430px){form.add{grid-template-columns:1fr}form.add .half{grid-column:1/-1}}
+.form-msg{font-size:13px;font-weight:700;min-height:20px;margin-top:10px}
+.form-msg.ok{color:var(--green-deep)}.form-msg.err{color:#c0452c}
+footer{text-align:center;color:var(--dim);font-size:12.5px;line-height:1.9;padding:6px 10px 0}
+</style>
+</head>
+<body>
+
+<!-- ===== 橫幅（最上） ===== -->
+<div class="banner" role="img" aria-label="溫家堡露營地圖木牌橫幅，帳篷與地圖釘">
+  <svg viewBox="0 0 1060 360" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <circle cx="905" cy="62" r="34" fill="#ffd66e"/>
+    <circle cx="905" cy="62" r="46" fill="#ffd66e" opacity=".3"/>
+    <ellipse cx="150" cy="58" rx="72" ry="20" fill="#ffffff" opacity=".85"/>
+    <ellipse cx="205" cy="46" rx="48" ry="16" fill="#ffffff" opacity=".85"/>
+    <ellipse cx="760" cy="96" rx="60" ry="16" fill="#ffffff" opacity=".7"/>
+    <path d="M0 300 L170 168 L300 262 L430 150 L575 268 L720 158 L860 262 L1060 176 L1060 360 L0 360 Z" fill="#7fae6d"/>
+    <path d="M0 330 L210 226 L390 312 L560 222 L760 316 L920 238 L1060 300 L1060 360 L0 360 Z" fill="#5d8a4a"/>
+    <g fill="#3f6b32">
+      <path d="M58 330 l20-52 20 52z"/><path d="M88 338 l16-42 16 42z"/>
+      <path d="M952 332 l20-54 20 54z"/><path d="M918 340 l15-40 15 40z"/>
+      <path d="M140 344 l14-36 14 36z"/><path d="M872 346 l13-34 13 34z"/>
+    </g>
+    <g>
+      <path d="M96 330 L150 268 L204 330 Z" fill="#f08c2e"/>
+      <path d="M150 268 L204 330 L150 330 Z" fill="#d96f12"/>
+      <path d="M132 330 L150 298 L168 330 Z" fill="#7a3f10"/>
+    </g>
+    <g>
+      <path d="M918 238c0-26 20-44 44-44s44 18 44 44c0 34-44 74-44 74s-44-40-44-74z" fill="#e2543e"/>
+      <circle cx="962" cy="238" r="17" fill="#fff6e3"/>
+    </g>
+  </svg>
+  <div class="woodsign">
+    <span class="nail l"></span><span class="nail r"></span>
+    <h1>溫家堡露營地圖</h1>
+    <p>WENCASTLE CAMPING MAP</p>
+    <div class="icons">
+      <svg viewBox="0 0 48 36" aria-hidden="true"><path d="M4 32 L24 6 L44 32 Z" fill="#ffd66e"/><path d="M24 6 L44 32 L24 32 Z" fill="#f0a83e"/><path d="M18 32 L24 20 L30 32 Z" fill="#7a3f10"/></svg>
+      <span id="bannerStat">29 露 ・ 25 處營地</span>
+      <svg viewBox="0 0 36 44" aria-hidden="true"><path d="M18 42S3 27 3 16a15 15 0 1 1 30 0c0 11-15 26-15 26z" fill="#ff7a5c"/><circle cx="18" cy="16" r="6.5" fill="#fff6e3"/></svg>
+    </div>
+  </div>
+</div>
+
+<div class="wrap">
+
+  <!-- ===== 統計 ===== -->
+  <div class="stats" aria-label="露營統計">
+    <div class="stat"><b id="stTrips">29</b><span>總露營（露）</span></div>
+    <div class="stat"><b id="stPlaces">25</b><span>營地（處）</span></div>
+    <div class="stat"><b id="stPins">25</b><span>地圖釘點</span></div>
+    <div class="stat"><b id="stWait">4</b><span>待定位</span></div>
+  </div>
+
+  <!-- ===== 台灣地圖 ===== -->
+  <section class="card" aria-label="台灣露營地圖">
+    <div class="sec-head">
+      <div>
+        <h2>🗺️ 台灣地圖打卡</h2>
+        <div class="hint">點釘點看詳情；北部營地密集，可切「北部放大」</div>
+      </div>
+      <div class="seg" role="group" aria-label="地圖檢視範圍">
+        <button type="button" id="viewAll" class="on">全台</button>
+        <button type="button" id="viewNorth">北部放大</button>
+      </div>
+    </div>
+
+    <div class="mapbox">
+      <svg id="twMap" viewBox="0 0 420 560" role="group" aria-label="台灣簡化地圖與露營釘點">
+        <defs>
+          <linearGradient id="land" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#a8cf8f"/><stop offset=".55" stop-color="#8fbf74"/><stop offset="1" stop-color="#76ab5e"/>
+          </linearGradient>
+        </defs>
+        <g stroke="#ffffff" stroke-opacity=".45" stroke-width="1">
+          <path d="M0 90H420M0 180H420M0 270H420M0 360H420M0 450H420"/>
+          <path d="M70 0V560M140 0V560M210 0V560M280 0V560M350 0V560"/>
+        </g>
+        <!-- 台灣簡化輪廓 -->
+        <path d="M252 42 L292 34 L326 58 L338 88 L322 128 L312 178 L300 238 L288 306 L272 374 L240 446 L208 492 L186 478 L164 428 L148 372 L136 312 L132 252 L142 196 L164 142 L196 96 L224 62 Z"
+              fill="url(#land)" stroke="#5d8a4a" stroke-width="3" stroke-linejoin="round"/>
+        <!-- 中央山脈示意 -->
+        <path d="M238 92 L226 168 L214 252 L206 340 L202 430" fill="none" stroke="#5d8a4a" stroke-width="7" stroke-linecap="round" opacity=".35"/>
+        <path d="M262 120 L248 210 L238 300 L228 392" fill="none" stroke="#5d8a4a" stroke-width="5" stroke-linecap="round" opacity=".25"/>
+        <g font-family="Noto Sans TC,sans-serif" font-size="13" font-weight="700" fill="#3f6b32" opacity=".85">
+          <text x="252" y="52">新北</text>
+          <text x="196" y="92">桃園</text>
+          <text x="158" y="128">新竹</text>
+          <text x="142" y="178">苗栗</text>
+          <text x="318" y="104">宜蘭</text>
+          <text x="168" y="248">南投</text>
+          <text x="120" y="330">台南</text>
+          <text x="262" y="300">花蓮</text>
+          <text x="238" y="420">台東</text>
+        </g>
+        <text x="36" y="250" font-family="Noto Sans TC,sans-serif" font-size="15" font-weight="900" fill="#5b8f83" opacity=".7" transform="rotate(-90 36 250)">台灣海峽</text>
+        <text x="392" y="300" font-family="Noto Sans TC,sans-serif" font-size="15" font-weight="900" fill="#5b8f83" opacity=".7" transform="rotate(90 392 300)">太平洋</text>
+        <g id="pins"></g>
+      </svg>
+    </div>
+
+    <div class="pending-row" id="pendingRow" aria-label="地圖待定位營地"></div>
+    <p class="map-note">釘點是依營地所在地區放的大概位置，不是精確座標；導航請點詳情裡的「Google Maps 導航」，用營地名稱搜尋最準。標「地圖待定位」的營地位置還沒確認，先不亂釘，點名稱一樣可以看詳情與導航。</p>
+
+    <!-- 詳情 -->
+    <div class="detail" id="detail" aria-live="polite"></div>
+  </section>
+
+  <!-- ===== 清單 ===== -->
+  <section class="card" aria-label="露營清單">
+    <div class="sec-head">
+      <div>
+        <h2>🏕️ 露營清單</h2>
+        <div class="hint" id="listHint">共 29 露</div>
+      </div>
+      <div class="seg" role="group" aria-label="清單排序">
+        <button type="button" id="sortOld" class="on">舊→新</button>
+        <button type="button" id="sortNew">新→舊</button>
+      </div>
+    </div>
+    <div class="tools">
+      <div class="search">
+        <span class="mag" aria-hidden="true">🔍</span>
+        <input id="q" type="search" placeholder="搜尋營地或地區，例如：達彥、尖石" aria-label="搜尋營地或地區">
+      </div>
+      <div class="filters" id="filters" role="group" aria-label="地區篩選"></div>
+    </div>
+    <div class="list" id="list"></div>
+  </section>
+
+  <!-- ===== 新增打卡 ===== -->
+  <section class="card" aria-label="新增打卡">
+    <div class="sec-head">
+      <div>
+        <h2>📍 新增打卡</h2>
+        <div class="hint">存在這台裝置的瀏覽器（localStorage），不會上傳</div>
+      </div>
+    </div>
+    <form class="add" id="addForm" novalidate>
+      <div class="full">
+        <label for="fName">營地名稱 *</label>
+        <input id="fName" type="text" maxlength="40" placeholder="例如：第30露營地名稱" autocomplete="off">
+      </div>
+      <div class="half">
+        <label for="fDate">日期 *</label>
+        <input id="fDate" type="date">
+      </div>
+      <div class="half">
+        <label for="fRegion">地區 *</label>
+        <input id="fRegion" type="text" maxlength="20" placeholder="例如：新竹尖石" autocomplete="off">
+      </div>
+      <div class="full">
+        <label for="fSpot">地圖釘點位置（大概地區）</label>
+        <select id="fSpot">
+          <option value="">地圖待定位（先不釘）</option>
+          <option value="fuxing">桃園復興一帶</option>
+          <option value="jianshi">新竹尖石一帶</option>
+          <option value="wufeng">新竹五峰一帶</option>
+          <option value="beipu">新竹北埔／橫山／關西一帶</option>
+          <option value="miaoli">苗栗一帶</option>
+          <option value="jinshan">新北金山一帶</option>
+          <option value="yilan">宜蘭一帶</option>
+          <option value="nantou">南投一帶</option>
+          <option value="taichung">台中一帶</option>
+          <option value="south">南部一帶</option>
+          <option value="east">花東一帶</option>
+        </select>
+      </div>
+      <div class="full">
+        <label for="fNote">備註</label>
+        <textarea id="fNote" maxlength="300" placeholder="天氣、營位、好玩的事……"></textarea>
+      </div>
+      <div class="full">
+        <button class="btn primary" type="submit" style="width:100%;justify-content:center">＋ 加入打卡</button>
+        <div class="form-msg" id="formMsg" aria-live="polite"></div>
+      </div>
+    </form>
+  </section>
+
+  <footer>
+    溫家堡 WenCastle ・ 露營地圖打卡<br>
+    29 露 ・ 25 處營地（達彥 3 訪、下班趣 3 訪）・ 地圖為簡化輪廓，釘點為地區大概位置
+  </footer>
+</div>
+
+<script>
+"use strict";
+/* ===== 29露資料（內嵌） x/y = 地圖大概釘點；null = 地圖待定位，不亂釘 ===== */
+var BASE = [
+  {n:1,  name:"觀星賞月",       date:"2023-03-25", region:"新竹尖石", place:"觀星賞月",       x:226, y:124},
+  {n:2,  name:"和平柿外佳園",   date:"2023-04-22", region:"新竹五峰", place:"和平柿外佳園",   x:204, y:152},
+  {n:3,  name:"爺亨溫泉",       date:"2023-05-27", region:"桃園復興", place:"爺亨溫泉",       x:248, y:98},
+  {n:4,  name:"高台山",         date:"2023-06-03", region:"新竹尖石", place:"高台山",         x:218, y:136},
+  {n:5,  name:"梅花梯田",       date:"2023-07-01", region:"新竹尖石", place:"梅花梯田",       x:232, y:132},
+  {n:6,  name:"達彥夜衝",       date:"2023-08-04", region:"桃園復興", place:"達彥",           x:240, y:110},
+  {n:7,  name:"蘇珊藏美",       date:"2023-08-12", region:"新竹尖石", place:"蘇珊藏美",       x:214, y:120},
+  {n:8,  name:"自然野趣",       date:"2023-09-08", region:"新竹尖石", place:"自然野趣",       x:228, y:142},
+  {n:9,  name:"水秀農場",       date:"2023-09-22", region:"南投國姓", place:"水秀農場",       x:198, y:238},
+  {n:10, name:"卡果牧場",       date:"2023-10-07", region:"桃園大園", place:"卡果牧場",       x:null, y:null},
+  {n:11, name:"鹿林道",         date:"2023-11-11", region:"新竹五峰", place:"鹿林道",         x:null, y:null},
+  {n:12, name:"達彥2訪",        date:"2023-11-18", region:"桃園復興", place:"達彥",           x:243, y:104},
+  {n:13, name:"皇后鎮森林金山", date:"2023-12-23", region:"新北金山", place:"皇后鎮森林金山", x:298, y:60},
+  {n:14, name:"老鷹山鑽石林",   date:"2024-03-02", region:"苗栗泰安", place:"老鷹山鑽石林",   x:null, y:null},
+  {n:15, name:"福興小農庄",     date:"2024-04-29", region:"新竹橫山", place:"福興小農庄",     x:198, y:120},
+  {n:16, name:"下班趣開心農場", date:"2024-05-18", region:"新竹北埔", place:"下班趣",         x:190, y:138},
+  {n:17, name:"好馨勤齊",       date:"2024-06-29", region:"桃園復興", place:"好馨勤齊",       x:252, y:112},
+  {n:18, name:"桃喜悠境",       date:"2024-10-26", region:"新竹五峰", place:"桃喜悠境",       x:212, y:158},
+  {n:19, name:"下班趣",         date:"2024-11-16", region:"新竹北埔", place:"下班趣",         x:193, y:146},
+  {n:20, name:"逸香園",         date:"2024-12-21", region:"苗栗卓蘭", place:"逸香園",         x:174, y:192},
+  {n:21, name:"移動城堡",       date:"2025-03-15", region:"新竹五峰", place:"移動城堡",       x:200, y:166},
+  {n:22, name:"馬武督",         date:"2025-05-17", region:"新竹關西", place:"馬武督",         x:214, y:108},
+  {n:23, name:"春友彩虹",       date:"2025-05-30", region:"苗栗南庄", place:"春友彩虹",       x:184, y:170},
+  {n:24, name:"那羅的家",       date:"2025-07-05", region:"新竹尖石", place:"那羅的家",       x:null, y:null},
+  {n:25, name:"達彥3訪",        date:"2025-09-27", region:"桃園復興", place:"達彥",           x:246, y:117},
+  {n:26, name:"比亞山",         date:"2025-10-10", region:"桃園復興", place:"比亞山",         x:257, y:101},
+  {n:27, name:"下班趣",         date:"2025-12-06", region:"新竹北埔", place:"下班趣",         x:186, y:150},
+  {n:28, name:"樓蜜香菇",       date:"2026-05-16", region:"新竹尖石", place:"樓蜜香菇",       x:237, y:139},
+  {n:29, name:"鳳梨屋",         date:"2026-07-04", region:"宜蘭員山", place:"鳳梨屋",         x:306, y:118}
+];
+BASE.forEach(function(d){ d.id = "base-" + d.n; d.added = false; });
+
+/* 新增打卡選的地區大概釘點 */
+var SPOTS = {
+  fuxing:[246,108], jianshi:[226,130], wufeng:[206,158], beipu:[196,132],
+  miaoli:[180,180], jinshan:[298,62], yilan:[304,116], nantou:[198,240],
+  taichung:[172,222], south:[168,392], east:[278,300]
+};
+var LS_KEY = "wencastle-map-checkins-v1";
+
+function loadAdded(){
+  try{
+    var raw = localStorage.getItem(LS_KEY);
+    var arr = raw ? JSON.parse(raw) : [];
+    return Array.isArray(arr) ? arr.filter(function(d){ return d && d.name && d.date; }) : [];
+  }catch(e){ return []; }
+}
+function saveAdded(){
+  try{ localStorage.setItem(LS_KEY, JSON.stringify(added)); }catch(e){}
+}
+var added = loadAdded();
+added.forEach(function(d){ d.added = true; if(!d.place) d.place = d.name; });
+
+var selectedId = null;
+var filter = "全部";
+var sortNewFirst = false;
+
+function all(){ return BASE.concat(added); }
+function esc(s){
+  return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){
+    return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+  });
+}
+function fmtDate(iso){
+  var p = String(iso).split("-");
+  return p.length === 3 ? p[0] + "年" + Number(p[1]) + "月" + Number(p[2]) + "日" : iso;
+}
+function label(d){ return d.added ? "新增打卡" : "第" + d.n + "露"; }
+function badgeNum(d){ return d.added ? "＋" : d.n; }
+function mapsUrl(d){
+  return "https://www.google.com/maps/search/?api=1&query=" +
+    encodeURIComponent(d.name + " " + d.region + " 露營");
+}
+function countyOf(region){
+  var m = String(region).match(/^(桃園|新竹|苗栗|新北|宜蘭|南投|台中|臺中)/);
+  return m ? m[1].replace("臺","台") : "其他";
+}
+
+function renderStats(){
+  var rows = all();
+  var places = {};
+  rows.forEach(function(d){ places[d.place || d.name] = 1; });
+  var pins = rows.filter(function(d){ return d.x != null; }).length;
+  document.getElementById("stTrips").textContent = rows.length;
+  document.getElementById("stPlaces").textContent = Object.keys(places).length;
+  document.getElementById("stPins").textContent = pins;
+  document.getElementById("stWait").textContent = rows.length - pins;
+  document.getElementById("bannerStat").textContent =
+    rows.length + " 露 ・ " + Object.keys(places).length + " 處營地";
+}
+
+function renderPins(){
+  var g = document.getElementById("pins");
+  var html = "";
+  all().forEach(function(d){
+    if(d.x == null) return;
+    var cls = "pin" + (d.added ? " added" : "") + (d.id === selectedId ? " sel" : "");
+    html += '<g class="' + cls + '" data-id="' + esc(d.id) + '" tabindex="0" role="button" ' +
+      'aria-label="' + esc(label(d) + " " + d.name + " " + d.region) + '">' +
+      '<circle cx="' + d.x + '" cy="' + d.y + '" r="15" fill="transparent"></circle>' +
+      '<circle class="core" cx="' + d.x + '" cy="' + d.y + '" r="11"></circle>' +
+      '<text x="' + d.x + '" y="' + (d.y + 0.5) + '">' + badgeNum(d) + "</text></g>";
+  });
+  g.innerHTML = html;
+  Array.prototype.forEach.call(g.querySelectorAll(".pin"), function(el){
+    el.addEventListener("click", function(){ select(el.getAttribute("data-id"), false); });
+    el.addEventListener("keydown", function(ev){
+      if(ev.key === "Enter" || ev.key === " "){ ev.preventDefault(); select(el.getAttribute("data-id"), false); }
+    });
+  });
+}
+
+function renderPending(){
+  var row = document.getElementById("pendingRow");
+  var wait = all().filter(function(d){ return d.x == null; });
+  if(!wait.length){ row.innerHTML = ""; return; }
+  var html = '<span class="lbl">📍 地圖待定位（' + wait.length + '）：</span>';
+  wait.forEach(function(d){
+    html += '<button type="button" class="chip-btn" data-id="' + esc(d.id) + '">' +
+      esc(label(d) + " " + d.name) + "</button>";
+  });
+  row.innerHTML = html;
+  Array.prototype.forEach.call(row.querySelectorAll(".chip-btn"), function(el){
+    el.addEventListener("click", function(){ select(el.getAttribute("data-id"), true); });
+  });
+}
+
+function renderDetail(){
+  var box = document.getElementById("detail");
+  var d = all().filter(function(r){ return r.id === selectedId; })[0];
+  if(!d){ box.className = "detail"; box.innerHTML = ""; return; }
+  var wait = d.x == null;
+  box.className = "detail show";
+  box.innerHTML =
+    '<span class="no' + (wait ? " pending" : "") + '">' + esc(label(d)) +
+      (wait ? " ・ 地圖待定位" : " ・ 已釘點") + "</span>" +
+    "<h3>" + esc(d.name) + "</h3>" +
+    '<div class="meta">📅 ' + esc(fmtDate(d.date)) + "（" + esc(d.date) + ")<br>📍 " + esc(d.region) +
+      (wait ? "<br>地圖位置還沒確認，先不亂釘；導航用名稱搜尋一樣找得到。" : "<br>釘點為地區大概位置，導航以名稱搜尋為準。") +
+    "</div>" +
+    (d.note ? '<div class="note">' + esc(d.note) + "</div>" : "") +
+    '<div class="actions">' +
+      '<a class="btn primary" href="' + mapsUrl(d) + '" target="_blank" rel="noopener">🧭 Google Maps 導航</a>' +
+      '<button type="button" class="btn ghost" id="detailClose">關閉</button>' +
+      (d.added ? '<button type="button" class="btn danger" id="detailDel">刪除這筆打卡</button>' : "") +
+    "</div>";
+  document.getElementById("detailClose").addEventListener("click", function(){
+    selectedId = null; renderAll();
+  });
+  var del = document.getElementById("detailDel");
+  if(del) del.addEventListener("click", function(){
+    if(!confirm("刪除「" + d.name + "」這筆新增打卡？")) return;
+    added = added.filter(function(r){ return r.id !== d.id; });
+    saveAdded(); selectedId = null; renderAll();
+  });
+}
+
+var FILTERS = ["全部","桃園","新竹","苗栗","新北","宜蘭","南投","其他","待定位"];
+function renderFilters(){
+  var box = document.getElementById("filters");
+  box.innerHTML = FILTERS.map(function(f){
+    return '<button type="button" data-f="' + f + '"' + (f === filter ? ' class="on"' : "") + ">" + f + "</button>";
+  }).join("");
+  Array.prototype.forEach.call(box.querySelectorAll("button"), function(el){
+    el.addEventListener("click", function(){ filter = el.getAttribute("data-f"); renderFilters(); renderList(); });
+  });
+}
+
+function renderList(){
+  var q = document.getElementById("q").value.trim().toLowerCase();
+  var rows = all().filter(function(d){
+    if(filter === "待定位" && d.x != null) return false;
+    if(filter !== "全部" && filter !== "待定位" && countyOf(d.region) !== filter) return false;
+    if(q && (d.name + " " + d.region + " " + (d.place || "")).toLowerCase().indexOf(q) < 0) return false;
+    return true;
+  });
+  rows.sort(function(a, b){
+    return sortNewFirst ? (a.date < b.date ? 1 : -1) : (a.date > b.date ? 1 : -1);
+  });
+  document.getElementById("listHint").textContent =
+    "顯示 " + rows.length + " 筆 ・ 共 " + all().length + " 露";
+  var box = document.getElementById("list");
+  if(!rows.length){
+    box.innerHTML = '<div class="empty">找不到符合的營地 🍃<br>換個關鍵字或地區試試</div>';
+    return;
+  }
+  box.innerHTML = rows.map(function(d){
+    var wait = d.x == null;
+    return '<button type="button" class="item' + (wait ? " pending" : "") +
+      (d.id === selectedId ? " sel" : "") + '" data-id="' + esc(d.id) + '">' +
+      '<span class="badge"><b>' + badgeNum(d) + "</b><span>" + (d.added ? "打卡" : "露") + "</span></span>" +
+      '<span class="body"><span class="name">' + esc(d.name) + "</span>" +
+      '<span class="sub" style="display:block">' + esc(fmtDate(d.date)) + " ・ " + esc(d.region) + "</span></span>" +
+      '<span class="tag' + (wait ? " wait" : "") + '">' + (wait ? "待定位" : "已釘點") + "</span></button>";
+  }).join("");
+  Array.prototype.forEach.call(box.querySelectorAll(".item"), function(el){
+    el.addEventListener("click", function(){ select(el.getAttribute("data-id"), true); });
+  });
+}
+
+function select(id, scroll){
+  selectedId = id;
+  renderPins(); renderDetail(); renderList();
+  if(scroll){
+    var box = document.getElementById("detail");
+    if(box.classList.contains("show")) box.scrollIntoView({behavior:"smooth", block:"nearest"});
+  }
+}
+function renderAll(){ renderStats(); renderPins(); renderPending(); renderDetail(); renderList(); }
+
+/* 地圖檢視切換 */
+var mapSvg = document.getElementById("twMap");
+function setView(north){
+  mapSvg.setAttribute("viewBox", north ? "128 18 232 248" : "0 0 420 560");
+  document.getElementById("viewAll").className = north ? "" : "on";
+  document.getElementById("viewNorth").className = north ? "on" : "";
+}
+document.getElementById("viewAll").addEventListener("click", function(){ setView(false); });
+document.getElementById("viewNorth").addEventListener("click", function(){ setView(true); });
+
+/* 排序 / 搜尋 */
+document.getElementById("sortOld").addEventListener("click", function(){
+  sortNewFirst = false;
+  this.className = "on"; document.getElementById("sortNew").className = ""; renderList();
+});
+document.getElementById("sortNew").addEventListener("click", function(){
+  sortNewFirst = true;
+  this.className = "on"; document.getElementById("sortOld").className = ""; renderList();
+});
+document.getElementById("q").addEventListener("input", renderList);
+
+/* 新增打卡 */
+document.getElementById("addForm").addEventListener("submit", function(ev){
+  ev.preventDefault();
+  var name = document.getElementById("fName").value.trim();
+  var date = document.getElementById("fDate").value;
+  var region = document.getElementById("fRegion").value.trim();
+  var spot = document.getElementById("fSpot").value;
+  var note = document.getElementById("fNote").value.trim();
+  var msg = document.getElementById("formMsg");
+  if(!name || !date || !region){
+    msg.className = "form-msg err";
+    msg.textContent = "營地名稱、日期、地區都要填喔。";
+    return;
+  }
+  var jitter = (added.length % 5 - 2) * 4;
+  var xy = SPOTS[spot] || null;
+  var rec = {
+    id: "add-" + Date.now(), name: name, date: date, region: region,
+    place: name, note: note, added: true,
+    x: xy ? xy[0] + jitter : null, y: xy ? xy[1] + jitter : null
+  };
+  added.push(rec);
+  saveAdded();
+  ev.target.reset();
+  msg.className = "form-msg ok";
+  msg.textContent = "✅ 已加入打卡：" + name + "（存在這台裝置）";
+  filter = "全部"; renderFilters();
+  select(rec.id, true);
+});
+
+renderFilters();
+renderAll();
+</script>
+</body>
+</html>

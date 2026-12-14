@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>溫家堡露營裝備</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--green:#2f6b3a;--green2:#3e8a4c;--dark:#1e4726;--cream:#fffaf0;--paper:#fffdf6;--line:#cfe3c8;--brown:#8a5a33;--amber:#f2b544;--red:#c0392b;--muted:#6b7a6b}
+html,body{margin:0;padding:0;max-width:100%;overflow-x:hidden}
+body{font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;background:linear-gradient(180deg,#eaf4e2,#fffaf0 320px);color:#243324;padding-bottom:96px}
+.wrap{width:100%;max-width:860px;margin:0 auto;padding:0 12px 20px}
+/* banner */
+.banner{margin:12px 0 14px;border-radius:20px;overflow:hidden;box-shadow:0 8px 24px rgba(30,71,38,.25);border:3px solid var(--dark)}
+.banner svg{display:block;width:100%;height:auto}
+.card{background:var(--paper);border:2px solid var(--line);border-radius:16px;padding:14px;margin:0 0 12px;box-shadow:0 3px 10px rgba(47,107,58,.08)}
+.card h2{margin:0 0 10px;font-size:17px;color:var(--dark)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+button{font-family:inherit;cursor:pointer;border:2px solid var(--green);background:#fff;color:var(--dark);border-radius:999px;padding:8px 14px;font-size:14px;font-weight:700}
+button:active{transform:scale(.97)}
+button.primary{background:var(--green);color:#fff}
+button.amber{background:var(--amber);border-color:#c98f1d;color:#4a3200}
+button.on{background:var(--green);color:#fff}
+input,select,textarea{font-family:inherit;font-size:15px;padding:9px 11px;border:2px solid var(--line);border-radius:10px;background:#fff;color:#243324;max-width:100%}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--green2);border-color:var(--green2)}
+.grow{flex:1 1 140px;min-width:0}
+.hint{font-size:14px;line-height:1.6;background:#eef7e8;border:1.5px dashed var(--green2);border-radius:12px;padding:10px 12px;margin-top:10px}
+.progressOuter{height:18px;background:#e3efe0;border-radius:999px;overflow:hidden;border:1.5px solid var(--line)}
+.progressInner{height:100%;width:0;background:linear-gradient(90deg,var(--green2),#7bc47f);transition:width .35s}
+.stats{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:10px;text-align:center}
+.stat{background:#f1f8ec;border-radius:12px;padding:8px 2px}
+.stat b{display:block;font-size:19px;color:var(--dark)}
+.stat span{font-size:12px;color:var(--muted)}
+@media(max-width:480px){.stats{grid-template-columns:repeat(3,1fr)}}
+.chip{display:inline-flex;align-items:center;gap:4px;background:#eef7e8;border:1.5px solid var(--line);border-radius:999px;padding:5px 11px;font-size:13px;font-weight:700;cursor:pointer}
+.tag{display:inline-block;background:#fff3d6;border:1px solid #ecd28a;color:#7a5a00;border-radius:999px;padding:1px 8px;font-size:12px;margin:2px 3px 0 0}
+.meta{font-size:12.5px;color:var(--muted);line-height:1.55}
+.switchRow{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:700}
+.switchRow input{width:20px;height:20px;accent-color:var(--green)}
+/* categories */
+.cat{margin-bottom:12px;border:2px solid var(--line);border-radius:16px;overflow:hidden;background:var(--paper);box-shadow:0 3px 10px rgba(47,107,58,.08)}
+.catHead{display:flex;align-items:center;gap:9px;background:linear-gradient(90deg,var(--green),var(--green2));color:#fff;padding:11px 12px;cursor:pointer;user-select:none}
+.catHead .ic{font-size:20px;line-height:1}
+.catHead .nm{font-weight:900;font-size:16px;flex:1;min-width:0}
+.catHead .cnt{font-size:13px;background:rgba(255,255,255,.22);padding:2px 10px;border-radius:999px;white-space:nowrap}
+.catHead input[type=checkbox]{width:21px;height:21px;accent-color:var(--amber);flex:none}
+.catHead .arrow{transition:transform .25s;font-size:14px}
+.cat.closed .arrow{transform:rotate(-90deg)}
+.cat.closed .catBody{display:none}
+.catBody{padding:6px 10px 10px}
+.item{display:flex;gap:10px;align-items:flex-start;padding:10px 4px;border-bottom:1.5px dashed var(--line)}
+.item:last-child{border-bottom:none}
+.item input[type=checkbox]{width:24px;height:24px;accent-color:var(--green);flex:none;margin-top:4px}
+.item .thumb{width:46px;height:46px;border-radius:12px;object-fit:cover;flex:none;border:1.5px solid var(--line);background:#eef7e8;display:flex;align-items:center;justify-content:center;font-size:22px}
+.item .main{flex:1;min-width:0}
+.item .name{font-weight:800;font-size:16px;word-break:break-word}
+.item.done .name{color:#9db09d}
+.star{border:none;background:none;font-size:20px;padding:0 2px;color:#c9c9c9;line-height:1}
+.star.on{color:var(--amber)}
+.qty{display:inline-flex;align-items:center;gap:2px;border:1.5px solid var(--line);border-radius:999px;padding:1px;background:#fff}
+.qty button{border:none;width:28px;height:28px;border-radius:50%;padding:0;font-size:16px;background:#eef7e8}
+.qty b{min-width:24px;text-align:center}
+.status{font-size:12px;font-weight:800;border-radius:999px;padding:2px 9px;white-space:nowrap}
+.st-ok{background:#e2f2df;color:var(--dark)}
+.st-buy{background:#fde8e0;color:#9c3d12}
+.st-fix{background:#fde3e3;color:var(--red)}
+.mini{font-size:12.5px;padding:5px 10px}
+.editBox{display:none;margin-top:8px;background:#f7fbf3;border:1.5px dashed var(--line);border-radius:12px;padding:10px}
+.editBox.open{display:block}
+.editBox label{display:block;font-size:12.5px;font-weight:800;color:var(--dark);margin:8px 0 3px}
+.editBox input,.editBox select,.editBox textarea{width:100%}
+.editBox img{max-width:110px;border-radius:10px;margin-top:6px;display:block}
+.empty{text-align:center;color:var(--muted);padding:22px 10px;font-size:14.5px;line-height:1.7}
+/* modal */
+.modal{position:fixed;inset:0;background:rgba(20,40,24,.55);display:none;align-items:flex-end;justify-content:center;z-index:60}
+.modal.open{display:flex}
+.sheet{background:var(--cream);width:100%;max-width:560px;max-height:92dvh;overflow:auto;border-radius:22px 22px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom))}
+.sheet h2{margin:0 0 6px;color:var(--dark)}
+.sheet label{display:block;font-size:13px;font-weight:800;color:var(--dark);margin:11px 0 4px}
+.sheet input,.sheet select,.sheet textarea{width:100%}
+.sheet img{max-width:130px;border-radius:12px;margin-top:8px;display:none}
+/* bottom bar */
+.bottomBar{position:fixed;left:0;right:0;bottom:0;z-index:50;background:rgba(255,250,240,.97);border-top:2px solid var(--line);padding:10px 12px calc(10px + env(safe-area-inset-bottom));box-shadow:0 -4px 16px rgba(30,71,38,.12)}
+.bottomInner{max-width:860px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;width:100%}
+.bottomInner button{width:100%;min-width:0;padding:13px 4px;font-size:15.5px;border-radius:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.toast{position:fixed;left:50%;bottom:104px;transform:translateX(-50%) translateY(16px);background:var(--dark);color:#fff;padding:11px 18px;border-radius:999px;font-size:14px;font-weight:700;opacity:0;pointer-events:none;transition:.3s;z-index:80;max-width:92vw;text-align:center}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+footer{text-align:center;color:var(--muted);font-size:12.5px;padding:8px 0 4px;line-height:1.7}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- 橫幅：CSS/SVG 木牌，不外連圖 -->
+  <div class="banner" aria-label="溫家堡露營裝備">
+    <svg viewBox="0 0 860 250" role="img" aria-label="溫家堡露營裝備木牌橫幅">
+      <defs>
+        <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#bfe3f2"/><stop offset=".65" stop-color="#e8f6df"/><stop offset="1" stop-color="#cfe8bd"/>
+        </linearGradient>
+        <linearGradient id="wood" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#a06a3c"/><stop offset=".5" stop-color="#8a5a33"/><stop offset="1" stop-color="#74491f"/>
+        </linearGradient>
+      </defs>
+      <rect width="860" height="250" fill="url(#sky)"/>
+      <circle cx="770" cy="46" r="30" fill="#ffd95e"/><circle cx="770" cy="46" r="40" fill="#ffd95e" opacity=".25"/>
+      <path d="M0 205 Q150 150 320 195 T640 190 T860 180 V250 H0 Z" fill="#7cb46a"/>
+      <path d="M0 228 Q220 190 460 222 T860 215 V250 H0 Z" fill="#4e8a4c"/>
+      <g fill="#2f6b3a">
+        <path d="M52 205 l20-58 20 58z"/><path d="M62 168 l10-30 10 30z"/>
+        <path d="M742 208 l22-64 22 64z"/><path d="M753 168 l11-33 11 33z"/>
+        <path d="M700 215 l15-44 15 44z"/>
+      </g>
+      <!-- 帳篷 -->
+      <g>
+        <path d="M118 222 L188 140 L258 222 Z" fill="#f2b544" stroke="#8a5a33" stroke-width="5" stroke-linejoin="round"/>
+        <path d="M160 222 L188 176 L216 222 Z" fill="#74491f"/>
+        <path d="M188 140 L188 222" stroke="#8a5a33" stroke-width="3"/>
+        <path d="M258 222 L292 236 M118 222 L84 236" stroke="#74491f" stroke-width="3"/>
+      </g>
+      <!-- 營火 -->
+      <g><path d="M640 228 q10-26 0-40 q16 14 12 40z" fill="#f28c28"/><path d="M642 228 q5-16 0-24 q9 9 7 24z" fill="#ffd95e"/><path d="M622 234 l42-8 M664 234 l-42-8" stroke="#74491f" stroke-width="6" stroke-linecap="round"/></g>
+      <!-- 木牌 -->
+      <g>
+        <rect x="416" y="168" width="18" height="66" rx="6" fill="#74491f"/>
+        <rect x="238" y="52" width="384" height="122" rx="18" fill="url(#wood)" stroke="#5d3a16" stroke-width="5"/>
+        <path d="M252 92 H608 M252 132 H608" stroke="#5d3a16" stroke-width="2" opacity=".35"/>
+        <circle cx="262" cy="72" r="6" fill="#5d3a16"/><circle cx="598" cy="72" r="6" fill="#5d3a16"/>
+        <circle cx="262" cy="154" r="6" fill="#5d3a16"/><circle cx="598" cy="154" r="6" fill="#5d3a16"/>
+        <text x="430" y="112" text-anchor="middle" font-size="47" font-weight="900" fill="#fff7e0" style="font-family:'Noto Sans TC',sans-serif;letter-spacing:3px">溫家堡露營裝備</text>
+        <text x="430" y="150" text-anchor="middle" font-size="19" font-weight="700" fill="#ffe9b8" style="font-family:'Noto Sans TC',sans-serif;letter-spacing:6px">WENCASTLE CAMPING GEAR</text>
+      </g>
+    </svg>
+  </div>
+
+  <!-- 天氣提示 -->
+  <section class="card">
+    <h2>🌦️ 天氣提示</h2>
+    <div class="row" id="weatherRow"></div>
+    <div class="hint" id="weatherHint"></div>
+  </section>
+
+  <!-- 營地 -->
+  <section class="card">
+    <h2>📍 營地</h2>
+    <div class="row">
+      <input class="grow" id="campInput" type="text" placeholder="輸入營地名稱，例如：苗栗泰安營地">
+      <button class="primary" id="campBtn" type="button">Google Maps 搜尋</button>
+    </div>
+  </section>
+
+  <!-- 進度與統計 -->
+  <section class="card">
+    <h2>✅ 打包進度 <span id="progressText" style="color:var(--green2)"></span></h2>
+    <div class="progressOuter"><div class="progressInner" id="progressBar"></div></div>
+    <div class="stats">
+      <div class="stat"><b id="stTotal">0</b><span>全部裝備</span></div>
+      <div class="stat"><b id="stDone">0</b><span>已打勾</span></div>
+      <div class="stat"><b id="stMust">0</b><span>★ 必帶</span></div>
+      <div class="stat"><b id="stBuy">0</b><span>待購買</span></div>
+      <div class="stat"><b id="stFix">0</b><span>待維修</span></div>
+    </div>
+  </section>
+
+  <!-- 最近使用 -->
+  <section class="card" id="recentCard" style="display:none">
+    <h2>🕘 最近使用</h2>
+    <div class="row" id="recentRow"></div>
+    <div class="meta" style="margin-top:6px">點一下快速打勾／取消打勾（最多顯示 8 件）</div>
+  </section>
+
+  <!-- 模板 -->
+  <section class="card">
+    <h2>🧩 快速模板</h2>
+    <div class="row">
+      <button type="button" data-template="basic">🏕️ 基本</button>
+      <button type="button" data-template="family">👨‍👩‍👧‍👦 親子</button>
+      <button type="button" data-template="rain">🌧️ 雨天</button>
+      <button type="button" data-template="light">🎒 輕裝</button>
+    </div>
+    <div class="meta" style="margin-top:7px">套用模板會把缺少的裝備補進清單（已有的不會重複），並標上模板標籤。</div>
+  </section>
+
+  <!-- 搜尋 / 篩選 / 排序 -->
+  <section class="card">
+    <h2>🔍 搜尋與整理</h2>
+    <div class="row">
+      <input class="grow" id="searchInput" type="search" placeholder="搜尋裝備、標籤、存放位置、備註…">
+    </div>
+    <div class="row" style="margin-top:8px">
+      <select id="filterSel" class="grow" aria-label="篩選">
+        <option value="all">篩選：全部</option>
+        <option value="todo">未打勾</option>
+        <option value="done">已打勾</option>
+        <option value="must">★ 必帶</option>
+        <option value="buy">待購買</option>
+        <option value="fix">待維修</option>
+      </select>
+      <select id="sortSel" class="grow" aria-label="排序">
+        <option value="default">排序：預設</option>
+        <option value="name">名稱</option>
+        <option value="must">必帶優先</option>
+        <option value="status">狀態</option>
+        <option value="qty">數量多到少</option>
+      </select>
+    </div>
+    <div class="row" style="margin-top:10px;justify-content:space-between">
+      <label class="switchRow"><input type="checkbox" id="hideDone" checked> 打勾自動隱藏</label>
+      <div class="row">
+        <button type="button" id="shareBtn">📋 分享清單</button>
+        <button type="button" id="exportBtn">🖼️ 匯出圖片</button>
+      </div>
+    </div>
+  </section>
+
+  <div id="catList"></div>
+  <div class="empty" id="emptyBox" style="display:none">找不到符合的裝備 😅<br>換個關鍵字，或把「打勾自動隱藏」關掉看看。</div>
+
+  <footer>溫家堡 WenCastle · 露營裝備清單<br>資料保存在這台裝置的瀏覽器裡（localStorage）</footer>
+</div>
+
+<!-- 新增裝備 -->
+<div class="modal" id="addModal" role="dialog" aria-modal="true" aria-label="新增裝備">
+  <div class="sheet">
+    <h2>➕ 新增裝備</h2>
+    <label for="fName">裝備名稱 *</label>
+    <input id="fName" type="text" placeholder="例如：摺疊水桶">
+    <label for="fCat">分類</label>
+    <select id="fCat"></select>
+    <label for="fNewCat">或自訂新分類（填了就用這個）</label>
+    <input id="fNewCat" type="text" placeholder="例如：釣魚用品">
+    <label for="fQty">數量</label>
+    <input id="fQty" type="number" min="1" max="99" value="1">
+    <label for="fStatus">狀態</label>
+    <select id="fStatus">
+      <option value="ok">正常</option>
+      <option value="buy">待購買</option>
+      <option value="fix">待維修</option>
+    </select>
+    <label for="fTag">標籤（多個用、或 , 分開）</label>
+    <input id="fTag" type="text" placeholder="例如：必備、冬天">
+    <label for="fPlace">存放位置</label>
+    <input id="fPlace" type="text" placeholder="例如：車庫架子、後車廂">
+    <label for="fNote">備註</label>
+    <textarea id="fNote" rows="2" placeholder="想記的事情…"></textarea>
+    <label class="switchRow" style="margin-top:12px"><input type="checkbox" id="fMust"> ★ 必帶</label>
+    <label for="fPhoto">照片（上傳預覽）</label>
+    <input id="fPhoto" type="file" accept="image/*">
+    <img id="fPhotoPreview" alt="照片預覽">
+    <div class="row" style="margin-top:18px">
+      <button type="button" class="grow" id="addCancel">取消</button>
+      <button type="button" class="primary grow" id="addSave">加入清單</button>
+    </div>
+  </div>
+</div>
+
+<!-- 底部三鈕 -->
+<nav class="bottomBar" aria-label="主要操作">
+  <div class="bottomInner">
+    <button type="button" id="resetBtn">🔄 重置</button>
+    <button type="button" class="amber" id="voiceBtn">🎤 語音</button>
+    <button type="button" class="primary" id="addBtn">➕ 新增</button>
+  </div>
+</nav>
+
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+var LS_KEY = "wencastleGearV1";
+
+var DEFAULT_CATS = [
+  { id: "sleep",   name: "帳篷睡眠", icon: "⛺" },
+  { id: "kitchen", name: "廚房餐飲", icon: "🍳" },
+  { id: "table",   name: "桌椅收納", icon: "🪑" },
+  { id: "light",   name: "照明電力", icon: "🔦" },
+  { id: "clothes", name: "衣物個人", icon: "👕" },
+  { id: "tool",    name: "工具安全", icon: "🧰" }
+];
+
+/* 34 件預設裝備：[分類, 名稱, 數量, 必帶, 標籤, 存放位置] */
+var DEFAULT_ITEMS = [
+  ["sleep","帳篷",1,1,"必備","車庫"],["sleep","天幕",1,1,"遮陽","車庫"],
+  ["sleep","睡袋",4,1,"保暖","衣櫃上層"],["sleep","睡墊／充氣床",2,1,"","車庫"],
+  ["sleep","枕頭",4,0,"","衣櫃"],["sleep","營釘與營繩",1,1,"備用","工具箱"],
+  ["kitchen","卡式爐",1,1,"必備","廚房櫃"],["kitchen","瓦斯罐",3,1,"耗材","陽台櫃"],
+  ["kitchen","鍋具組",1,0,"","廚房櫃"],["kitchen","碗盤餐具組",1,0,"","廚房櫃"],
+  ["kitchen","保冷箱",1,1,"食材","車庫"],["kitchen","飲用水桶",1,1,"","車庫"],
+  ["kitchen","摺疊桌",1,1,"","車庫"],
+  ["table","摺疊椅",4,1,"","車庫"],["table","收納箱",2,0,"整理","車庫"],
+  ["table","置物架",1,0,"","車庫"],["table","垃圾袋",1,1,"耗材","廚房抽屜"],
+  ["table","夾鏈袋／保鮮袋",1,0,"耗材","廚房抽屜"],
+  ["light","營燈",2,1,"必備","客廳櫃"],["light","頭燈",2,0,"夜用","玄關抽屜"],
+  ["light","行動電源",2,1,"充電","書桌"],["light","延長線",1,0,"營地供電","工具箱"],
+  ["light","備用電池",1,0,"耗材","玄關抽屜"],
+  ["clothes","換洗衣物",1,1,"","衣櫃"],["clothes","保暖外套",1,0,"保暖","衣櫃"],
+  ["clothes","盥洗用品",1,1,"","浴室"],["clothes","防曬乳",1,0,"","化妝台"],
+  ["clothes","防蚊液",1,1,"戶外","玄關"],["clothes","毛巾",4,0,"","浴室"],
+  ["tool","急救包",1,1,"安全","玄關櫃"],["tool","多功能工具組",1,0,"","工具箱"],
+  ["tool","膠帶",1,0,"備用","工具箱"],["tool","打火機",2,1,"生火","廚房抽屜"],
+  ["tool","雨衣",4,0,"雨天","玄關櫃"]
+];
+
+var TEMPLATES = {
+  basic:  { label: "基本", items: [["sleep","帳篷"],["sleep","睡袋"],["kitchen","卡式爐"],["kitchen","飲用水桶"],["table","摺疊椅"],["light","營燈"],["tool","急救包"]] },
+  family: { label: "親子", items: [["clothes","兒童換洗衣物"],["clothes","濕紙巾"],["clothes","兒童防蚊貼"],["kitchen","兒童餐具組"],["table","野餐墊"],["tool","兒童常備藥"],["clothes","小毯子"]] },
+  rain:   { label: "雨天", items: [["tool","雨衣"],["sleep","天幕"],["tool","防水地墊"],["clothes","備用襪子"],["tool","大塑膠袋"],["table","鞋套／拖鞋"]] },
+  light:  { label: "輕裝", items: [["sleep","輕量帳篷"],["sleep","充氣睡墊"],["kitchen","輕量爐具"],["light","頭燈"],["table","輕量摺疊椅"],["kitchen","水壺"]] }
+};
+
+var WEATHER = [
+  { key: "sunny", label: "☀️ 晴", hint: "☀️ 晴天：記得天幕、防曬乳、帽子和足夠飲用水，保冷箱冰塊多帶一點。" },
+  { key: "rain",  label: "🌧️ 雨", hint: "🌧️ 雨天：雨衣、天幕、防水地墊和大塑膠袋先確認，備用襪子與拖鞋別忘了。" },
+  { key: "cold",  label: "🥶 冷", hint: "🥶 冷天：保暖外套、厚睡袋、毛帽手套備好，瓦斯罐低溫出力會變弱，多帶一罐。" },
+  { key: "hot",   label: "🥵 熱", hint: "🥵 熱天：電風扇、保冷箱、飲用水和防曬最重要，食材注意保鮮別曬太陽。" },
+  { key: "wind",  label: "💨 風", hint: "💨 風大：營釘營繩要下好下滿，天幕拉繩加強，輕的東西收進收納箱別被吹走。" }
+];
+
+var STATUS = { ok: "正常", buy: "待購買", fix: "待維修" };
+var uid = function () { return "i" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); };
+
+function defaultState() {
+  return {
+    cats: DEFAULT_CATS.map(function (c) { return { id: c.id, name: c.name, icon: c.icon, closed: false }; }),
+    items: DEFAULT_ITEMS.map(function (d) {
+      return { id: uid(), cat: d[0], name: d[1], qty: d[2], must: !!d[3], tags: d[4] ? [d[4]] : [],
+               place: d[5] || "", note: "", status: "ok", done: false, photo: "" };
+    }),
+    recent: [], weather: "sunny", camp: "", hideDone: true
+  };
+}
+
+var state;
+try {
+  var raw = localStorage.getItem(LS_KEY);
+  state = raw ? JSON.parse(raw) : defaultState();
+  if (!state || !Array.isArray(state.items) || !Array.isArray(state.cats)) state = defaultState();
+} catch (e) { state = defaultState(); }
+
+function save() { try { localStorage.setItem(LS_KEY, JSON.stringify(state)); } catch (e) { toast("⚠️ 儲存空間不足，照片可能太大"); } }
+function $(id) { return document.getElementById(id); }
+function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+var toastTimer = null;
+function toast(msg) {
+  var t = $("toast"); t.textContent = msg; t.classList.add("show");
+  clearTimeout(toastTimer); toastTimer = setTimeout(function () { t.classList.remove("show"); }, 2400);
+}
+function catOf(id) { return state.cats.filter(function (c) { return c.id === id; })[0]; }
+function touchRecent(id) {
+  state.recent = [id].concat(state.recent.filter(function (x) { return x !== id; })).slice(0, 8);
+}
+
+/* ---------- 渲染 ---------- */
+function visibleItems() {
+  var q = $("searchInput").value.trim().toLowerCase();
+  var f = $("filterSel").value, sort = $("sortSel").value;
+  var list = state.items.filter(function (it) {
+    if (state.hideDone && it.done && f !== "done") return false;
+    if (f === "todo" && it.done) return false;
+    if (f === "done" && !it.done) return false;
+    if (f === "must" && !it.must) return false;
+    if (f === "buy" && it.status !== "buy") return false;
+    if (f === "fix" && it.status !== "fix") return false;
+    if (q) {
+      var hay = (it.name + " " + (it.tags || []).join(" ") + " " + it.place + " " + it.note).toLowerCase();
+      if (hay.indexOf(q) === -1) return false;
+    }
+    return true;
+  });
+  if (sort === "name") list.sort(function (a, b) { return a.name.localeCompare(b.name, "zh-Hant"); });
+  else if (sort === "must") list.sort(function (a, b) { return (b.must - a.must) || (a.done - b.done); });
+  else if (sort === "status") list.sort(function (a, b) { return a.status.localeCompare(b.status); });
+  else if (sort === "qty") list.sort(function (a, b) { return b.qty - a.qty; });
+  return list;
+}
+
+function itemHTML(it) {
+  var cat = catOf(it.cat);
+  var thumb = it.photo
+    ? '<img class="thumb" src="' + it.photo + '" alt="">'
+    : '<div class="thumb">' + esc(cat ? cat.icon : "🎒") + "</div>";
+  var tags = (it.tags || []).map(function (t) { return '<span class="tag">#' + esc(t) + "</span>"; }).join("");
+  var meta = [];
+  if (it.place) meta.push("📦 " + esc(it.place));
+  if (it.note) meta.push("📝 " + esc(it.note));
+  var stCls = it.status === "buy" ? "st-buy" : it.status === "fix" ? "st-fix" : "st-ok";
+  return '<div class="item' + (it.done ? " done" : "") + '" data-id="' + it.id + '">'
+    + '<input type="checkbox" data-act="done" ' + (it.done ? "checked" : "") + ' aria-label="打勾 ' + esc(it.name) + '">'
+    + thumb
+    + '<div class="main">'
+    +   '<div class="row" style="gap:4px"><span class="name">' + esc(it.name) + "</span>"
+    +   '<button type="button" class="star' + (it.must ? " on" : "") + '" data-act="star" aria-label="必帶星號">' + (it.must ? "★" : "☆") + "</button>"
+    +   '<span class="status ' + stCls + '">' + STATUS[it.status] + "</span></div>"
+    +   (tags ? "<div>" + tags + "</div>" : "")
+    +   (meta.length ? '<div class="meta">' + meta.join("　") + "</div>" : "")
+    +   '<div class="row" style="margin-top:7px">'
+    +     '<span class="qty"><button type="button" data-act="minus" aria-label="減少數量">−</button><b>' + it.qty + '</b><button type="button" data-act="plus" aria-label="增加數量">＋</button></span>'
+    +     '<button type="button" class="mini" data-act="edit">✏️ 編輯</button>'
+    +     '<button type="button" class="mini" data-act="del">🗑️ 刪除</button>'
+    +   "</div>"
+    +   '<div class="editBox" id="edit-' + it.id + '">'
+    +     '<label>名稱</label><input data-f="name" value="' + esc(it.name) + '">'
+    +     '<label>分類</label><select data-f="cat">'
+    +       state.cats.map(function (c) { return '<option value="' + c.id + '"' + (it.cat === c.id ? " selected" : "") + ">" + esc(c.icon) + " " + esc(c.name) + "</option>"; }).join("")
+    +     "</select>"
+    +     '<label>狀態</label><select data-f="status">'
+    +       ["ok", "buy", "fix"].map(function (s) { return '<option value="' + s + '"' + (it.status === s ? " selected" : "") + ">" + STATUS[s] + "</option>"; }).join("")
+    +     "</select>"
+    +     '<label>標籤（、或 , 分開）</label><input data-f="tags" value="' + esc((it.tags || []).join("、")) + '">'
+    +     '<label>存放位置</label><input data-f="place" value="' + esc(it.place) + '">'
+    +     '<label>備註</label><textarea data-f="note" rows="2">' + esc(it.note) + "</textarea>"
+    +     '<label>照片上傳</label><input type="file" accept="image/*" data-f="photo">'
+    +     (it.photo ? '<img src="' + it.photo + '" alt="裝備照片">' : "")
+    +     '<div class="row" style="margin-top:10px"><button type="button" class="primary grow" data-act="saveEdit">儲存</button></div>'
+    +   "</div>"
+    + "</div></div>";
+}
+
+function render() {
+  /* 天氣 */
+  $("weatherRow").innerHTML = WEATHER.map(function (w) {
+    return '<button type="button" data-weather="' + w.key + '" class="' + (state.weather === w.key ? "on" : "") + '">' + w.label + "</button>";
+  }).join("");
+  var w = WEATHER.filter(function (x) { return x.key === state.weather; })[0] || WEATHER[0];
+  $("weatherHint").textContent = w.hint;
+  if ($("campInput").value !== state.camp) $("campInput").value = state.camp || "";
+  $("hideDone").checked = !!state.hideDone;
+
+  /* 統計 / 進度 */
+  var total = state.items.length;
+  var done = state.items.filter(function (i) { return i.done; }).length;
+  var pct = total ? Math.round(done / total * 100) : 0;
+  $("progressBar").style.width = pct + "%";
+  $("progressText").textContent = done + " / " + total + "（" + pct + "%）" + (total && done === total ? " 🎉 全部打包完成！" : "");
+  $("stTotal").textContent = total;
+  $("stDone").textContent = done;
+  $("stMust").textContent = state.items.filter(function (i) { return i.must; }).length;
+  $("stBuy").textContent = state.items.filter(function (i) { return i.status === "buy"; }).length;
+  $("stFix").textContent = state.items.filter(function (i) { return i.status === "fix"; }).length;
+
+  /* 最近使用 8 件 */
+  var recentItems = state.recent.map(function (id) {
+    return state.items.filter(function (i) { return i.id === id; })[0];
+  }).filter(Boolean).slice(0, 8);
+  $("recentCard").style.display = recentItems.length ? "" : "none";
+  $("recentRow").innerHTML = recentItems.map(function (it) {
+    return '<span class="chip" data-recent="' + it.id + '">' + (it.done ? "✅" : "⬜") + " " + esc(it.name) + "</span>";
+  }).join("");
+
+  /* 分類清單 */
+  var vis = visibleItems();
+  var html = "";
+  state.cats.forEach(function (cat) {
+    var all = state.items.filter(function (i) { return i.cat === cat.id; });
+    var shown = vis.filter(function (i) { return i.cat === cat.id; });
+    if (!shown.length) return;
+    var catDone = all.filter(function (i) { return i.done; }).length;
+    var allChecked = all.length > 0 && catDone === all.length;
+    html += '<section class="cat' + (cat.closed ? " closed" : "") + '" data-cat="' + cat.id + '">'
+      + '<div class="catHead" data-act="toggleCat">'
+      + '<input type="checkbox" data-act="checkCat" ' + (allChecked ? "checked" : "") + ' aria-label="整類打勾 ' + esc(cat.name) + '">'
+      + '<span class="ic">' + esc(cat.icon) + '</span><span class="nm">' + esc(cat.name) + "</span>"
+      + '<span class="cnt">' + catDone + "/" + all.length + '</span><span class="arrow">▾</span></div>'
+      + '<div class="catBody">' + shown.map(itemHTML).join("") + "</div></section>";
+  });
+  $("catList").innerHTML = html;
+  $("emptyBox").style.display = vis.length ? "none" : "";
+  save();
+}
+
+/* ---------- 事件 ---------- */
+$("catList").addEventListener("click", function (e) {
+  var actEl = e.target.closest("[data-act]");
+  var itemEl = e.target.closest(".item");
+  var catEl = e.target.closest(".cat");
+  if (!actEl) return;
+  var act = actEl.getAttribute("data-act");
+
+  if (act === "toggleCat" && catEl && e.target.type !== "checkbox") {
+    var cat = catOf(catEl.getAttribute("data-cat"));
+    if (cat) { cat.closed = !cat.closed; render(); }
+    return;
+  }
+  if (act === "checkCat" && catEl) {
+    e.stopPropagation();
+    var cid = catEl.getAttribute("data-cat");
+    var target = actEl.checked;
+    state.items.forEach(function (i) { if (i.cat === cid) { i.done = target; if (target) touchRecent(i.id); } });
+    render();
+    toast(target ? "✅ 整類打勾完成" : "已取消整類打勾");
+    return;
+  }
+  if (!itemEl) return;
+  var it = state.items.filter(function (i) { return i.id === itemEl.getAttribute("data-id"); })[0];
+  if (!it) return;
+
+  if (act === "done") {
+    it.done = actEl.checked; touchRecent(it.id); render();
+    if (it.done) toast("✅ " + it.name + (state.hideDone ? "（已自動隱藏）" : ""));
+  } else if (act === "star") {
+    it.must = !it.must; touchRecent(it.id); render();
+  } else if (act === "plus") {
+    it.qty = Math.min(99, it.qty + 1); touchRecent(it.id); render();
+  } else if (act === "minus") {
+    it.qty = Math.max(1, it.qty - 1); touchRecent(it.id); render();
+  } else if (act === "edit") {
+    $("edit-" + it.id).classList.toggle("open");
+  } else if (act === "del") {
+    if (confirm("確定要刪除「" + it.name + "」嗎？")) {
+      state.items = state.items.filter(function (i) { return i.id !== it.id; });
+      state.recent = state.recent.filter(function (x) { return x !== it.id; });
+      render(); toast("🗑️ 已刪除 " + it.name);
+    }
+  } else if (act === "saveEdit") {
+    var box = $("edit-" + it.id);
+    var get = function (f) { return box.querySelector('[data-f="' + f + '"]').value.trim(); };
+    if (get("name")) it.name = get("name");
+    it.cat = get("cat");
+    it.status = get("status");
+    it.tags = get("tags") ? get("tags").split(/[、,，]/).map(function (s) { return s.trim(); }).filter(Boolean) : [];
+    it.place = get("place"); it.note = get("note");
+    var file = box.querySelector('[data-f="photo"]').files[0];
+    touchRecent(it.id);
+    if (file) {
+      readPhoto(file, function (dataUrl) { it.photo = dataUrl; render(); toast("💾 已儲存 " + it.name); });
+    } else { render(); toast("💾 已儲存 " + it.name); }
+  }
+});
+
+function readPhoto(file, cb) {
+  var reader = new FileReader();
+  reader.onload = function () {
+    var img = new Image();
+    img.onload = function () {
+      var max = 480, scale = Math.min(1, max / Math.max(img.width, img.height));
+      var c = document.createElement("canvas");
+      c.width = Math.round(img.width * scale); c.height = Math.round(img.height * scale);
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+      cb(c.toDataURL("image/jpeg", 0.82));
+    };
+    img.onerror = function () { cb(reader.result); };
+    img.src = reader.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+$("recentRow").addEventListener("click", function (e) {
+  var chip = e.target.closest("[data-recent]");
+  if (!chip) return;
+  var it = state.items.filter(function (i) { return i.id === chip.getAttribute("data-recent"); })[0];
+  if (it) { it.done = !it.done; touchRecent(it.id); render(); }
+});
+
+$("weatherRow").addEventListener("click", function (e) {
+  var b = e.target.closest("[data-weather]");
+  if (b) { state.weather = b.getAttribute("data-weather"); render(); }
+});
+
+$("campBtn").addEventListener("click", function () {
+  var q = $("campInput").value.trim();
+  state.camp = q; save();
+  if (!q) { toast("先輸入營地名稱喔 🏕️"); $("campInput").focus(); return; }
+  window.open("https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(q), "_blank", "noopener");
+});
+$("campInput").addEventListener("change", function () { state.camp = this.value.trim(); save(); });
+
+document.querySelectorAll("[data-template]").forEach(function (btn) {
+  btn.addEventListener("click", function () {
+    var t = TEMPLATES[btn.getAttribute("data-template")];
+    if (!confirm("套用「" + t.label + "」模板？缺少的裝備會補進清單。")) return;
+    var added = 0;
+    t.items.forEach(function (pair) {
+      var exists = state.items.some(function (i) { return i.name === pair[1]; });
+      if (!exists) {
+        state.items.push({ id: uid(), cat: pair[0], name: pair[1], qty: 1, must: true,
+          tags: [t.label + "模板"], place: "", note: "", status: "ok", done: false, photo: "" });
+        added++;
+      }
+    });
+    render();
+    toast(added ? "🧩 「" + t.label + "」模板補了 " + added + " 件" : "🧩 「" + t.label + "」模板的裝備都已經有了");
+  });
+});
+
+$("searchInput").addEventListener("input", render);
+$("filterSel").addEventListener("change", render);
+$("sortSel").addEventListener("change", render);
+$("hideDone").addEventListener("change", function () { state.hideDone = this.checked; render(); });
+
+/* 分享清單文字複製 */
+function listText() {
+  var lines = ["🏕️ 溫家堡露營裝備清單"];
+  if (state.camp) lines.push("📍 營地：" + state.camp);
+  var done = state.items.filter(function (i) { return i.done; }).length;
+  lines.push("✅ 進度：" + done + "/" + state.items.length);
+  state.cats.forEach(function (cat) {
+    var items = state.items.filter(function (i) { return i.cat === cat.id; });
+    if (!items.length) return;
+    lines.push("", cat.icon + " " + cat.name);
+    items.forEach(function (it) {
+      lines.push((it.done ? "☑" : "☐") + " " + (it.must ? "★" : "") + it.name + " ×" + it.qty
+        + (it.status !== "ok" ? "（" + STATUS[it.status] + "）" : "")
+        + (it.place ? " 📦" + it.place : ""));
+    });
+  });
+  return lines.join("\n");
+}
+$("shareBtn").addEventListener("click", function () {
+  var text = listText();
+  function fallback() {
+    var ta = document.createElement("textarea");
+    ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand("copy"); toast("📋 清單已複製，貼給家人吧"); }
+    catch (e) { toast("複製失敗，請長按手動複製"); }
+    document.body.removeChild(ta);
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(function () { toast("📋 清單已複製，貼給家人吧"); }, fallback);
+  } else fallback();
+});
+
+/* 匯出圖片（canvas 下載） */
+$("exportBtn").addEventListener("click", function () {
+  var W = 820, pad = 44, lh = 34;
+  var rows = [];
+  state.cats.forEach(function (cat) {
+    var items = state.items.filter(function (i) { return i.cat === cat.id; });
+    if (!items.length) return;
+    rows.push({ head: true, text: cat.icon + " " + cat.name });
+    items.forEach(function (it) {
+      rows.push({ head: false, done: it.done, text: (it.done ? "☑ " : "☐ ") + (it.must ? "★" : "") + it.name + " ×" + it.qty + (it.status !== "ok" ? "（" + STATUS[it.status] + "）" : "") });
+    });
+  });
+  var H = 190 + rows.length * lh + 60;
+  var c = document.createElement("canvas"); c.width = W; c.height = H;
+  var x = c.getContext("2d");
+  x.fillStyle = "#fffaf0"; x.fillRect(0, 0, W, H);
+  x.fillStyle = "#2f6b3a"; x.fillRect(0, 0, W, 128);
+  x.fillStyle = "#ffffff"; x.font = "900 44px 'Noto Sans TC',sans-serif";
+  x.fillText("⛺ 溫家堡露營裝備", pad, 62);
+  var done = state.items.filter(function (i) { return i.done; }).length;
+  x.font = "700 25px 'Noto Sans TC',sans-serif"; x.fillStyle = "#d9efcf";
+  x.fillText((state.camp ? "📍 " + state.camp + "　" : "") + "✅ 進度 " + done + "/" + state.items.length, pad, 104);
+  var y = 182;
+  rows.forEach(function (r) {
+    if (r.head) {
+      x.fillStyle = "#e7f3df"; x.fillRect(pad - 14, y - 27, W - pad * 2 + 28, 40);
+      x.fillStyle = "#1e4726"; x.font = "900 27px 'Noto Sans TC',sans-serif";
+    } else {
+      x.fillStyle = r.done ? "#9db09d" : "#243324"; x.font = "500 25px 'Noto Sans TC',sans-serif";
+    }
+    x.fillText(r.text, pad + (r.head ? 0 : 14), y);
+    y += lh + (r.head ? 8 : 0);
+  });
+  x.fillStyle = "#6b7a6b"; x.font = "500 21px 'Noto Sans TC',sans-serif";
+  x.fillText("溫家堡 WenCastle · " + new Date().toLocaleDateString("zh-TW"), pad, H - 26);
+  var a = document.createElement("a");
+  a.download = "溫家堡露營裝備.png";
+  a.href = c.toDataURL("image/png");
+  a.click();
+  toast("🖼️ 圖片已下載");
+});
+
+/* 新增裝備 */
+var pendingPhoto = "";
+function openAdd(prefillName) {
+  $("fCat").innerHTML = state.cats.map(function (c) {
+    return '<option value="' + c.id + '">' + esc(c.icon) + " " + esc(c.name) + "</option>";
+  }).join("");
+  $("fName").value = prefillName || "";
+  $("fNewCat").value = ""; $("fQty").value = 1; $("fStatus").value = "ok";
+  $("fTag").value = ""; $("fPlace").value = ""; $("fNote").value = "";
+  $("fMust").checked = false; $("fPhoto").value = "";
+  pendingPhoto = ""; $("fPhotoPreview").style.display = "none";
+  $("addModal").classList.add("open");
+  setTimeout(function () { $("fName").focus(); }, 60);
+}
+$("addBtn").addEventListener("click", function () { openAdd(""); });
+$("addCancel").addEventListener("click", function () { $("addModal").classList.remove("open"); });
+$("addModal").addEventListener("click", function (e) { if (e.target === this) this.classList.remove("open"); });
+$("fPhoto").addEventListener("change", function () {
+  var file = this.files[0];
+  if (!file) return;
+  readPhoto(file, function (dataUrl) {
+    pendingPhoto = dataUrl;
+    var img = $("fPhotoPreview"); img.src = dataUrl; img.style.display = "block";
+  });
+});
+$("addSave").addEventListener("click", function () {
+  var name = $("fName").value.trim();
+  if (!name) { toast("先填裝備名稱喔 ✏️"); $("fName").focus(); return; }
+  var catId = $("fCat").value;
+  var newCat = $("fNewCat").value.trim();
+  if (newCat) {
+    var exist = state.cats.filter(function (c) { return c.name === newCat; })[0];
+    if (exist) catId = exist.id;
+    else { catId = uid(); state.cats.push({ id: catId, name: newCat, icon: "🎒", closed: false }); }
+  }
+  var it = {
+    id: uid(), cat: catId, name: name,
+    qty: Math.max(1, Math.min(99, parseInt($("fQty").value, 10) || 1)),
+    must: $("fMust").checked, status: $("fStatus").value,
+    tags: $("fTag").value.trim() ? $("fTag").value.split(/[、,，]/).map(function (s) { return s.trim(); }).filter(Boolean) : [],
+    place: $("fPlace").value.trim(), note: $("fNote").value.trim(),
+    done: false, photo: pendingPhoto
+  };
+  state.items.push(it); touchRecent(it.id);
+  $("addModal").classList.remove("open");
+  render(); toast("➕ 已新增 " + name);
+});
+
+/* 重置 */
+$("resetBtn").addEventListener("click", function () {
+  if (!confirm("一鍵重置？會回到 34 件預設裝備，自己新增的和打勾紀錄都會清掉喔。")) return;
+  state = defaultState();
+  $("searchInput").value = ""; $("filterSel").value = "all"; $("sortSel").value = "default";
+  render(); toast("🔄 已重置為預設清單");
+});
+
+/* 語音新增（Web Speech） */
+$("voiceBtn").addEventListener("click", function () {
+  var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) {
+    toast("🎤 這個瀏覽器不支援語音辨識，請改用 Chrome 或手動新增");
+    alert("🎤 這個瀏覽器不支援語音辨識（Web Speech）。\n建議用 Chrome 開啟，或點「＋ 新增」手動加入。");
+    return;
+  }
+  var rec = new SR();
+  rec.lang = "zh-TW"; rec.interimResults = false; rec.maxAlternatives = 1;
+  toast("🎤 正在聽…說出裝備名稱");
+  rec.onresult = function (e) {
+    var text = e.results[0][0].transcript.trim().replace(/[。．.，,、！!？?]+$/g, "");
+    if (!text) { toast("沒聽清楚，再試一次 🎤"); return; }
+    var it = { id: uid(), cat: state.cats[0].id, name: text, qty: 1, must: false,
+               tags: ["語音新增"], place: "", note: "", status: "ok", done: false, photo: "" };
+    state.items.push(it); touchRecent(it.id); render();
+    toast("🎤 已語音新增：" + text + "（分類可在編輯裡調整）");
+  };
+  rec.onerror = function (e) {
+    toast(e.error === "not-allowed" ? "🎤 麥克風權限被擋住了，請允許後再試" : "🎤 語音辨識失敗，再試一次");
+  };
+  try { rec.start(); } catch (e) { toast("🎤 語音啟動失敗，再試一次"); }
+});
+
+render();
+</script>
+</body>
+</html>
