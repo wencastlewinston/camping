@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>露營影片室｜溫家堡露營足跡</title>
     
-    <meta name="theme-color" content="#2d5a27">
+    <meta name="theme-color" content="#a8d8a8">
     <meta name="color-scheme" content="light">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -233,6 +233,45 @@ body.grid-mode .tent-count-tag { display: none !important; }
 #updateBtn{background:#fff;color:var(--primary);border:1px solid #d0ddd0;border-radius:15px;padding:6px 12px;font-size:12px;font-weight:bold;cursor:pointer;margin-left:auto}
 #updateTime{font-size:11px;color:#777}
 .main-photo-wrapper{display:flex;align-items:center;justify-content:center;flex:1;min-height:0;width:100%}
+
+/* 露營影片室正式版：淺綠露營可愛風（照空間版） */
+body,html{background:#e6f4e3;background-image:radial-gradient(#cdeccd 2.2px,transparent 2.3px),radial-gradient(#fff3c9 2px,transparent 2.1px);background-size:26px 26px,34px 34px;background-position:0 0,13px 17px;font-family:"Noto Sans TC","Microsoft JhengHei","PingFang TC",system-ui,sans-serif;color:#3d5a3a}
+.rainbow-line{display:none}
+.header-fixed{display:none}
+.main-content{max-width:1100px;background:transparent;box-shadow:none}
+.brand-banner{width:100%;height:auto;aspect-ratio:3/1;object-fit:cover;display:block;background:none;border-radius:0 0 28px 28px}
+@media(min-width:768px){.brand-banner{aspect-ratio:3/1;border-radius:0 0 36px 36px}}
+.search-container{position:static !important;top:auto;background:#fffdf4;border:3px solid #a8d8a8;border-radius:28px;margin:14px 12px 6px;padding:16px 14px;box-shadow:0 4px 0 #cdeccd}
+#searchInput{border:2px solid #a8d8a8;border-radius:999px;background:#f4fbf0;color:#3d5a3a}
+#searchInput:focus{border-color:#66bb6a;box-shadow:0 0 0 4px #d9f2d0}
+.icon-btn{border:2px solid #a8d8a8;background:#fff;box-shadow:0 3px 0 #cdeccd}
+.tag{background:#fff;border:2px solid #a8d8a8;border-radius:999px;color:#4a7a45;box-shadow:0 3px 0 #cdeccd;padding:7px 16px}
+.tag.active{background:#66bb6a;border-color:#66bb6a;color:#fff;box-shadow:0 3px 0 #43a047}
+.stat-item-small{border-radius:999px;border:2px solid #ffd6e7;background:#fff0f6;color:#7a4a5e;padding:5px 12px}
+.stat-item-small:nth-child(2){border-color:#ffe29a;background:#fff8e1}
+.stat-item-small:nth-child(3){border-color:#a8d8ea;background:#eef8fd}
+.stat-item-small:nth-child(4){border-color:#cdb4f0;background:#f5efff}
+.stat-item-small b{color:#e75480}
+#updateBtn{border:2px solid #a8d8a8;border-radius:999px;color:#4a7a45;box-shadow:0 3px 0 #cdeccd}
+.playlist-card{margin:14px 12px;border:3px solid #a8d8a8;border-radius:28px;background:#fffdf4;box-shadow:0 5px 0 #cdeccd;overflow:hidden}
+.playlist-header{background:linear-gradient(90deg,#8fd18b,#66bb6a);color:#fff;padding:16px 20px;font-size:17px;letter-spacing:.5px}
+.playlist-content{background:transparent;padding:10px}
+#campBody{display:flex;flex-direction:column;gap:12px}
+.camp-item{background:#fffef8;border:3px solid #bfe6ba;border-radius:24px;padding:14px;box-shadow:0 4px 0 #dff3da}
+.camp-item:nth-child(4n+2){border-color:#ffd6e7;box-shadow:0 4px 0 #ffe6f0}
+.camp-item:nth-child(4n+3){border-color:#ffe29a;box-shadow:0 4px 0 #fff0c2}
+.camp-item:nth-child(4n){border-color:#a8d8ea;box-shadow:0 4px 0 #d9eff8}
+.thumb-box{border-radius:18px;box-shadow:0 3px 0 rgba(102,187,106,.35)}
+.count-badge{background:#ff8fb3;color:#fff;border-radius:0 0 14px 0;padding:4px 10px;font-size:12px}
+.camp-name{background:none;-webkit-text-fill-color:#3d7a38;color:#3d7a38}
+.camp-location{color:#5a7a55}
+.camp-date{color:#8aa887}
+.id-btn{border-radius:999px}
+.footer{background:transparent;border-top:none;color:#5a7a55}
+.footer-big,.footer-mid,.footer-small{color:#5a7a55}
+#goTopBtn{background:#66bb6a;box-shadow:0 4px 0 #43a047}
+@media(min-width:768px){#campBody{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}.search-container{margin:18px 16px 8px}.playlist-card{margin:18px 16px}}
+@media(min-width:1024px){#campBody{grid-template-columns:repeat(3,1fr)}}
 </style></head>
 <body>
     <div class="rainbow-line"></div>
@@ -241,7 +280,7 @@ body.grid-mode .tent-count-tag { display: none !important; }
 
     <div class="main-content" id="mainWrapper">
 
-        <div class="brand-banner fade-in"></div>
+        <img class="brand-banner fade-in" src="camping-banner.svg" alt="溫家堡・露營走起來">
 
         <div class="search-container">
             <div class="search-bar-row">
