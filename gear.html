@@ -93,47 +93,7 @@ footer{text-align:center;color:var(--muted);font-size:12.5px;padding:8px 0 4px;l
 <body>
 <div class="wrap">
 
-  <!-- 橫幅：CSS/SVG 木牌，不外連圖 -->
-  <div class="banner" aria-label="溫家堡露營裝備">
-    <svg viewBox="0 0 860 250" role="img" aria-label="溫家堡露營裝備木牌橫幅">
-      <defs>
-        <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stop-color="#bfe3f2"/><stop offset=".65" stop-color="#e8f6df"/><stop offset="1" stop-color="#cfe8bd"/>
-        </linearGradient>
-        <linearGradient id="wood" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stop-color="#a06a3c"/><stop offset=".5" stop-color="#8a5a33"/><stop offset="1" stop-color="#74491f"/>
-        </linearGradient>
-      </defs>
-      <rect width="860" height="250" fill="url(#sky)"/>
-      <circle cx="770" cy="46" r="30" fill="#ffd95e"/><circle cx="770" cy="46" r="40" fill="#ffd95e" opacity=".25"/>
-      <path d="M0 205 Q150 150 320 195 T640 190 T860 180 V250 H0 Z" fill="#7cb46a"/>
-      <path d="M0 228 Q220 190 460 222 T860 215 V250 H0 Z" fill="#4e8a4c"/>
-      <g fill="#2f6b3a">
-        <path d="M52 205 l20-58 20 58z"/><path d="M62 168 l10-30 10 30z"/>
-        <path d="M742 208 l22-64 22 64z"/><path d="M753 168 l11-33 11 33z"/>
-        <path d="M700 215 l15-44 15 44z"/>
-      </g>
-      <!-- 帳篷 -->
-      <g>
-        <path d="M118 222 L188 140 L258 222 Z" fill="#f2b544" stroke="#8a5a33" stroke-width="5" stroke-linejoin="round"/>
-        <path d="M160 222 L188 176 L216 222 Z" fill="#74491f"/>
-        <path d="M188 140 L188 222" stroke="#8a5a33" stroke-width="3"/>
-        <path d="M258 222 L292 236 M118 222 L84 236" stroke="#74491f" stroke-width="3"/>
-      </g>
-      <!-- 營火 -->
-      <g><path d="M640 228 q10-26 0-40 q16 14 12 40z" fill="#f28c28"/><path d="M642 228 q5-16 0-24 q9 9 7 24z" fill="#ffd95e"/><path d="M622 234 l42-8 M664 234 l-42-8" stroke="#74491f" stroke-width="6" stroke-linecap="round"/></g>
-      <!-- 木牌 -->
-      <g>
-        <rect x="416" y="168" width="18" height="66" rx="6" fill="#74491f"/>
-        <rect x="238" y="52" width="384" height="122" rx="18" fill="url(#wood)" stroke="#5d3a16" stroke-width="5"/>
-        <path d="M252 92 H608 M252 132 H608" stroke="#5d3a16" stroke-width="2" opacity=".35"/>
-        <circle cx="262" cy="72" r="6" fill="#5d3a16"/><circle cx="598" cy="72" r="6" fill="#5d3a16"/>
-        <circle cx="262" cy="154" r="6" fill="#5d3a16"/><circle cx="598" cy="154" r="6" fill="#5d3a16"/>
-        <text x="430" y="112" text-anchor="middle" font-size="47" font-weight="900" fill="#fff7e0" style="font-family:'Noto Sans TC',sans-serif;letter-spacing:3px">溫家堡露營裝備</text>
-        <text x="430" y="150" text-anchor="middle" font-size="19" font-weight="700" fill="#ffe9b8" style="font-family:'Noto Sans TC',sans-serif;letter-spacing:6px">WENCASTLE CAMPING GEAR</text>
-      </g>
-    </svg>
-  </div>
+  <div class="banner"><img src="gear-banner.svg" alt="溫家堡露營裝備橫幅" style="display:block;width:100%;aspect-ratio:2/1;object-fit:cover"></div>
 
   <!-- 天氣提示 -->
   <section class="card">
