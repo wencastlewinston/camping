@@ -128,6 +128,11 @@
     padding:.45cqh 1.2cqw;border-radius:12px}
   #rank-list li:nth-child(odd),#rank-list2 li:nth-child(odd){background:rgba(74,222,128,.16)}
   #rank-list li.me,#rank-list2 li.me{background:#ffe98a;color:#5b3400}
+  #rank-list li,#rank-list2 li{align-items:center}
+  .rank-who{display:flex;flex-direction:column;min-width:0;line-height:1.25}
+  .rank-who small{font-size:.78em;font-weight:800;color:#0b6e2f;white-space:nowrap}
+  #rank-list li.me .rank-who small,#rank-list2 li.me .rank-who small{color:#8a5a00}
+  .rank-score{white-space:nowrap}
   #rank-status{font-size:1.7cqw;font-weight:700;color:#6a8a6a;margin-top:.8cqh}
   /* 結算畫面左右兩欄：左邊成績、右邊登記排行，打完魔王或死掉都直接看得到輸入框，不用往下滑 */
   #ov-end .panel{width:94cqw;max-width:94cqw;display:flex;gap:3cqw;align-items:stretch;padding:2.2cqh 3cqw}
@@ -150,6 +155,19 @@
   #rotate-note{position:absolute;left:50%;top:1.4cqh;transform:translateX(-50%);z-index:9;background:rgba(6,60,30,.8);color:#ffe14d;
     font-weight:900;font-size:1.8cqw;padding:.7cqw 2cqw;border-radius:999px;display:none;white-space:nowrap}
   #stage.rot #rotate-note{display:block}
+  /* ---------- 無敵小勾：長按血量條彈出 ---------- */
+  #hp-hit{position:absolute;left:1.45%;top:2.2%;width:31.25%;height:10.75%;pointer-events:auto;touch-action:none;
+    border-radius:16px;background:transparent;border:3px solid transparent;padding:0;z-index:6}
+  #hp-hit.holding{border-color:#ffe14d;background:rgba(255,225,77,.18)}
+  #god-pop{position:absolute;inset:0;display:none;z-index:10;background:rgba(4,40,18,.38)}
+  #god-pop.on{display:block}
+  #god-card{position:absolute;left:1.6cqw;top:15cqh;background:linear-gradient(180deg,#fffef4,#eaffea);
+    border:4px solid #ffb800;border-radius:20px;padding:2cqh 2.4cqw;box-shadow:0 16px 40px rgba(0,0,0,.45);text-align:center}
+  #god-card label{display:flex;align-items:center;gap:1.4cqw;font-size:3.2cqw;font-weight:900;color:#5b3400;cursor:pointer;min-height:44px}
+  #god-check{width:3.4cqw;height:3.4cqw;min-width:30px;min-height:30px;accent-color:#ffb800;cursor:pointer;margin:0}
+  #god-state{font-size:1.8cqw;font-weight:800;color:#6a8a6a;margin-top:.6cqh}
+  #god-close{margin-top:1.4cqh;border:3px solid #fff;border-radius:999px;background:linear-gradient(180deg,#4ade80,#16a34a);
+    color:#fff;font-weight:900;font-size:2cqw;padding:.8cqw 3cqw;min-height:44px;box-shadow:0 4px 0 #0b6e2f}
 </style>
 </head>
 <body>
@@ -201,6 +219,7 @@
 
     <!-- 遊戲 HUD -->
     <div id="hud">
+      <button id="hp-hit" aria-label="血量條，長按開啟無敵勾選"></button>
       <div id="hud-top">
         <button class="hudbtn" id="btn-sound" aria-label="聲音開關">♪</button>
         <button class="hudbtn" id="btn-pause" aria-label="暫停">❚❚</button>
@@ -216,7 +235,7 @@
     <div class="overlay" id="ov-pause">
       <div class="panel">
         <h3>暫停一下，堡主</h3>
-        <p>左搖桿移動・↑ 跳躍・◎ 射擊<br>◎ 按住不放，集滿就是蓄力炮！</p>
+        <p>左搖桿移動・↑ 跳躍・◎ 射擊<br>◎ 按住不放，集滿就是蓄力炮！<br>按住血量條，可以勾「無敵」</p>
         <div class="row">
           <button class="bigbtn green" id="btn-resume">繼續打</button>
           <button class="bigbtn" id="btn-restart">重來這一關</button>
@@ -258,6 +277,15 @@
         <ol id="rank-list2" style="list-style:none;margin:0 auto;padding:0;max-width:52cqw;text-align:left"></ol>
         <div id="rank-status2" style="font-size:1.7cqw;font-weight:700;color:#6a8a6a;margin-top:.8cqh">排行讀取中…</div>
         <div class="row"><button class="bigbtn green" id="btn-rank-close">關閉</button></div>
+      </div>
+    </div>
+
+    <!-- 無敵小勾（長按血量條彈出） -->
+    <div id="god-pop">
+      <div id="god-card">
+        <label for="god-check"><input type="checkbox" id="god-check" />無敵</label>
+        <div id="god-state">勾起來，打不痛、不扣血</div>
+        <button id="god-close">繼續打</button>
       </div>
     </div>
 
@@ -400,19 +428,20 @@ var FB_CONFIG={apiKey:"AIzaSyAm_VoBuxKqVNop6la9eUpLVhL3ZrAwtOQ",authDomain:"wenc
   messagingSenderId:"798620465523",appId:"1:798620465523:web:d508601934f2e88aa66d06"};
 var fdb=null;
 try{ if(window.firebase){ firebase.initializeApp(FB_CONFIG); fdb=firebase.firestore(); } }catch(e){ fdb=null; }
-var rankSubmitted=false, rankMyKey=null;
+var rankSubmitted=false, rankMyKey=null, rankLv=1, rankLvName="";
 function localScores(){ try{ return JSON.parse(localStorage.getItem("rockpao-scores")||"[]"); }catch(e){ return []; } }
-function saveLocalScore(name,sc){ try{ var a=localScores(); a.push({name:name,score:sc});
+function saveLocalScore(name,sc,lv,lvName){ try{ var a=localScores(); a.push({name:name,score:sc,level:lv,levelName:lvName});
   a.sort(function(x,y){return y.score-x.score}); localStorage.setItem("rockpao-scores",JSON.stringify(a.slice(0,10))); }catch(e){} }
 function esc(s){ return String(s).replace(/[&<>"']/g,function(ch){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]}); }
 function renderRank(listEl,statusEl,rows,note){
   if(!rows.length){ listEl.innerHTML=""; statusEl.textContent=note||"還沒有人上榜，堡主來當第一名！"; return; }
   listEl.innerHTML=rows.slice(0,10).map(function(r,i){
     var medal=i===0?"🥇":i===1?"🥈":i===2?"🥉":(i+1)+".";
-    var me=rankMyKey&&r.name===rankMyKey.name&&r.score===rankMyKey.score;
-    return '<li'+(me?' class="me"':'')+'><span>'+medal+" "+esc(r.name)+'</span><span>'+r.score+" 分</span></li>";
+    var me=rankMyKey&&r.name===rankMyKey.name&&r.score===rankMyKey.score&&(!rankMyKey.levelName||r.levelName===rankMyKey.levelName);
+    var lvTxt=r.levelName?("第 "+(r.level||"?")+" 關・"+esc(r.levelName)):"關卡未記錄";
+    return '<li'+(me?' class="me"':'')+'><span class="rank-who"><span>'+medal+" "+esc(r.name)+'</span><small>'+lvTxt+'</small></span><span class="rank-score">'+r.score+" 分</span></li>";
   }).join("");
-  var meIn=rankMyKey&&rows.slice(0,10).some(function(r){return r.name===rankMyKey.name&&r.score===rankMyKey.score});
+  var meIn=rankMyKey&&rows.slice(0,10).some(function(r){return r.name===rankMyKey.name&&r.score===rankMyKey.score&&(!rankMyKey.levelName||r.levelName===rankMyKey.levelName)});
   statusEl.textContent=note||(rankSubmitted&&rankMyKey&&!meIn
     ?"✓ "+rankMyKey.name+" 的 "+rankMyKey.score+" 分已登記，目前在前 10 名外，繼續衝！"
     :"家人共用排行，誰分數高誰在前面");
@@ -423,13 +452,13 @@ function loadRank(listEl,statusEl,note){
   if(!fdb){ fallback(); return; }
   fdb.collection("scores").where("game","==","rockpao").orderBy("score","desc").limit(10).get()
     .then(function(snap){ var rows=[]; snap.forEach(function(d){ var v=d.data();
-      rows.push({name:String(v.name||"無名"),score:Number(v.score)||0}); });
+      rows.push({name:String(v.name||"無名"),score:Number(v.score)||0,level:Number(v.level)||0,levelName:String(v.levelName||v.county||v.stageName||"")}); });
       renderRank(listEl,statusEl,rows,note); })
     .catch(function(){
       /* 複合索引還沒建好時，改抓回來自己排序 */
       fdb.collection("scores").where("game","==","rockpao").limit(200).get()
         .then(function(snap){ var rows=[]; snap.forEach(function(d){ var v=d.data();
-          rows.push({name:String(v.name||"無名"),score:Number(v.score)||0}); });
+          rows.push({name:String(v.name||"無名"),score:Number(v.score)||0,level:Number(v.level)||0,levelName:String(v.levelName||v.county||v.stageName||"")}); });
           rows.sort(function(a,b){return b.score-a.score});
           renderRank(listEl,statusEl,rows,note); })
         .catch(fallback);
@@ -439,8 +468,11 @@ var rankLocalSaved=false;
 function prepareRank(){
   /* 打完魔王或死掉都走到這裡：名字先填出戰的家人，送出按鈕永遠可以按（0 分也登記） */
   rankSubmitted=false; rankMyKey=null; rankLocalSaved=false;
+  rankLv=curLv+1; rankLvName=LV.name;
   var btn=$("btn-rank-submit"); btn.disabled=false;
   btn.textContent="送出 "+score+" 分登記";
+  var rh=document.querySelector("#rank-box h4");
+  if(rh) rh.textContent="🏆 登記排行榜・第 "+rankLv+" 關 "+rankLvName;
   $("rank-name").value=P?P.char.name:"堡主";
   var panel=document.querySelector("#ov-end .panel"); if(panel) panel.scrollTop=0;
   loadRank($("rank-list"),$("rank-status"),"選名字或自己打，按送出就進排行榜");
@@ -449,16 +481,16 @@ $("btn-rank-submit").onclick=function(){
   if(rankSubmitted) return;
   var name=($("rank-name").value||"").trim().slice(0,12)||(P?P.char.name:"堡主");
   var btn=this; btn.disabled=true; btn.textContent="送出中…";
-  rankMyKey={name:name,score:score};
-  if(!rankLocalSaved){ saveLocalScore(name,score); rankLocalSaved=true; }
+  rankMyKey={name:name,score:score,level:rankLv,levelName:rankLvName};
+  if(!rankLocalSaved){ saveLocalScore(name,score,rankLv,rankLvName); rankLocalSaved=true; }
   function done(ok){
     if(ok){ rankSubmitted=true; btn.textContent="已上榜 ✓";
-      toast(name+"，"+score+" 分上共用排行啦！"); }
+      toast(name+"，第 "+rankLv+" 關 "+rankLvName+" "+score+" 分上共用排行啦！"); }
     else { btn.disabled=false; btn.textContent="連不上，再送一次";
       toast("連不上共用排行，先存在這支手機，再按一次試試"); }
     loadRank($("rank-list"),$("rank-status")); }
   if(!fdb){ done(false); return; }
-  fdb.collection("scores").add({game:"rockpao",name:name,score:score,
+  fdb.collection("scores").add({game:"rockpao",name:name,score:score,level:rankLv,levelName:rankLvName,
     ts:firebase.firestore.FieldValue.serverTimestamp()})
     .then(function(){ done(true); }).catch(function(){ done(false); });
 };
@@ -487,6 +519,7 @@ var W=960,H=540,GROUND=470,WORLD=4450;
 var plats=[],enemies=[],bullets=[],ebullets=[],parts=[],pickups=[],floats=[],flashes=[];
 var P=null,boss=null,cam=0,playing=false,paused=false,time0=0,elapsed=0,kills=0,score=0,bossOn=false,shake=0;
 var input={left:false,right:false,jump:false,fire:false};
+var godMode=false, godPopOpen=false; /* 無敵小勾：長按血量條彈出勾選，勾了不扣血 */
 var chargeT=0,chargeLv=0,fireCd=0,joyX=0,aim=0,shootT=0,recoil=0;
 
 function arenaX(){ return WORLD-890; }
@@ -580,6 +613,39 @@ $("btn-restart").onclick=function(){ $("ov-pause").classList.remove("on"); start
 $("btn-resume").onclick=function(){ paused=false; $("ov-pause").classList.remove("on"); };
 $("btn-pause").onclick=function(){ if(!playing)return; paused=true; $("ov-pause").classList.add("on"); };
 
+/* ---------- 無敵小勾：按住血量條彈出勾選 ---------- */
+(function(){
+  var hit=$("hp-hit"),pop=$("god-pop"),check=$("god-check"),state=$("god-state");
+  var holdTimer=null,startX=0,startY=0;
+  function refresh(){ check.checked=godMode;
+    state.textContent=godMode?"無敵開著：打不痛、不扣血":"勾起來，打不痛、不扣血"; }
+  function openPop(){ godPopOpen=true; refresh(); pop.classList.add("on"); sfx(1047,.1,"square",.05); }
+  function closePop(){ godPopOpen=false; pop.classList.remove("on"); }
+  function cancelHold(){ clearTimeout(holdTimer); holdTimer=null; hit.classList.remove("holding"); }
+  hit.addEventListener("pointerdown",function(e){
+    if(!playing||paused) return;
+    e.preventDefault(); initAudio();
+    try{ hit.setPointerCapture(e.pointerId); }catch(err){}
+    startX=e.clientX; startY=e.clientY; hit.classList.add("holding");
+    clearTimeout(holdTimer);
+    holdTimer=setTimeout(function(){ cancelHold(); openPop(); },550);
+  });
+  hit.addEventListener("pointermove",function(e){
+    if(holdTimer&&Math.hypot(e.clientX-startX,e.clientY-startY)>14) cancelHold();
+  });
+  hit.addEventListener("pointerup",cancelHold);
+  hit.addEventListener("pointercancel",cancelHold);
+  hit.addEventListener("contextmenu",function(e){ e.preventDefault(); });
+  check.addEventListener("change",function(){
+    godMode=check.checked; refresh();
+    sfx(godMode?1319:659,.12,"square",.06);
+    toast(godMode?"無敵開了，堡主！打不痛":"無敵關了，堡主小心血量");
+    if(godMode&&P) burst(P.x+P.w/2,P.y+P.h/2,18,"#ffe14d",220);
+  });
+  $("god-close").onclick=closePop;
+  pop.addEventListener("pointerdown",function(e){ if(e.target===pop) closePop(); });
+})();
+
 /* ---------- 輸入：搖桿 ---------- */
 var joy=$("joy"),knob=$("knob"),joyId=null;
 function joyMove(e){ var r=joy.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
@@ -654,6 +720,7 @@ window.addEventListener("keyup",function(e){
 function burst(x,y,n,color,sp){ for(var i=0;i<n;i++){ var a=Math.random()*6.28,v=(.3+Math.random()*.7)*(sp||180);
   parts.push({x:x,y:y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-60,life:.45+Math.random()*.3,t:0,color:color,r:2.5+Math.random()*3.5}); } }
 function hurt(dmg,fromX){
+  if(godMode) return; /* 無敵：打不痛、不扣血、不被撞飛 */
   if(P.invuln>0||!playing) return;
   P.hp-=dmg; P.invuln=1.1; shake=Math.max(shake,7);
   P.vx=(P.x+P.w/2<fromX?-1:1)*260; P.vy=-330; P.onGround=false;
@@ -701,7 +768,8 @@ function update(dt){
   });
   if(P.onGround&&!wasGround) burst(P.x+P.w/2,P.y+P.h,5,"#ffffff",90);
   /* 掉水 */
-  if(P.y>H+40){ P.hp-=3; sfx(300,.3,"triangle",.07,80); toast("掉進水裡了，堡主！-3 血");
+  if(P.y>H+40){ if(!godMode) P.hp-=3; sfx(300,.3,"triangle",.07,80);
+    toast(godMode?"掉進水裡了，堡主！無敵不扣血":"掉進水裡了，堡主！-3 血");
     if(P.hp<=0){ P.hp=0; endGame(false); return; }
     P.x=P.safeX; P.y=P.safeY-10; P.vx=0; P.vy=0; P.invuln=1.2; }
   P.invuln=Math.max(0,P.invuln-dt);
@@ -1126,7 +1194,15 @@ function drawBoss(){
   ctx.restore();
 }
 function drawPlayer(){
-  if(P.invuln>0&&Math.floor(performance.now()/70)%2===0&&playing) ctx.globalAlpha=.35;
+  if(!godMode&&P.invuln>0&&Math.floor(performance.now()/70)%2===0&&playing) ctx.globalAlpha=.35;
+  if(godMode){ /* 無敵金色護盾圈 */
+    var sx=P.x+P.w/2-cam,sy=P.y+P.h/2,sr=P.h*.62+Math.sin(performance.now()/180)*3;
+    ctx.save(); ctx.strokeStyle="rgba(255,210,62,.9)"; ctx.lineWidth=3.5;
+    ctx.setLineDash([10,8]); ctx.lineDashOffset=-performance.now()/30;
+    ctx.beginPath(); ctx.arc(sx,sy,sr,0,6.29); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle="rgba(255,225,77,.10)"; ctx.beginPath(); ctx.arc(sx,sy,sr,0,6.29); ctx.fill();
+    ctx.restore();
+  }
   var c=P.char,img=(c.sideEl.complete&&c.sideEl.naturalWidth)?c.sideEl:c.el,h=c.h,
       w=h*(img.naturalWidth&&img.naturalHeight?img.naturalWidth/img.naturalHeight:.86);
   var running=P.onGround&&Math.abs(P.vx)>30;
@@ -1250,11 +1326,11 @@ function drawHUD(){
     var nw=c.el.naturalWidth,nh=c.el.naturalHeight;
     ctx.drawImage(c.el,nw*.08,0,nw*.84,nh*.42,20,14,50,54); ctx.restore();
   }
-  ctx.fillStyle="#fff"; ctx.font="900 17px 'Noto Sans TC',sans-serif"; ctx.textAlign="left";
-  ctx.fillText(c.name+"・"+LV.name+" 第"+(curLv+1)+"關",80,34);
+  ctx.fillStyle=godMode?"#ffe14d":"#fff"; ctx.font="900 17px 'Noto Sans TC',sans-serif"; ctx.textAlign="left";
+  ctx.fillText(c.name+"・"+LV.name+" 第"+(curLv+1)+"關"+(godMode?"・無敵":""),80,34);
   var seg=14,sw=13;
-  for(var i=0;i<seg;i++){ var on=P.hp/P.max*seg>i;
-    ctx.fillStyle=on?(P.hp<=6?"#ff5e4d":"#4ade80"):"rgba(255,255,255,.22)";
+  for(var i=0;i<seg;i++){ var on=godMode||P.hp/P.max*seg>i;
+    ctx.fillStyle=on?(godMode?"#ffd23e":P.hp<=6?"#ff5e4d":"#4ade80"):"rgba(255,255,255,.22)";
     rr(80+i*(sw+2.6),42,sw,16,4); ctx.fill(); }
   /* 分數 / 時間 */
   ctx.fillStyle="rgba(6,60,30,.78)"; rr(W/2-128,12,256,44,16); ctx.fill();
@@ -1316,7 +1392,7 @@ var lastT=performance.now();
 function loop(now){
   requestAnimationFrame(loop);
   var dt=Math.min(.033,(now-lastT)/1000); lastT=now;
-  if(playing&&!paused&&P) update(dt);
+  if(playing&&!paused&&!godPopOpen&&P) update(dt);
   if(P&&(screen==="game")) draw();
 }
 requestAnimationFrame(loop);
