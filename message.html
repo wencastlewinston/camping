@@ -1,0 +1,56 @@
+<!DOCTYPE html><html lang="zh-TW"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>溫家堡家人留言板</title><link rel="icon" href="icon.svg?v=2" type="image/svg+xml"><meta name="theme-color" content="#fdf3e0">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>*{box-sizing:border-box}body{margin:0;font-family:"Noto Sans TC",sans-serif;background:#fdf3e0;color:#4a3226}
+.wrap{max-width:720px;margin:auto;padding:18px 14px 40px}h1{font-size:26px;margin:6px 0 4px;text-align:center}
+.sub{text-align:center;color:#8a6d55;margin:0 0 16px;font-size:14px}.card{background:#fffaf0;border-radius:20px;padding:16px;box-shadow:0 6px 20px rgba(120,80,40,.12);margin-bottom:14px}
+button{font:inherit;border:0;border-radius:999px;padding:11px 20px;font-weight:900;cursor:pointer;background:#7a4a2b;color:#fff}
+button.ghost{background:#f3e3cb;color:#7a4a2b}button:disabled{opacity:.5}
+#user{display:flex;align-items:center;gap:10px}#user img{width:44px;height:44px;border-radius:50%}
+textarea{width:100%;font:inherit;border:2px solid #ecd9bd;border-radius:14px;padding:12px;resize:vertical;min-height:76px;background:#fff}
+.row{display:flex;justify-content:space-between;align-items:center;margin-top:10px;gap:10px}
+.msg{display:flex;gap:10px;padding:12px 0;border-bottom:1px solid #f0e0c8}.msg:last-child{border-bottom:0}
+.msg img{width:42px;height:42px;border-radius:50%;flex:none;background:#f3e3cb}
+.msg b{font-size:15px}.msg time{color:#a98a6d;font-size:12px;margin-left:6px}
+.msg p{margin:4px 0 0;white-space:pre-wrap;word-break:break-word;line-height:1.6}
+.empty{text-align:center;color:#8a6d55;padding:20px 0}.back{display:inline-block;color:#7a4a2b;text-decoration:none;font-weight:700;margin-bottom:8px}
+#status{color:#b3541e;font-size:13px;min-height:18px}</style></head>
+<body><div class="wrap">
+<a class="back" href="index.html">← 回溫家堡入口</a>
+<h1>💌 家人留言板</h1><p class="sub">溫士頓＋玉鳳＋瑄寶＋饅頭＋布丁＝溫家堡</p>
+<div class="card" id="authCard">
+ <div id="signedOut"><p style="margin:0 0 12px">用 Google 帳號登入，實名留言；沒登入也可以看大家的留言。</p>
+ <button id="loginBtn">用 Google 登入</button></div>
+ <div id="signedIn" style="display:none"><div id="user"><img id="uPhoto" alt=""><div><b id="uName"></b><div style="color:#8a6d55;font-size:13px">已登入，可以留言了</div></div>
+ <button class="ghost" id="logoutBtn" style="margin-left:auto">登出</button></div>
+ <textarea id="text" maxlength="500" placeholder="想跟家人說什麼…" style="margin-top:14px"></textarea>
+ <div class="row"><span id="status"></span><button id="postBtn">送出留言</button></div></div>
+</div>
+<div class="card"><div id="list"><div class="empty">載入留言中…</div></div></div>
+</div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+const firebaseConfig={apiKey:"AIzaSyAm_VoBuxKqVNop6la9eUpLVhL3ZrAwtOQ",authDomain:"wencastle-8b841.firebaseapp.com",projectId:"wencastle-8b841",storageBucket:"wencastle-8b841.firebasestorage.app",messagingSenderId:"798620465523",appId:"1:798620465523:web:d508601934f2e88aa66d06",measurementId:"G-QXWY1GP19D"};
+firebase.initializeApp(firebaseConfig);
+const auth=firebase.auth(),db=firebase.firestore();let me=null;
+const $=id=>document.getElementById(id);
+auth.onAuthStateChanged(u=>{me=u;$('signedOut').style.display=u?'none':'';$('signedIn').style.display=u?'':'none';
+ if(u){$('uName').textContent=u.displayName||'家人';$('uPhoto').src=u.photoURL||'';}});
+$('loginBtn').onclick=()=>auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(e=>alert('登入失敗：'+e.message));
+$('logoutBtn').onclick=()=>auth.signOut();
+$('postBtn').onclick=async()=>{const t=$('text').value.trim();if(!me||!t)return;
+ $('postBtn').disabled=true;$('status').textContent='送出中…';
+ try{await db.collection('messages').add({name:me.displayName||'家人',photo:me.photoURL||'',text:t,ts:firebase.firestore.FieldValue.serverTimestamp()});
+ $('text').value='';$('status').textContent='留言送出了 ❤️';}
+ catch(e){$('status').textContent='送出失敗：'+e.message;}
+ $('postBtn').disabled=false;};
+function esc(s){const d=document.createElement('div');d.textContent=s||'';return d.innerHTML;}
+db.collection('messages').orderBy('ts','desc').limit(100).onSnapshot(snap=>{
+ if(snap.empty){$('list').innerHTML='<div class="empty">還沒有留言，登入來留第一句吧 💌</div>';return;}
+ $('list').innerHTML=snap.docs.map(d=>{const m=d.data();
+  const time=m.ts?m.ts.toDate().toLocaleString('zh-TW',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}):'剛剛';
+  return '<div class="msg"><img src="'+esc(m.photo)+'" alt="" onerror="this.style.visibility=\'hidden\'"><div><b>'+esc(m.name)+'</b><time>'+time+'</time><p>'+esc(m.text)+'</p></div></div>';}).join('');
+},e=>{$('list').innerHTML='<div class="empty">留言載入失敗：'+esc(e.message)+'</div>';});
+</script></body></html>
