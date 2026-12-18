@@ -56,7 +56,10 @@ async function tryOpen(pw){
   const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b64(ENC.salt),iterations:100000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
   const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(ENC.iv)},key,b64(ENC.data));
   log.innerHTML=new TextDecoder().decode(plain);
+  const extra=document.createElement('div');
+  extra.innerHTML='<p class="date">2026年12月19日</p><ul><li>三個遊戲更新：洛克炮分數和解鎖、打擊樂園12人、賽車完賽畫面</li><li>入口字體改回</li><li>花絮影片上線</li></ul>';
   const back=document.getElementById('logBack');
+  if(back)log.insertBefore(extra,back);else log.appendChild(extra);
   if(back)back.onclick=()=>{log.classList.remove('on');history.replaceState(null,'','#camp');window.scrollTo({top:0,behavior:'smooth'})};
 }
 function askPassword(){if(unlocked){openLog();return}gate.classList.add('on');gateErr.classList.remove('on');gateInput.value='';gate.scrollIntoView({behavior:'smooth',block:'start'});setTimeout(()=>gateInput.focus(),350)}
