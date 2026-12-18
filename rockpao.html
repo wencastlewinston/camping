@@ -75,8 +75,11 @@
   .county.open{color:#17351f;box-shadow:0 4px 0 rgba(6,60,30,.45)}
   .county.open:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(6,60,30,.45)}
   .county.done{outline:3px solid #16a34a;outline-offset:-3px}
+  .county.locked{background:linear-gradient(180deg,#d8e2d8,#aebfae)!important;border-color:#8aa38a!important;
+    color:#5a6b5a;opacity:.72;cursor:not-allowed;box-shadow:none}
+  #btn-reset-levels{background:rgba(153,27,27,.82);flex:none}
   #map-bar{display:flex;align-items:center;justify-content:space-between;margin-top:1cqh}
-  #map-tip{font-size:1.9cqw;font-weight:900;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.35)}
+  #map-tip{flex:1;text-align:center;padding:0 1.2cqw;font-size:1.9cqw;font-weight:900;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.35)}
   /* ---------- HUD / controls ---------- */
   #hud{position:absolute;inset:0;display:none;pointer-events:none;z-index:5}
   #hud.on{display:block}
@@ -102,7 +105,7 @@
   #charge-ring{position:absolute;right:17.5cqw;bottom:15cqh;width:12.5cqw;height:12.5cqw;min-width:72px;min-height:72px;border-radius:50%;pointer-events:none;
     background:conic-gradient(#ffe14d calc(var(--p,0)*1turn),transparent 0);-webkit-mask:radial-gradient(circle,transparent 62%,#000 64%);mask:radial-gradient(circle,transparent 62%,#000 64%)}
   /* ---------- overlays ---------- */
-  .overlay{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(4,40,18,.55);z-index:8;padding:3cqw}
+  .overlay{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(4,40,18,.55);z-index:8;padding:2.5cqh 3cqw}
   .overlay.on{display:flex}
   .panel{background:linear-gradient(180deg,#fffef4,#eaffea);border:5px solid #16a34a;border-radius:26px;padding:3cqh 4cqw;text-align:center;
     box-shadow:0 20px 50px rgba(0,0,0,.45);max-width:78cqw}
@@ -111,7 +114,7 @@
   .panel .row{display:flex;gap:1.6cqw;justify-content:center;margin-top:2cqh;flex-wrap:wrap}
   .panel img.hero{height:26cqh;object-fit:contain}
   /* ---------- 共用排行 ---------- */
-  .panel{max-height:94cqh;overflow-y:auto}
+  .panel{max-height:94cqh;overflow-y:auto;touch-action:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
   #rank-box{margin-top:1.6cqh;border-top:3px dashed #b7e3b7;padding-top:1.4cqh}
   #rank-box h4{margin:0 0 1cqh;font-size:2.6cqw;font-weight:900;color:#0b6e2f}
   #rank-name-row{display:flex;gap:1cqw;justify-content:center;align-items:center;flex-wrap:wrap}
@@ -134,30 +137,65 @@
   #rank-list li.me .rank-who small,#rank-list2 li.me .rank-who small{color:#8a5a00}
   .rank-score{white-space:nowrap}
   #rank-status{font-size:1.7cqw;font-weight:700;color:#6a8a6a;margin-top:.8cqh}
-  /* 結算畫面左右兩欄：左邊成績、右邊登記排行，打完魔王或死掉都直接看得到輸入框，不用往下滑 */
-  #ov-end .panel{width:94cqw;max-width:94cqw;display:flex;gap:3cqw;align-items:stretch;padding:2.2cqh 3cqw}
-  #end-left{flex:1.05;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
-  #ov-end .panel img.hero{height:17cqh}
-  #ov-end .panel h3{font-size:3.9cqw}
-  #ov-end .panel p{font-size:2cqw}
-  #rank-box{flex:1;min-width:0;margin-top:0;border-top:none;border-left:3px dashed #b7e3b7;
-    padding-top:0;padding-left:3cqw;display:flex;flex-direction:column;justify-content:center}
-  #rank-name-row{flex-wrap:nowrap;width:100%}
+  /* 結算畫面左右兩欄：左邊成績、右邊登記排行，打完魔王或死掉都直接看得到輸入框，不用往下滑。
+     面板固定塞進舞台高度（94cqh）不整塊捲動——之前整塊 overflow 捲動時，
+     欄位 justify-content:center 會讓標題與人物圖被推出上緣切掉、排行榜下緣也被切掉，
+     手機直式旋轉後又滑不動。改成只有排行榜清單自己在框內捲，其餘全部一屏看完。 */
+  #ov-end{padding:2cqh 2cqw}
+  #ov-end .panel{width:96cqw;max-width:96cqw;height:94cqh;max-height:94cqh;overflow:hidden;
+    display:flex;gap:2.6cqw;align-items:stretch;padding:1.8cqh 2.6cqw}
+  #end-left{flex:1.02;min-width:0;min-height:0;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center}
+  #ov-end .panel img.hero{height:6.5cqh;max-width:100%}
+  #ov-end .panel h3{font-size:3cqw;line-height:1.2;margin-bottom:.6cqh;white-space:nowrap;max-width:100%}
+  #ov-end .panel p{font-size:1.65cqw;line-height:1.45;margin:.4cqh 0;max-width:100%}
+  /* 結算明細改單欄一列一項：之前兩欄時每格文字太長，格子被撐寬溢出左欄、疊到右邊排行榜上。
+     單欄 + minmax(0,1fr) 保證明細永遠只佔左欄寬度，不會侵入排行欄。 */
+  #end-break{display:grid;grid-template-columns:minmax(0,1fr);gap:.45cqh;width:100%;max-width:100%;margin-top:1cqh}
+  #end-break .cell{display:flex;justify-content:space-between;align-items:center;gap:.6cqw;white-space:nowrap;
+    min-width:0;overflow:hidden;
+    background:rgba(74,222,128,.16);border-radius:12px;padding:.35cqh .9cqw;font-size:1.55cqw;font-weight:800;color:#33502f}
+  #end-break .cell span{min-width:0;overflow:hidden;text-overflow:ellipsis}
+  #end-break .cell b{flex:none;color:#0b6e2f;font-size:1.7cqw}
+  #end-break .cell.total{background:#ffe98a;color:#5b3400}
+  #end-break .cell.total b{color:#b45309;font-size:1.95cqw}
+  /* 按鈕列寬度鎖在左欄內、三顆等比縮放：之前列寬依內容撐開，
+     「下一關・縣市名」太長時整列比左欄寬，置中後左右兩顆被推出面板切掉。 */
+  #ov-end .panel .row{margin-top:1cqh;gap:.9cqw;width:100%;max-width:100%;min-width:0;flex-wrap:nowrap}
+  #ov-end .bigbtn{font-size:1.85cqw;padding:.85cqw .4cqw;max-width:100%;min-height:40px;
+    min-width:0;white-space:nowrap;letter-spacing:0}
+  #ov-end .smallbtn{font-size:1.55cqw;padding:.8cqw .4cqw;max-width:100%;
+    min-width:0;white-space:nowrap}
+  #btn-next{flex:1.55 1 0}
+  #btn-again{flex:1 1 0}
+  #btn-end-map{flex:1.05 1 0}
+  #rank-box{flex:1;min-width:0;min-height:0;overflow:hidden;margin-top:0;border-top:none;border-left:3px dashed #b7e3b7;
+    padding-top:0;padding-left:2.6cqw;display:flex;flex-direction:column;justify-content:flex-start}
+  #rank-box h4{flex:none;font-size:2.15cqw;line-height:1.25;margin:0 0 .8cqh;white-space:nowrap}
+  #rank-name-row{flex:none;flex-wrap:nowrap;width:100%}
   #rank-name{flex:1;min-width:0;width:auto;min-height:40px}
   #btn-rank-submit{min-height:40px;white-space:nowrap}
-  .name-chip{min-height:34px;font-size:1.6cqw}
-  #rank-list{width:100%;max-width:none;margin-top:.8cqh}
-  #rank-list li{font-size:1.75cqw;padding:.28cqh 1cqw}
+  #rank-chips{flex:none;flex-wrap:nowrap;width:100%}
+  .name-chip{flex:1 1 0;min-width:0;min-height:32px;font-size:1.55cqw;padding:.4cqw .2cqw;white-space:nowrap}
+  #rank-list{flex:1 1 auto;min-height:0;overflow-y:auto;touch-action:auto;overscroll-behavior:contain;
+    -webkit-overflow-scrolling:touch;scrollbar-width:thin;
+    width:100%;max-width:none;margin-top:.8cqh;padding-right:.4cqw}
+  #rank-list li{font-size:1.65cqw;padding:.35cqh .9cqw}
+  #rank-status{flex:none;font-size:1.5cqw;line-height:1.35;margin-top:.6cqh}
+  /* 標題畫面的排行同理：面板塞進舞台，清單自己捲，關閉鈕永遠看得到 */
+  #ov-rank{padding:2cqh 2cqw}
+  #ov-rank .panel{width:74cqw;max-width:74cqw;max-height:94cqh;overflow:hidden;
+    display:flex;flex-direction:column;padding:2cqh 3cqw}
+  #ov-rank .panel h3{flex:none;font-size:3.6cqw;line-height:1.2}
+  #rank-list2{flex:1 1 auto;min-height:0;overflow-y:auto;touch-action:auto;overscroll-behavior:contain;
+    -webkit-overflow-scrolling:touch;scrollbar-width:thin;width:100%}
+  #rank-list2 li{font-size:1.9cqw;padding:.4cqh 1cqw}
+  #ov-rank .panel .row{flex:none;margin-top:1.4cqh}
   #btn-rank{position:absolute;left:3cqw;top:3cqh;z-index:3}
   #toast{position:absolute;left:50%;bottom:6cqh;transform:translateX(-50%) translateY(20px);z-index:9;background:rgba(6,60,30,.92);color:#fff;
     font-weight:900;font-size:2.1cqw;padding:1.2cqw 2.6cqw;border-radius:999px;border:3px solid #ffe14d;opacity:0;pointer-events:none;transition:.25s;white-space:nowrap}
   #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
-  #rotate-note{position:absolute;left:50%;top:1.4cqh;transform:translateX(-50%);z-index:9;background:rgba(6,60,30,.8);color:#ffe14d;
-    font-weight:900;font-size:1.8cqw;padding:.7cqw 2cqw;border-radius:999px;display:none;white-space:nowrap;pointer-events:none;
-    user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
-  #stage.rot #rotate-note{display:block}
   /* ---------- 無敵小勾：長按血量條彈出 ---------- */
-  /* 觸控區比血條本身大一圈（手指好按），DOM 放在 toast/rotate-note 之後、z-index 同為 9，
+  /* 觸控區比血條本身大一圈（手指好按），DOM 放在 toast 之後、z-index 同為 9，
      所以壓在它們上面；god-pop 是 10，彈出後還是蓋得住這裡。 */
   #hp-hit{position:absolute;left:0;top:0;width:35.5%;height:16.5%;display:none;pointer-events:auto;touch-action:none;
     border-radius:16px;background:transparent;border:3px solid transparent;padding:0;z-index:9;cursor:pointer;
@@ -169,8 +207,9 @@
   #god-card{position:absolute;left:1.6cqw;top:15cqh;background:linear-gradient(180deg,#fffef4,#eaffea);
     border:4px solid #ffb800;border-radius:20px;padding:2cqh 2.4cqw;box-shadow:0 16px 40px rgba(0,0,0,.45);text-align:center}
   #god-card label{display:flex;align-items:center;gap:1.4cqw;font-size:3.2cqw;font-weight:900;color:#5b3400;cursor:pointer;min-height:44px}
-  #god-check{width:3.4cqw;height:3.4cqw;min-width:30px;min-height:30px;accent-color:#ffb800;cursor:pointer;margin:0}
-  #god-state{font-size:1.8cqw;font-weight:800;color:#6a8a6a;margin-top:.6cqh}
+  #god-card label+label{margin-top:.6cqh}
+  #god-check,#max-check{width:3.4cqw;height:3.4cqw;min-width:30px;min-height:30px;accent-color:#ffb800;cursor:pointer;margin:0;flex:none}
+  #god-state,#max-state{font-size:1.8cqw;font-weight:800;color:#6a8a6a;margin-top:.6cqh}
   #god-close{margin-top:1.4cqh;border:3px solid #fff;border-radius:999px;background:linear-gradient(180deg,#4ade80,#16a34a);
     color:#fff;font-weight:900;font-size:2cqw;padding:.8cqw 3cqw;min-height:44px;box-shadow:0 4px 0 #0b6e2f}
 </style>
@@ -218,7 +257,8 @@
       </div>
       <div id="map-bar">
         <button class="smallbtn" id="btn-map-back">← 換角色</button>
-        <div id="map-tip">22 關全部開放，堡主隨便挑一關開打！</div>
+        <div id="map-tip">第 1 關開放，過關就解鎖下一關！</div>
+        <button class="smallbtn" id="btn-reset-levels">重置關卡</button>
       </div>
     </section>
 
@@ -239,7 +279,7 @@
     <div class="overlay" id="ov-pause">
       <div class="panel">
         <h3>暫停一下，堡主</h3>
-        <p>左搖桿移動・↑ 跳躍・◎ 射擊<br>◎ 按住不放，集滿就是蓄力炮！<br>按住血量條，可以勾「無敵」</p>
+        <p>左搖桿移動・↑ 跳躍・◎ 射擊<br>◎ 按住不放，集滿就是蓄力炮！<br>每下 50 分：小怪 3 下共 150 分・菁英炮台 6 下共 300 分<br>星星 500 分・魔王血量＝怪物數×3，每下 50 分<br>蓄力一階 3 下、二階 6 下<br>打死魔王 1000 分・2 分鐘內破關，每省 1 秒加 10 分<br>按住血量條，可以勾「無敵」和「每發最大蓄力」</p>
         <div class="row">
           <button class="bigbtn green" id="btn-resume">繼續打</button>
           <button class="bigbtn" id="btn-restart">重來這一關</button>
@@ -255,6 +295,7 @@
           <img class="hero" id="end-img" alt="" />
           <h3 id="end-title">過關啦！</h3>
           <p id="end-text"></p>
+          <div id="end-break"></div>
           <div class="row">
             <button class="bigbtn green" id="btn-next">下一關 →</button>
             <button class="bigbtn" id="btn-again">再玩一次</button>
@@ -288,15 +329,16 @@
     <div id="god-pop">
       <div id="god-card">
         <label for="god-check"><input type="checkbox" id="god-check" />無敵</label>
+        <label for="max-check"><input type="checkbox" id="max-check" />每發最大蓄力</label>
         <div id="god-state">勾起來，打不痛、不扣血</div>
+        <div id="max-state">勾起來，每一發都是最大蓄力炮</div>
         <button id="god-close">繼續打</button>
       </div>
     </div>
 
     <div id="toast"></div>
-    <div id="rotate-note">堡主，手機轉橫更好玩</div>
     <!-- 血量條長按區：不用 button，避免 Android 長按按鈕跳系統選單把手勢取消掉 -->
-    <div id="hp-hit" role="button" tabindex="0" aria-label="血量條，長按開啟無敵勾選"></div>
+    <div id="hp-hit" role="button" tabindex="0" aria-label="血量條，長按開啟無敵與每發最大蓄力勾選"></div>
   </div>
 </div>
 
@@ -350,7 +392,31 @@ var LEG_BUDING={pivot:[.36,.72],
  far:[[ .30,.68],[.42,.76],[.34,.90],[.26,.94],[.26,1],[0,1],[0,.74],[.14,.74],[.24,.70]],
  near:[[.28,.66],[.56,.68],[.58,.82],[.75,.88],[.75,1],[.38,1],[.38,.88],[.33,.76]]};
 CHARS[4].leg=LEG_BUDING;
-var curLv=0, LV=LEVELS[0], cleared={};
+var curLv=0, LV=LEVELS[0], cleared={}, unlockedCount=1;
+/* 關卡解鎖存這支手機（localStorage）：過關解鎖下一關，下次打開還在；
+   「重置關卡」鈕會刪掉這筆本機紀錄，回到只開第 1 關。 */
+var PROGRESS_KEY="rockpao-progress-v1";
+function loadProgress(){
+  try{
+    var raw=localStorage.getItem(PROGRESS_KEY); if(!raw) return;
+    var d=JSON.parse(raw); if(!d) return;
+    if(Array.isArray(d.cleared)) d.cleared.forEach(function(i){
+      i=Number(i); if(i>=0&&i<LEVELS.length) cleared[i]=true; });
+    var u=Number(d.unlocked);
+    if(u>=1) unlockedCount=Math.min(LEVELS.length,Math.floor(u));
+    Object.keys(cleared).forEach(function(i){
+      unlockedCount=Math.max(unlockedCount,Math.min(LEVELS.length,Number(i)+2)); });
+  }catch(e){}
+}
+function saveProgress(){
+  try{ localStorage.setItem(PROGRESS_KEY,JSON.stringify({
+    unlocked:unlockedCount,cleared:Object.keys(cleared).map(Number)})); }catch(e){}
+}
+function clearProgress(){
+  try{ localStorage.removeItem(PROGRESS_KEY); }catch(e){}
+  cleared={}; unlockedCount=1;
+}
+loadProgress();
 CHARS.forEach(function(c){ c.el=new Image(); c.el.src=c.img; c.sideEl=new Image(); c.sideEl.src=c.side; });
 
 var $=function(id){return document.getElementById(id)};
@@ -388,7 +454,7 @@ CHARS.forEach(function(c,i){
 });
 $("select-tip").textContent="堡主出戰！均衡全能・綠色洛克炮";
 
-var dots=$("tw-dots"), list=$("county-list"), SVGNS="http://www.w3.org/2000/svg", countyBtns=[];
+var dots=$("tw-dots"), list=$("county-list"), SVGNS="http://www.w3.org/2000/svg", countyBtns=[], dotGroups=[], dotCircles=[];
 LEVELS.forEach(function(lv,i){
   var g=document.createElementNS(SVGNS,"g"); g.setAttribute("class","dot");
   var hit=document.createElementNS(SVGNS,"circle");
@@ -403,7 +469,7 @@ LEVELS.forEach(function(lv,i){
   tx.textContent=lv.name.replace(/[市縣]$/,"");
   g.appendChild(cir); g.appendChild(tx);
   g.addEventListener("click",function(){ pickCounty(i); });
-  dots.appendChild(g);
+  dots.appendChild(g); dotGroups.push(g); dotCircles.push(cir);
   var b=document.createElement("button"); b.className="county open";
   b.style.background="linear-gradient(180deg,#ffffff,"+lv.accent+"66)";
   b.style.borderColor=lv.accent;
@@ -413,19 +479,44 @@ LEVELS.forEach(function(lv,i){
 });
 function refreshMap(){
   countyBtns.forEach(function(b,i){
+    var locked=i>=unlockedCount;
     b.classList.toggle("done",!!cleared[i]);
-    b.innerHTML=LEVELS[i].name+"<small>"+(cleared[i]?"✓ 過關・":"第 "+(i+1)+" 關・")+LEVELS[i].theme+"</small>";
+    b.classList.toggle("open",!locked);
+    b.classList.toggle("locked",locked);
+    b.setAttribute("aria-disabled",locked?"true":"false");
+    b.innerHTML=LEVELS[i].name+"<small>"+(locked?"🔒 第 "+(i+1)+" 關・未解鎖"
+      :cleared[i]?"✓ 過關・"+LEVELS[i].theme:"第 "+(i+1)+" 關・"+LEVELS[i].theme)+"</small>";
+    if(dotCircles[i]) dotCircles[i].setAttribute("fill",locked?"#9db3a4":LEVELS[i].accent);
+    if(dotGroups[i]) dotGroups[i].setAttribute("opacity",locked?".55":"1");
   });
   var n=Object.keys(cleared).length;
   $("map-tip").textContent=n>=22?"堡主，全台灣 22 關制霸啦！想重打哪一關隨便挑"
-    :n>0?"已過 "+n+" / 22 關，堡主繼續衝！":"22 關全部開放，堡主隨便挑一關開打！";
+    :n>0?"已過 "+n+" / 22 關・已解鎖到第 "+unlockedCount+" 關，堡主繼續衝！"
+    :"第 1 關開放，過關就解鎖下一關，堡主衝啊！";
 }
-function pickCounty(i){ curLv=i; LV=LEVELS[i]; sfx(784,.09,"square",.06); startGame(); }
+refreshMap();
+function pickCounty(i){
+  if(i>=unlockedCount){ sfx(220,.12,"square",.05);
+    toast("🔒 第 "+(i+1)+" 關還沒解鎖，先過第 "+i+" 關"+LEVELS[i-1].name+"！"); return; }
+  curLv=i; LV=LEVELS[i]; sfx(784,.09,"square",.06); startGame();
+}
 $("btn-start").onclick=function(){ initAudio(); sfx(784,.09,"square",.06);
   try{ if(screen.orientation&&screen.orientation.lock) screen.orientation.lock("landscape").catch(function(){}); }catch(e){}
   show("scr-select"); };
 $("btn-select-back").onclick=function(){ show("scr-title"); };
-$("btn-to-map").onclick=function(){ sfx(784,.09,"square",.06); show("scr-map"); };
+$("btn-to-map").onclick=function(){ sfx(784,.09,"square",.06); refreshMap(); show("scr-map"); };
+var resetArm=false, resetTimer=null;
+$("btn-reset-levels").onclick=function(){
+  var btn=this;
+  if(!resetArm){ resetArm=true; btn.textContent="確定重置？再按一次"; sfx(330,.1,"square",.05);
+    toast("再按一次「重置關卡」，刪除這支手機的解鎖紀錄");
+    clearTimeout(resetTimer);
+    resetTimer=setTimeout(function(){ resetArm=false; btn.textContent="重置關卡"; },3500);
+    return; }
+  clearTimeout(resetTimer); resetArm=false; btn.textContent="重置關卡";
+  clearProgress(); refreshMap(); sfx(523,.12,"square",.06);
+  toast("已刪除本機解鎖紀錄，從第 1 關重新開始");
+};
 $("btn-map-back").onclick=function(){ show("scr-select"); };
 
 /* ================= 共用排行（Firebase scores，三個遊戲共用） ================= */
@@ -451,6 +542,7 @@ function renderRank(listEl,statusEl,rows,note){
   statusEl.textContent=note||(rankSubmitted&&rankMyKey&&!meIn
     ?"✓ "+rankMyKey.name+" 的 "+rankMyKey.score+" 分已登記，目前在前 10 名外，繼續衝！"
     :"家人共用排行，誰分數高誰在前面");
+  listEl.scrollTop=0; /* 清單在框內捲，每次重畫回到第一名 */
 }
 function loadRank(listEl,statusEl,note){
   statusEl.textContent="排行讀取中…";
@@ -524,8 +616,14 @@ $("btn-sound").onclick=function(){ muted=!muted; this.textContent=muted?"✕":"�
 var W=960,H=540,GROUND=470,WORLD=4450;
 var plats=[],enemies=[],bullets=[],ebullets=[],parts=[],pickups=[],floats=[],flashes=[];
 var P=null,boss=null,cam=0,playing=false,paused=false,time0=0,elapsed=0,kills=0,score=0,bossOn=false,shake=0;
+/* 計分：怪物每下（每點有效傷害）50 分——小怪血量 3、共 150 分，
+   菁英炮台血量 6、共 300 分（蓄力一階 3 下、二階 6 下剛好打掉）；
+   魔王血量＝本關怪物總數×3，每下 50 分（跟怪物一樣），所以魔王總分＝怪物數×3×50＝怪物數×150，總分不變；
+   星星 500 分、打死魔王 1000 分、2 分鐘內破關時間獎勵 max(0,120-用時秒)×10。 */
+var monsterKills=0,smallKills=0,eliteKills=0,monsterScore=0,bossScore=0,
+    starsGot=0,bossDmgDone=0,bossKilled=false,timeBonus=0,levelMonsterTotal=0;
 var input={left:false,right:false,jump:false,fire:false};
-var godMode=false, godPopOpen=false; /* 無敵小勾：長按血量條彈出勾選，勾了不扣血 */
+var godMode=false, maxChargeMode=false, godPopOpen=false; /* 長按血量條彈出勾選：無敵不扣血、每發最大蓄力每發 dmg 6 */
 var chargeT=0,chargeLv=0,fireCd=0,joyX=0,aim=0,shootT=0,recoil=0;
 
 function arenaX(){ return WORLD-890; }
@@ -550,7 +648,7 @@ function buildLevel(){
     var fp={x:fx,y:fy,w:130+rnd()*40,h:26}; plats.push(fp); isles.push(fp);
   }
   enemies=[];
-  var walkN=Math.min(12,6+Math.floor(curLv/3)), walkHp=3+(curLv>=10?1:0);
+  var walkN=Math.min(12,6+Math.floor(curLv/3)), walkHp=3; /* 小怪固定 3 下 */
   for(var wi=0;wi<walkN;wi++){
     var sg=segs[1+Math.floor(rnd()*(segs.length-1))]||segs[0];
     var wx=Math.max(650,Math.min(WORLD-1150,sg.x+90+rnd()*Math.max(60,sg.w-180)));
@@ -560,12 +658,12 @@ function buildLevel(){
   var flyN=3+Math.floor(curLv/5);
   for(var fi=0;fi<flyN;fi++){
     var flyX=900+fi*((WORLD-2100)/Math.max(1,flyN-1))+rnd()*120;
-    enemies.push({type:"fly",x:flyX,y:250+(fi%2)*50,w:44,h:40,hp:2,baseY:250+(fi%2)*50,t:rnd()*6,dead:false,shot:1.4+fi*.5});
+    enemies.push({type:"fly",x:flyX,y:250+(fi%2)*50,w:44,h:40,hp:3,baseY:250+(fi%2)*50,t:rnd()*6,dead:false,shot:1.4+fi*.5});
   }
   var turN=1+(curLv>=7?1:0)+(curLv>=15?1:0);
   for(var ti=0;ti<turN;ti++){
     var tp=isles[Math.floor((ti+1)*isles.length/(turN+1))]||isles[0];
-    if(tp) enemies.push({type:"turret",x:tp.x+tp.w/2-23,y:tp.y-40,w:46,h:40,hp:4+(curLv>=12?1:0),t:0,dead:false,shot:1.2+ti*.6});
+    if(tp) enemies.push({type:"turret",x:tp.x+tp.w/2-23,y:tp.y-40,w:46,h:40,hp:6, /* 菁英炮台固定 6 下 */t:0,dead:false,shot:1.2+ti*.6});
   }
   pickups=[];
   [0.18,0.42,0.66,0.88].forEach(function(f,i){
@@ -574,9 +672,12 @@ function buildLevel(){
   });
   pickups.push({x:arenaX()-260,y:GROUND-52,kind:"hp",got:false});
   bullets=[];ebullets=[];parts=[];floats=[];
-  var bossHp=34+curLv*2;
+  levelMonsterTotal=enemies.length;
+  var bossHp=levelMonsterTotal*3; /* 魔王血量＝關卡怪物總數的 3 倍（例：第22關怪物22隻，魔王66下） */
   boss={x:WORLD-370,y:GROUND-128,w:104,h:128,hp:bossHp,max:bossHp,vx:0,vy:0,dir:-1,t:0,state:"idle",st:1.2,dead:false,flash:0};
   bossOn=false; kills=0; score=0; elapsed=0; cam=0; shake=0; chargeT=0; chargeLv=0;
+  monsterKills=0; smallKills=0; eliteKills=0; monsterScore=0; bossScore=0;
+  starsGot=0; bossDmgDone=0; bossKilled=false; timeBonus=0;
   aim=0; shootT=0; recoil=0; flashes=[];
   var c=CHARS[selChar];
   P={x:310,y:GROUND-c.h,w:40,h:c.h,vx:0,vy:0,dir:1,hp:c.hp,max:c.hp,onGround:false,coyote:0,jbuf:0,invuln:0,runT:0,
@@ -587,19 +688,33 @@ function startGame(){
   $("hud").classList.add("on"); $("hp-hit").classList.add("on"); $("ov-end").classList.remove("on"); $("ov-pause").classList.remove("on");
   playing=true; paused=false; time0=performance.now();
   sfx(523,.1,"square",.06); setTimeout(function(){sfx(784,.12,"square",.06)},110);
-  toast("第 "+(curLv+1)+" 關・"+LV.name+"「"+LV.theme+"」　"+P.char.name+"，衝啊堡主！");
+  toast("第 "+(curLv+1)+" 關・"+LV.name+"　"+P.char.name+"衝啊！怪物 "+levelMonsterTotal+" 隻・魔王血量 "+boss.max);
 }
 function endGame(win){
+  if($("ov-end").classList.contains("on")) return; /* 避免重複結算、時間獎勵加兩次 */
   playing=false; $("hud").classList.remove("on"); $("hp-hit").classList.remove("on");
   $("end-img").src=P.char.img;
-  if(win) cleared[curLv]=true;
+  if(win){ cleared[curLv]=true;
+    unlockedCount=Math.max(unlockedCount,Math.min(LEVELS.length,curLv+2));
+    saveProgress(); }
   var last=curLv>=LEVELS.length-1;
   $("end-title").textContent=win?(last?"全台灣制霸啦，堡主！":LV.name+"過關啦，堡主！"):"哎呀，倒下了…";
-  var secs=Math.round(elapsed), doneN=Object.keys(cleared).length;
+  var secs=Math.floor(elapsed), doneN=Object.keys(cleared).length;
+  /* 時間獎勵只在過關時結算：2 分鐘（120 秒）內打完，每省 1 秒加 10 分 */
+  timeBonus=win?Math.max(0,120-secs)*10:0;
+  score+=timeBonus;
   $("end-text").innerHTML=win
-    ? P.char.name+"打敗"+LV.boss+"！<br>時間 "+secs+" 秒・打倒 "+kills+" 隻機器人・得分 "+score
-      +"<br>已過 "+doneN+" / 22 關"+(last?"，22 縣市全部打完！":"，下一關是"+LEVELS[curLv+1].name+"「"+LEVELS[curLv+1].theme+"」。")
-    : P.char.name+"在"+LV.name+"先休息一下，堡主。<br>打倒 "+kills+" 隻機器人・得分 "+score+"<br>按住射擊蓄力炮，打魔王超痛的！";
+    ? P.char.name+"打敗"+LV.boss+"！<br>時間 "+secs+" 秒・已過 "+doneN+" / 22 關"
+      +(last?"，22 縣市全部打完！":"，下一關"+LEVELS[curLv+1].name+"「"+LEVELS[curLv+1].theme+"」已解鎖。")
+    : P.char.name+"在"+LV.name+"先休息一下，堡主。<br>時間 "+secs+" 秒・按住射擊蓄力炮，打魔王超痛的！";
+  var timeLabel=win?(secs<120?"時間 (120-"+secs+")×10":"時間 超過 120 秒"):"時間 未過關";
+  $("end-break").innerHTML=
+      '<div class="cell"><span>怪物 '+monsterKills+"/"+levelMonsterTotal+' 隻・每下50</span><b>'+monsterScore+' 分</b></div>'
+    + '<div class="cell"><span>星星 '+starsGot+' 顆×500</span><b>'+(starsGot*500)+' 分</b></div>'
+    + '<div class="cell"><span>魔王 '+bossDmgDone+' 下×50</span><b>'+bossScore+' 分</b></div>'
+    + '<div class="cell"><span>打死魔王</span><b>'+(bossKilled?1000:0)+' 分</b></div>'
+    + '<div class="cell"><span>'+timeLabel+'</span><b>'+timeBonus+' 分</b></div>'
+    + '<div class="cell total"><span>總分</span><b>'+score+' 分</b></div>';
   var nb=$("btn-next");
   nb.style.display=(win&&!last)?"":"none";
   if(win&&!last) nb.textContent="下一關・"+LEVELS[curLv+1].name+" →";
@@ -621,10 +736,12 @@ $("btn-pause").onclick=function(){ if(!playing)return; paused=true; $("ov-pause"
 
 /* ---------- 無敵小勾：按住血量條彈出勾選 ---------- */
 (function(){
-  var hit=$("hp-hit"),pop=$("god-pop"),check=$("god-check"),state=$("god-state");
+  var hit=$("hp-hit"),pop=$("god-pop"),check=$("god-check"),state=$("god-state"),
+      maxCheck=$("max-check"),maxState=$("max-state");
   var holdTimer=null,holdActive=false,holdFired=false,holdIds={};
-  function refresh(){ check.checked=godMode;
-    state.textContent=godMode?"無敵開著：打不痛、不扣血":"勾起來，打不痛、不扣血"; }
+  function refresh(){ check.checked=godMode; maxCheck.checked=maxChargeMode;
+    state.textContent=godMode?"無敵開著：打不痛、不扣血":"勾起來，打不痛、不扣血";
+    maxState.textContent=maxChargeMode?"最大蓄力開著：每一發 6 下":"勾起來，每一發都是最大蓄力炮"; }
   function openPop(){ godPopOpen=true; refresh(); pop.classList.add("on"); sfx(1047,.1,"square",.05); }
   function closePop(){ godPopOpen=false; pop.classList.remove("on"); }
   function cancelHold(){ clearTimeout(holdTimer); holdTimer=null; hit.classList.remove("holding"); }
@@ -684,6 +801,14 @@ $("btn-pause").onclick=function(){ if(!playing)return; paused=true; $("ov-pause"
     toast(godMode?"無敵開了，堡主！打不痛":"無敵關了，堡主小心血量");
     if(godMode&&P) burst(P.x+P.w/2,P.y+P.h/2,18,"#ffe14d",220);
   });
+  maxCheck.addEventListener("change",function(){
+    maxChargeMode=maxCheck.checked; refresh();
+    /* 切換當下把蓄力狀態歸零，避免放開射擊鍵時又補一發舊的蓄力炮 */
+    chargeT=0; chargeLv=0; $("charge-ring").style.setProperty("--p",0);
+    sfx(maxChargeMode?1560:659,.12,"square",.06);
+    toast(maxChargeMode?"每發最大蓄力開了，堡主！每一發 6 下":"每發最大蓄力關了，堡主按住蓄力");
+    if(maxChargeMode&&P) burst(P.x+P.w/2,P.y+P.h/2,18,"#ffb800",220);
+  });
   $("god-close").onclick=closePop;
   pop.addEventListener("pointerdown",function(e){ if(e.target===pop) closePop(); });
 })();
@@ -715,9 +840,13 @@ bindBtn($("btn-jump"),pressJump,function(){ input.jump=false;
   if(P&&P.vy<-330) P.vy=-330; });
 bindBtn($("btn-fire"),function(){ fireDown(); },function(){ fireUp(); });
 
-function fireDown(){ if(!playing||paused||!P) return; input.fire=true; chargeT=0; chargeLv=0; shoot(0); }
+function fireDown(){ if(!playing||paused||!P) return; input.fire=true; chargeT=0;
+  /* 每發最大蓄力：按下當下就是二階蓄力炮（dmg 6），不用等、不用放開才發 */
+  chargeLv=maxChargeMode?2:0; shoot(maxChargeMode?2:0);
+  if(maxChargeMode) $("charge-ring").style.setProperty("--p",1); }
 function fireUp(){ input.fire=false; if(!playing||paused||!P) return;
-  if(chargeLv>=1) shoot(chargeLv); chargeT=0; chargeLv=0; $("charge-ring").style.setProperty("--p",0); }
+  /* 最大蓄力模式按下已經發了，放開不能再補一發 */
+  if(!maxChargeMode&&chargeLv>=1) shoot(chargeLv); chargeT=0; chargeLv=0; $("charge-ring").style.setProperty("--p",0); }
 /* 炮口位置：對齊側面圖往前伸的炮臂，炮筒再往前伸出 */
 function muzzlePos(){
   var c=P.char,h=c.h,img=c.sideEl;
@@ -726,7 +855,8 @@ function muzzlePos(){
   return {bx:bx,by:by,x:bx+P.dir*len,y:by,len:len,iw:iw};
 }
 function shoot(lv){
-  if(fireCd>0&&lv===0) return; fireCd=.17;
+  /* 一般蓄力炮等過了才發、不用冷卻擋；最大蓄力模式是按下就發，要跟普通射擊一樣受冷卻限制 */
+  if(fireCd>0&&(lv===0||maxChargeMode)) return; fireCd=.17;
   var big=lv>=2, mid=lv===1, mp=muzzlePos();
   bullets.push({x:mp.x+P.dir*8,y:mp.y,vx:P.dir*(big?780:mid?700:640),r:big?17:mid?12:7,dmg:big?6:mid?3:1,lv:lv});
   /* 出炮動作：炮筒伸出停留、後座力、炮口閃光 */
@@ -838,11 +968,12 @@ function update(dt){
   var stepMark=Math.floor((P.gait+Math.PI/2)/Math.PI);
   if(stepMark!==P.stepMark){ P.stepMark=stepMark;
     if(moving&&speedAbs>150) burst(P.x+P.w/2-P.dir*8,P.y+P.h-2,3,"rgba(255,255,255,.85)",70); }
-  /* 蓄力 */
+  /* 蓄力（最大蓄力模式永遠滿格二階） */
   if(input.fire){ chargeT+=dt;
-    var lv=chargeT>c.charge*1.9?2:chargeT>c.charge?1:0;
-    if(lv>chargeLv){ chargeLv=lv; sfx(lv===2?1560:1170,.12,"square",.05); }
-    $("charge-ring").style.setProperty("--p",Math.min(1,chargeT/(c.charge*1.9)));
+    if(maxChargeMode){ chargeLv=2; $("charge-ring").style.setProperty("--p",1); }
+    else { var lv=chargeT>c.charge*1.9?2:chargeT>c.charge?1:0;
+      if(lv>chargeLv){ chargeLv=lv; sfx(lv===2?1560:1170,.12,"square",.05); }
+      $("charge-ring").style.setProperty("--p",Math.min(1,chargeT/(c.charge*1.9))); }
   }
   /* 魔王觸發 */
   if(!bossOn&&P.x>arenaX()){ bossOn=true; toast(LV.boss+"出現了，堡主小心！"); sfx(98,.5,"sawtooth",.09,49); shake=10; }
@@ -882,10 +1013,14 @@ function update(dt){
     enemies.forEach(function(en){ if(hit||en.dead)return;
       if(b.x>en.x-b.r&&b.x<en.x+en.w+b.r&&b.y>en.y-b.r&&b.y<en.y+en.h+b.r){ hit=true; damageEnemy(en,b.dmg,b.x,b.y); } });
     if(!hit&&bossOn&&!boss.dead&&b.x>boss.x-b.r&&b.x<boss.x+boss.w+b.r&&b.y>boss.y-b.r&&b.y<boss.y+boss.h+b.r){
-      hit=true; boss.hp-=b.dmg; boss.flash=.12; score+=b.dmg*10;
+      /* 魔王每下 50 分，跟怪物一樣：普通彈 1 下、蓄力一階 3 下、二階 6 下；
+         最後一發超過剩餘血量的部分不計分，魔王總分＝怪物數×3×50＝怪物數×150，總分不變 */
+      var eff=Math.min(b.dmg,Math.max(0,boss.hp));
+      hit=true; boss.hp-=eff; boss.flash=.12; bossDmgDone+=eff; bossScore+=eff*50; score+=eff*50;
       burst(b.x,b.y,b.lv?18:7,"#ffe14d",260); sfx(300,.1,"square",.05,120);
-      floats.push({x:b.x,y:b.y-16,txt:"-"+b.dmg,t:0,color:"#ffe14d"});
-      if(boss.hp<=0){ boss.dead=true; score+=1000; kills++; shake=16;
+      floats.push({x:b.x,y:b.y-16,txt:"-"+eff+"下 +"+(eff*50),t:0,color:"#ffe14d"});
+      if(boss.hp<=0){ boss.dead=true; bossKilled=true; score+=1000; kills++; shake=16;
+        floats.push({x:boss.x+boss.w/2,y:boss.y-24,txt:"打死魔王 +1000",t:0,color:"#ffb800"});
         burst(boss.x+boss.w/2,boss.y+boss.h/2,70,"#ffb800",420); burst(boss.x+boss.w/2,boss.y+boss.h/2,50,"#4ade80",320);
         sfx(90,.7,"sawtooth",.1,40); setTimeout(function(){endGame(true)},900); playing=false; }
     }
@@ -901,7 +1036,7 @@ function update(dt){
   pickups.forEach(function(pk){ if(pk.got)return;
     if(Math.abs(pk.x-(P.x+P.w/2))<44&&Math.abs(pk.y-(P.y+P.h/2))<56){ pk.got=true;
       if(pk.kind==="hp"){ P.hp=Math.min(P.max,P.hp+6); floats.push({x:pk.x,y:pk.y-24,txt:"+6 血",t:0,color:"#4ade80"}); }
-      else { score+=200; floats.push({x:pk.x,y:pk.y-24,txt:"+200",t:0,color:"#ffe14d"}); }
+      else { starsGot++; score+=500; floats.push({x:pk.x,y:pk.y-24,txt:"星星 +500",t:0,color:"#ffe14d"}); }
       sfx(1047,.14,"square",.055,1568); burst(pk.x,pk.y,12,pk.kind==="hp"?"#4ade80":"#ffe14d",170); } });
   parts=parts.filter(function(p){ p.t+=dt; p.x+=p.vx*dt; p.y+=p.vy*dt; p.vy+=(p.grav===undefined?520:p.grav)*dt; return p.t<p.life; });
   floats=floats.filter(function(f){ f.t+=dt; f.y-=42*dt; return f.t<1; });
@@ -918,9 +1053,15 @@ function enemyShoot(en,sp,big){
   sfx(big?330:520,.1,"square",.03,180);
 }
 function damageEnemy(en,dmg,x,y){
-  en.hp-=dmg; burst(x,y,8,"#ffd23e",220); sfx(420,.08,"square",.045,160);
-  floats.push({x:x,y:y-14,txt:"-"+dmg,t:0,color:"#fff"});
-  if(en.hp<=0){ en.dead=true; kills++; score+=100;
+  /* 怪物每下 50 分，打死不另外加：小怪 3 下共 150、菁英炮台 6 下共 300；
+     超過剩餘血量的溢傷不計分，蓄力一擊打死也只拿滿額 */
+  var eff=Math.min(dmg,Math.max(0,en.hp));
+  en.hp-=eff; monsterScore+=eff*50; score+=eff*50;
+  burst(x,y,8,"#ffd23e",220); sfx(420,.08,"square",.045,160);
+  floats.push({x:x,y:y-14,txt:"-"+eff+"下 +"+(eff*50),t:0,color:"#fff"});
+  if(en.hp<=0){ en.dead=true; kills++; monsterKills++;
+    if(en.type==="turret") eliteKills++; else smallKills++;
+    floats.push({x:en.x+en.w/2,y:en.y-30,txt:(en.type==="turret"?"菁英倒下":"小怪倒下"),t:0,color:"#ffb800"});
     burst(en.x+en.w/2,en.y+en.h/2,26,"#ff9f43",300); sfx(180,.25,"sawtooth",.06,50); }
 }
 
@@ -1368,8 +1509,9 @@ function drawHUD(){
     var nw=c.el.naturalWidth,nh=c.el.naturalHeight;
     ctx.drawImage(c.el,nw*.08,0,nw*.84,nh*.42,20,14,50,54); ctx.restore();
   }
-  ctx.fillStyle=godMode?"#ffe14d":"#fff"; ctx.font="900 17px 'Noto Sans TC',sans-serif"; ctx.textAlign="left";
-  ctx.fillText(c.name+"・"+LV.name+" 第"+(curLv+1)+"關"+(godMode?"・無敵":""),80,34);
+  ctx.fillStyle=(godMode||maxChargeMode)?"#ffe14d":"#fff";
+  ctx.font="900 "+((godMode&&maxChargeMode)?14:17)+"px 'Noto Sans TC',sans-serif"; ctx.textAlign="left";
+  ctx.fillText(c.name+"・"+LV.name+" 第"+(curLv+1)+"關"+(godMode?"・無敵":"")+(maxChargeMode?"・最大蓄力":""),80,34);
   var seg=14,sw=13;
   for(var i=0;i<seg;i++){ var on=godMode||P.hp/P.max*seg>i;
     ctx.fillStyle=on?(godMode?"#ffd23e":P.hp<=6?"#ff5e4d":"#4ade80"):"rgba(255,255,255,.22)";
@@ -1391,7 +1533,7 @@ function drawHUD(){
     ctx.strokeStyle="#ffd23e"; ctx.lineWidth=3; rr(W/2-260,H-42,520,30,14); ctx.stroke();
     ctx.fillStyle="#e5321e"; rr(W/2-252,H-35,504*Math.max(0,boss.hp/boss.max),16,8); ctx.fill();
     ctx.fillStyle="#fff"; ctx.font="900 15px 'Noto Sans TC',sans-serif";
-    ctx.fillText(LV.boss,W/2,H-48);
+    ctx.fillText(LV.boss+"　血量 "+Math.max(0,boss.hp)+" / "+boss.max,W/2,H-48);
   }
 }
 function draw(){
