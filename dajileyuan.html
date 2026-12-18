@@ -326,6 +326,7 @@
   }
   .lb-note{margin:0;font-size:14px;font-weight:900;color:var(--red);letter-spacing:1px;line-height:1.5}
   .lb-note[hidden]{display:none}
+  .lb-status{margin:-6px 0 0;font-size:13.5px;font-weight:900;color:#8A6D45;letter-spacing:1px;line-height:1.5}
   .foot{text-align:center;font-size:13px;font-weight:900;color:#8A6D45;letter-spacing:1px;margin:0}
 
   #mallet{
@@ -475,6 +476,7 @@
     <div class="overlay" id="rankOv" hidden>
       <div class="ov-card">
         <div class="ov-title">排行榜</div>
+        <p class="lb-status" id="lbStatus">家人共用排行</p>
         <p class="lb-note" id="lbNote" hidden></p>
         <div class="lb-list" id="lbList"></div>
         <button class="big-btn" id="rankCloseBtn" type="button">關閉</button>
@@ -486,6 +488,8 @@
 
 <div id="mallet" aria-hidden="true"><svg viewBox="0 0 96 96" width="72" height="72" aria-hidden="true"><path d="M18 8H78A10 10 0 0 1 88 18V30A10 10 0 0 1 78 40H56V82A8 8 0 0 1 40 82V40H18A10 10 0 0 1 8 30V18A10 10 0 0 1 18 8Z" fill="#C9A96A" stroke="#4A3520" stroke-width="5" stroke-linejoin="round"/><rect x="8" y="8" width="80" height="32" rx="10" fill="#D94F3D" stroke="#4A3520" stroke-width="5"/><rect x="16" y="14" width="24" height="6" rx="3" fill="#fff" opacity=".7"/></svg></div>
 
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 <script>
 (function(){
   "use strict";
@@ -726,9 +730,28 @@
   });
 
 
-  /* ---------- leaderboard (localStorage) ---------- */
+  /* ---------- leaderboard (Firebase shared + local fallback) ---------- */
   var LB_KEY="da-bao-zhu-leaderboard-v1", NAME_KEY="da-bao-zhu-last-name";
+  var GAME_ID="dajileyuan";
   var lbReturn="startOv", savedThisRound=false, lastSavedId=null;
+  var sharedRows=null, sharedState="idle"; /* idle | loading | ok | error */
+  var sharedSavedId=null, sharedSavedName="";
+  var fbDb=null;
+  try{
+    if(window.firebase && firebase.initializeApp && firebase.firestore){
+      if(!firebase.apps.length) firebase.initializeApp({
+        apiKey:"AIzaSyAm_VoBuxKqVNop6la9eUpLVhL3ZrAwtOQ",
+        authDomain:"wencastle-8b841.firebaseapp.com",
+        projectId:"wencastle-8b841",
+        storageBucket:"wencastle-8b841.firebasestorage.app",
+        messagingSenderId:"798620465523",
+        appId:"1:798620465523:web:d508601934f2e88aa66d06",
+        measurementId:"G-QXWY1GP19D"
+      });
+      fbDb=firebase.firestore();
+    }
+  }catch(e){ fbDb=null; }
+
   function loadLB(){
     try{
       var arr=JSON.parse(localStorage.getItem(LB_KEY)||"[]");
@@ -749,8 +772,44 @@
     var d=new Date(ts);
     return d.getFullYear()+"/"+(d.getMonth()+1)+"/"+d.getDate();
   }
+  function rowTs(r){
+    if(!r || !r.ts) return Date.now();
+    if(typeof r.ts==="number") return r.ts;
+    if(r.ts.toDate) return r.ts.toDate().getTime();
+    if(r.ts.seconds) return r.ts.seconds*1000;
+    return Date.now();
+  }
+  function fetchShared(){
+    if(!fbDb){ sharedState="error"; return Promise.resolve(null); }
+    sharedState="loading";
+    var col=fbDb.collection("scores");
+    function handle(snap){
+      var rows=[];
+      snap.forEach(function(doc){
+        var d=doc.data()||{};
+        if(typeof d.score!=="number") return;
+        rows.push({id:doc.id, name:d.name||"無名玩家", score:d.score, ts:rowTs(d)});
+      });
+      rows.sort(function(a,b){ return b.score-a.score || a.ts-b.ts; });
+      sharedRows=rows.slice(0,10);
+      sharedState="ok";
+      return sharedRows;
+    }
+    return col.where("game","==",GAME_ID).orderBy("score","desc").limit(10).get()
+      .then(handle)
+      .catch(function(){
+        /* composite index may not exist yet: filter only, sort here */
+        return col.where("game","==",GAME_ID).get().then(handle)
+          .catch(function(){ sharedState="error"; return null; });
+      });
+  }
   function renderLB(highlightId){
-    var rows=loadLB().slice(0,10), list=$("lbList");
+    var list=$("lbList");
+    if(sharedState==="loading" && !sharedRows){
+      list.innerHTML='<div class="lb-empty">載入共用排行中…</div>';
+      return -1;
+    }
+    var rows=(sharedRows || loadLB()).slice(0,10);
     if(!rows.length){
       list.innerHTML='<div class="lb-empty">還沒有紀錄<br>打完一局，存下你的分數吧！</div>';
       return -1;
@@ -767,15 +826,25 @@
     }).join("");
     return myRank;
   }
+  function lbStatusText(){
+    if(sharedState==="ok") return "家人共用排行・大家看到同一份";
+    if(sharedState==="loading") return "載入共用排行中…";
+    return "連不上共用排行，先顯示這台手機的紀錄";
+  }
   function openLB(from,highlightId,note){
     lbReturn=from;
-    var myRank=renderLB(highlightId||null);
-    var noteEl=$("lbNote");
-    if(note){ noteEl.textContent=note; noteEl.hidden=false; }
-    else if(highlightId && myRank>=0){ noteEl.textContent="恭喜！你排第 "+(myRank+1)+" 名"; noteEl.hidden=false; }
-    else if(highlightId){ noteEl.textContent="分數已存，這次沒進前 10 名，再接再厲！"; noteEl.hidden=false; }
-    else noteEl.hidden=true;
     show("rankOv");
+    function paint(){
+      var myRank=renderLB(highlightId||null);
+      $("lbStatus").textContent=lbStatusText();
+      var noteEl=$("lbNote");
+      if(note){ noteEl.textContent=note; noteEl.hidden=false; }
+      else if(highlightId && sharedState!=="loading" && myRank>=0){ noteEl.textContent="恭喜！你排第 "+(myRank+1)+" 名"; noteEl.hidden=false; }
+      else if(highlightId && sharedState!=="loading"){ noteEl.textContent="分數已存，這次沒進前 10 名，再接再厲！"; noteEl.hidden=false; }
+      else noteEl.hidden=true;
+    }
+    paint();
+    fetchShared().then(paint);
   }
   function syncNameChips(){
     var v=$("nameInput").value.trim();
@@ -792,6 +861,7 @@
   function saveScore(){
     if(phase!=="end") return;
     var name=$("nameInput").value.trim().slice(0,12) || "無名玩家";
+    /* local copy first: offline fallback + personal record */
     var arr=loadLB(), entry=null;
     for(var i=0;i<arr.length;i++){ if(lastSavedId && arr[i].id===lastSavedId){ entry=arr[i]; break; } }
     if(entry){ entry.name=name; }
@@ -803,12 +873,34 @@
     storeLB(arr);
     try{ localStorage.setItem(NAME_KEY,name); }catch(e){}
     savedThisRound=true; lastSavedId=entry.id;
-    $("saveBtn").disabled=true; $("saveBtn").textContent="已儲存";
     if(score>best){ best=score; $("bestVal").textContent=best;
       try{ localStorage.setItem("da-bao-zhu-best",String(best)); }catch(e){} }
     sfx.glow();
-    openLB("endOv",entry.id);
+    if(!fbDb){
+      $("saveBtn").disabled=true; $("saveBtn").textContent="已儲存";
+      openLB("endOv",entry.id,"分數存好了（這台手機），共用排行目前連不上");
+      return;
+    }
+    if(sharedSavedId && sharedSavedName===name){
+      $("saveBtn").disabled=true; $("saveBtn").textContent="已儲存";
+      openLB("endOv",sharedSavedId);
+      return;
+    }
+    $("saveBtn").disabled=true; $("saveBtn").textContent="儲存中…";
+    fbDb.collection("scores").add({
+      game:GAME_ID, name:name, score:score,
+      ts:firebase.firestore.FieldValue.serverTimestamp()
+    }).then(function(ref){
+      sharedSavedId=ref.id; sharedSavedName=name;
+      $("saveBtn").disabled=true; $("saveBtn").textContent="已儲存";
+      return fetchShared().then(function(){ openLB("endOv",ref.id); });
+    }).catch(function(){
+      sharedState="error";
+      $("saveBtn").disabled=true; $("saveBtn").textContent="已儲存";
+      openLB("endOv",entry.id,"分數存好了（這台手機），共用排行目前連不上");
+    });
   }
+  fetchShared();
 
   /* ---------- flow ---------- */
   function show(id){
@@ -860,7 +952,7 @@
     $("stCombo").textContent="x"+maxCombo;
     $("stGlow").textContent=glowHits;
     $("stAcc").textContent=(taps?Math.round(hits/taps*100):0)+"%";
-    savedThisRound=false; lastSavedId=null;
+    savedThisRound=false; lastSavedId=null; sharedSavedId=null; sharedSavedName="";
     var lastName=""; try{ lastName=localStorage.getItem(NAME_KEY)||""; }catch(e){}
     $("nameInput").value=lastName; $("nameInput").disabled=false;
     syncNameChips();
@@ -919,7 +1011,7 @@
   });
   $("playBtn").addEventListener("click",startCountdown);
   $("rankBtnStart").addEventListener("click",function(){ openLB("startOv"); });
-  $("rankBtnEnd").addEventListener("click",function(){ openLB("endOv",savedThisRound?lastSavedId:null); });
+  $("rankBtnEnd").addEventListener("click",function(){ openLB("endOv",savedThisRound?(sharedSavedId||lastSavedId):null); });
   $("rankCloseBtn").addEventListener("click",function(){ show(lbReturn); });
   $("saveBtn").addEventListener("click",saveScore);
   $("nameChips").addEventListener("click",function(e){
