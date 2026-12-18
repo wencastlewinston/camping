@@ -1,32 +1,90 @@
 <!DOCTYPE html><html lang="zh-TW"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>溫家堡家人留言板</title><link rel="icon" href="icon.svg?v=2" type="image/svg+xml"><meta name="theme-color" content="#fdf3e0">
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
-<style>*{box-sizing:border-box}body{margin:0;font-family:"Noto Sans TC",sans-serif;background:#fdf3e0;color:#4a3226}
-.wrap{max-width:720px;margin:auto;padding:18px 14px 40px}h1{font-size:26px;margin:6px 0 4px;text-align:center}
-.sub{text-align:center;color:#8a6d55;margin:0 0 16px;font-size:14px}.card{background:#fffaf0;border-radius:20px;padding:16px;box-shadow:0 6px 20px rgba(120,80,40,.12);margin-bottom:14px}
-button{font:inherit;border:0;border-radius:999px;padding:11px 20px;font-weight:900;cursor:pointer;background:#7a4a2b;color:#fff}
-button.ghost{background:#f3e3cb;color:#7a4a2b}button:disabled{opacity:.5}
-#user{display:flex;align-items:center;gap:10px}#user img{width:44px;height:44px;border-radius:50%}
-textarea{width:100%;font:inherit;border:2px solid #ecd9bd;border-radius:14px;padding:12px;resize:vertical;min-height:76px;background:#fff}
-.row{display:flex;justify-content:space-between;align-items:center;margin-top:10px;gap:10px}
-.msg{display:flex;gap:10px;padding:12px 0;border-bottom:1px solid #f0e0c8}.msg:last-child{border-bottom:0}
-.msg img{width:42px;height:42px;border-radius:50%;flex:none;background:#f3e3cb}
-.msg b{font-size:15px}.msg time{color:#a98a6d;font-size:12px;margin-left:6px}
-.msg p{margin:4px 0 0;white-space:pre-wrap;word-break:break-word;line-height:1.6}
-.empty{text-align:center;color:#8a6d55;padding:20px 0}.back{display:inline-block;color:#7a4a2b;text-decoration:none;font-weight:700;margin-bottom:8px}
-#status{color:#b3541e;font-size:13px;min-height:18px}</style></head>
+<title>溫家堡家人留言板</title><link rel="icon" href="icon.svg?v=2" type="image/svg+xml"><meta name="theme-color" content="#f7e8cf">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:"Noto Sans TC",sans-serif;color:#4a3226;background:linear-gradient(180deg,#fdeed3,#fdf6e9 320px,#fbf1de)}
+.wrap{max-width:760px;margin:auto;padding:14px 14px 48px}
+.back{display:inline-block;color:#7a4a2b;text-decoration:none;font-weight:900;background:#fff8ec;padding:8px 14px;border-radius:999px;box-shadow:0 3px 10px rgba(120,80,40,.12)}
+.banner{margin-top:14px;border-radius:28px;padding:34px 20px 28px;text-align:center;color:#fff;position:relative;overflow:hidden;
+background:radial-gradient(circle at 15% 20%,rgba(255,255,255,.35),transparent 32%),radial-gradient(circle at 85% 10%,rgba(255,220,150,.5),transparent 30%),linear-gradient(135deg,#8a5a33,#c98a4b 55%,#e0aa6e);
+box-shadow:0 14px 34px rgba(122,74,43,.28)}
+.banner .house{font-size:52px;line-height:1;filter:drop-shadow(0 6px 10px rgba(0,0,0,.2))}
+.banner h1{font-family:"Noto Serif TC",serif;font-size:34px;margin:10px 0 6px;letter-spacing:2px}
+.banner .formula{font-weight:900;background:rgba(255,248,236,.92);color:#8a4b1f;display:inline-block;padding:7px 16px;border-radius:999px;font-size:15px}
+.banner p{margin:14px 0 0;color:#fff3df;font-size:14px}
+.members{display:flex;justify-content:center;gap:10px;margin-top:18px;flex-wrap:wrap}
+.member{width:58px}.member .face{width:52px;height:52px;margin:auto;border-radius:50%;display:grid;place-items:center;font-size:24px;background:#fff8ec;box-shadow:0 5px 12px rgba(0,0,0,.16)}
+.member span{display:block;margin-top:5px;font-size:12px;font-weight:900;color:#fff}
+.card{background:#fffaf0;border:1px solid #f0ddba;border-radius:24px;padding:18px;box-shadow:0 10px 26px rgba(120,80,40,.13);margin-top:16px}
+.card h2{margin:0 0 12px;font-size:19px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;background:#f3e3cb;padding:6px;border-radius:999px;margin-bottom:14px}
+.tabs button{background:transparent;color:#7a4a2b;box-shadow:none}
+.tabs button.on{background:#7a4a2b;color:#fff;box-shadow:0 5px 14px rgba(122,74,43,.3)}
+button{font:inherit;border:0;border-radius:999px;padding:12px 20px;font-weight:900;cursor:pointer;background:#7a4a2b;color:#fff;transition:.15s}
+button:active{transform:scale(.97)}button.ghost{background:#f3e3cb;color:#7a4a2b}button:disabled{opacity:.5}
+input,textarea{width:100%;font:inherit;border:2px solid #ecd9bd;border-radius:16px;padding:13px;background:#fff;color:#4a3226;outline:none}
+input:focus,textarea:focus{border-color:#c98a4b;box-shadow:0 0 0 4px rgba(201,138,75,.16)}
+textarea{resize:vertical;min-height:92px;line-height:1.6}
+label{display:block;font-size:13px;font-weight:900;color:#8a6d55;margin:0 0 6px}
+.field{margin-bottom:12px}.row{display:flex;justify-content:space-between;align-items:center;margin-top:12px;gap:10px}
+#user{display:flex;align-items:center;gap:12px;background:#fff3df;border-radius:18px;padding:12px;margin-bottom:14px}
+#user img{width:50px;height:50px;border-radius:50%;border:3px solid #fff;box-shadow:0 4px 10px rgba(0,0,0,.15)}
+#status{color:#b3541e;font-size:13px;font-weight:700;min-height:18px}
+.hint{font-size:13px;color:#8a6d55;line-height:1.6;margin:0 0 12px}
+.msg{display:flex;gap:12px;background:#fff;border:1px solid #f3e2c6;border-radius:20px;padding:14px;margin-bottom:12px;box-shadow:0 5px 14px rgba(120,80,40,.07)}
+.avatar{width:48px;height:48px;border-radius:50%;flex:none;display:grid;place-items:center;font-weight:900;font-size:19px;color:#fff;overflow:hidden}
+.avatar img{width:100%;height:100%;object-fit:cover}
+.msg .body{min-width:0;flex:1}.msg b{font-size:16px}.badge{display:inline-block;font-size:11px;font-weight:900;padding:2px 8px;border-radius:999px;margin-left:7px;vertical-align:2px}
+.badge.real{background:#e7f3e2;color:#3f7a2e}.badge.anon{background:#f3e3cb;color:#8a5a33}
+.msg time{display:block;color:#a98a6d;font-size:12px;margin-top:2px}
+.msg p{margin:7px 0 0;white-space:pre-wrap;word-break:break-word;line-height:1.7;font-size:16px}
+.empty{text-align:center;color:#8a6d55;padding:34px 10px;font-size:16px}
+.count{color:#a98a6d;font-size:13px;font-weight:700}
+footer{text-align:center;color:#a98a6d;font-size:13px;margin-top:24px;line-height:1.8}
+@media(max-width:480px){.banner h1{font-size:29px}.banner .formula{font-size:13px}.member{width:50px}}
+</style></head>
 <body><div class="wrap">
 <a class="back" href="index.html">← 回溫家堡入口</a>
-<h1>💌 家人留言板</h1><p class="sub">溫士頓＋玉鳳＋瑄寶＋饅頭＋布丁＝溫家堡</p>
-<div class="card" id="authCard">
- <div id="signedOut"><p style="margin:0 0 12px">用 Google 帳號登入，實名留言；沒登入也可以看大家的留言。</p>
- <button id="loginBtn">用 Google 登入</button></div>
- <div id="signedIn" style="display:none"><div id="user"><img id="uPhoto" alt=""><div><b id="uName"></b><div style="color:#8a6d55;font-size:13px">已登入，可以留言了</div></div>
- <button class="ghost" id="logoutBtn" style="margin-left:auto">登出</button></div>
- <textarea id="text" maxlength="500" placeholder="想跟家人說什麼…" style="margin-top:14px"></textarea>
- <div class="row"><span id="status"></span><button id="postBtn">送出留言</button></div></div>
-</div>
-<div class="card"><div id="list"><div class="empty">載入留言中…</div></div></div>
+<header class="banner">
+ <div class="house">🏡</div><h1>家人留言板</h1>
+ <div class="formula">溫士頓＋玉鳳＋瑄寶＋饅頭＋布丁＝溫家堡</div>
+ <p>想說的話，留在這裡，家人打開就看得到 💌</p>
+ <div class="members">
+  <div class="member"><div class="face">🧢</div><span>堡主</span></div>
+  <div class="member"><div class="face">🌸</div><span>玉鳳</span></div>
+  <div class="member"><div class="face">🎀</div><span>瑄寶</span></div>
+  <div class="member"><div class="face">🧸</div><span>饅頭</span></div>
+  <div class="member"><div class="face">🍼</div><span>布丁</span></div>
+ </div>
+</header>
+
+<section class="card">
+ <h2>✏️ 留一句話</h2>
+ <div class="tabs"><button id="tabReal" class="on">Google 實名</button><button id="tabAnon">匿名留言</button></div>
+
+ <div id="realPane">
+  <div id="signedOut"><p class="hint">用 Google 帳號登入，留言會顯示你的真名和頭像。</p>
+  <button id="loginBtn">用 Google 登入</button></div>
+  <div id="signedIn" style="display:none"><div id="user"><img id="uPhoto" alt=""><div><b id="uName"></b><div style="color:#8a6d55;font-size:13px">已登入，實名留言</div></div>
+  <button class="ghost" id="logoutBtn" style="margin-left:auto">登出</button></div></div>
+ </div>
+
+ <div id="anonPane" style="display:none">
+  <div class="field"><label for="anonName">你的名字（不填就是「匿名家人」）</label>
+  <input id="anonName" maxlength="20" placeholder="匿名家人"></div>
+  <p class="hint">不用登入，名字自己打。</p>
+ </div>
+
+ <div class="field" style="margin-top:14px"><label for="text">留言內容</label>
+ <textarea id="text" maxlength="500" placeholder="想跟家人說什麼…"></textarea></div>
+ <div class="row"><span id="status"></span><button id="postBtn">送出留言 💌</button></div>
+</section>
+
+<section class="card">
+ <h2>💬 家人的留言 <span class="count" id="count"></span></h2>
+ <div id="list"><div class="empty">載入留言中…</div></div>
+</section>
+<footer>溫家堡 WenCastle<br>平安健康・幸福美滿</footer>
 </div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -34,23 +92,45 @@ textarea{width:100%;font:inherit;border:2px solid #ecd9bd;border-radius:14px;pad
 <script>
 const firebaseConfig={apiKey:"AIzaSyAm_VoBuxKqVNop6la9eUpLVhL3ZrAwtOQ",authDomain:"wencastle-8b841.firebaseapp.com",projectId:"wencastle-8b841",storageBucket:"wencastle-8b841.firebasestorage.app",messagingSenderId:"798620465523",appId:"1:798620465523:web:d508601934f2e88aa66d06",measurementId:"G-QXWY1GP19D"};
 firebase.initializeApp(firebaseConfig);
-const auth=firebase.auth(),db=firebase.firestore();let me=null;
+const auth=firebase.auth(),db=firebase.firestore();let me=null,mode='real';
 const $=id=>document.getElementById(id);
+function setMode(m){mode=m;$('tabReal').classList.toggle('on',m==='real');$('tabAnon').classList.toggle('on',m==='anon');
+ $('realPane').style.display=m==='real'?'':'none';$('anonPane').style.display=m==='anon'?'':'none';$('status').textContent='';}
+$('tabReal').onclick=()=>setMode('real');$('tabAnon').onclick=()=>setMode('anon');
 auth.onAuthStateChanged(u=>{me=u;$('signedOut').style.display=u?'none':'';$('signedIn').style.display=u?'':'none';
  if(u){$('uName').textContent=u.displayName||'家人';$('uPhoto').src=u.photoURL||'';}});
-$('loginBtn').onclick=()=>auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(e=>alert('登入失敗：'+e.message));
+$('loginBtn').onclick=()=>auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(e=>{$('status').textContent='登入失敗：'+e.message;});
 $('logoutBtn').onclick=()=>auth.signOut();
-$('postBtn').onclick=async()=>{const t=$('text').value.trim();if(!me||!t)return;
+$('postBtn').onclick=async()=>{
+ const t=$('text').value.trim();
+ if(!t){$('status').textContent='先打留言內容喔';return;}
+ let name,photo='',anon=false;
+ if(mode==='real'){if(!me){$('status').textContent='實名留言要先用 Google 登入，或切到「匿名留言」';return;}
+  name=me.displayName||'家人';photo=me.photoURL||'';}
+ else{name=$('anonName').value.trim()||'匿名家人';anon=true;}
  $('postBtn').disabled=true;$('status').textContent='送出中…';
- try{await db.collection('messages').add({name:me.displayName||'家人',photo:me.photoURL||'',text:t,ts:firebase.firestore.FieldValue.serverTimestamp()});
- $('text').value='';$('status').textContent='留言送出了 ❤️';}
- catch(e){$('status').textContent='送出失敗：'+e.message;}
+ try{await db.collection('messages').add({name:name,photo:photo,text:t,anon:anon,ts:firebase.firestore.FieldValue.serverTimestamp()});
+  $('text').value='';$('status').textContent='留言送出了 ❤️';}
+ catch(e){
+  if(e.code==='permission-denied'&&anon)$('status').textContent='匿名留言還沒開放：Firebase 規則要改成允許匿名寫入後才能用，先用 Google 實名留言吧。';
+  else if(e.code==='permission-denied')$('status').textContent='送出被擋下（權限不足），請堡主檢查 Firebase 規則。';
+  else $('status').textContent='送出失敗：'+e.message;}
  $('postBtn').disabled=false;};
 function esc(s){const d=document.createElement('div');d.textContent=s||'';return d.innerHTML;}
+function relTime(date){const s=(Date.now()-date.getTime())/1000;
+ if(s<60)return'剛剛';if(s<3600)return Math.floor(s/60)+' 分鐘前';if(s<86400)return Math.floor(s/3600)+' 小時前';
+ if(s<86400*7)return Math.floor(s/86400)+' 天前';
+ return date.toLocaleString('zh-TW',{year:'numeric',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'});}
+const colors=['#c98a4b','#7a9e5f','#d98aa6','#6b9bbf','#e0b34e','#9a7bb8'];
+function avatarHtml(m){if(m.photo)return '<div class="avatar"><img src="'+esc(m.photo)+'" alt="" onerror="this.remove()"></div>';
+ const ch=(m.name||'家').trim().charAt(0)||'家';let h=0;for(const c of (m.name||''))h+=c.charCodeAt(0);
+ return '<div class="avatar" style="background:'+colors[h%colors.length]+'">'+esc(ch)+'</div>';}
 db.collection('messages').orderBy('ts','desc').limit(100).onSnapshot(snap=>{
- if(snap.empty){$('list').innerHTML='<div class="empty">還沒有留言，登入來留第一句吧 💌</div>';return;}
+ $('count').textContent=snap.empty?'':'（'+snap.size+' 則）';
+ if(snap.empty){$('list').innerHTML='<div class="empty">還沒有留言，來留第一句吧 💌</div>';return;}
  $('list').innerHTML=snap.docs.map(d=>{const m=d.data();
-  const time=m.ts?m.ts.toDate().toLocaleString('zh-TW',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}):'剛剛';
-  return '<div class="msg"><img src="'+esc(m.photo)+'" alt="" onerror="this.style.visibility=\'hidden\'"><div><b>'+esc(m.name)+'</b><time>'+time+'</time><p>'+esc(m.text)+'</p></div></div>';}).join('');
+  const time=m.ts?relTime(m.ts.toDate()):'剛剛';
+  const badge=m.anon?'<span class="badge anon">匿名</span>':'<span class="badge real">實名</span>';
+  return '<div class="msg">'+avatarHtml(m)+'<div class="body"><b>'+esc(m.name||'家人')+'</b>'+badge+'<time>'+time+'</time><p>'+esc(m.text)+'</p></div></div>';}).join('');
 },e=>{$('list').innerHTML='<div class="empty">留言載入失敗：'+esc(e.message)+'</div>';});
 </script></body></html>
