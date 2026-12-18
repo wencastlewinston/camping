@@ -12,7 +12,7 @@
   html,body{margin:0;height:100%;overflow:hidden;background:#062e16;font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;color:#123}
   button{font-family:inherit;cursor:pointer}
   #wrap{position:fixed;inset:0;background:radial-gradient(120% 120% at 50% 0%,#0d5c2a 0%,#062e16 70%)}
-  #stage{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);container-type:size;overflow:hidden;border-radius:14px;box-shadow:0 18px 60px rgba(0,0,0,.55);background:#7ed6ff;touch-action:none;user-select:none;-webkit-user-select:none}
+  #stage{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);container-type:size;overflow:hidden;border-radius:14px;box-shadow:0 18px 60px rgba(0,0,0,.55);background:#7ed6ff;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
   #stage.rot{transform:translate(-50%,-50%) rotate(90deg)}
   canvas#game{position:absolute;inset:0;width:100%;height:100%;display:block}
   .screen{position:absolute;inset:0;display:none;flex-direction:column}
@@ -153,11 +153,16 @@
     font-weight:900;font-size:2.1cqw;padding:1.2cqw 2.6cqw;border-radius:999px;border:3px solid #ffe14d;opacity:0;pointer-events:none;transition:.25s;white-space:nowrap}
   #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
   #rotate-note{position:absolute;left:50%;top:1.4cqh;transform:translateX(-50%);z-index:9;background:rgba(6,60,30,.8);color:#ffe14d;
-    font-weight:900;font-size:1.8cqw;padding:.7cqw 2cqw;border-radius:999px;display:none;white-space:nowrap}
+    font-weight:900;font-size:1.8cqw;padding:.7cqw 2cqw;border-radius:999px;display:none;white-space:nowrap;pointer-events:none;
+    user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
   #stage.rot #rotate-note{display:block}
   /* ---------- 無敵小勾：長按血量條彈出 ---------- */
-  #hp-hit{position:absolute;left:1.45%;top:2.2%;width:31.25%;height:10.75%;pointer-events:auto;touch-action:none;
-    border-radius:16px;background:transparent;border:3px solid transparent;padding:0;z-index:6}
+  /* 觸控區比血條本身大一圈（手指好按），DOM 放在 toast/rotate-note 之後、z-index 同為 9，
+     所以壓在它們上面；god-pop 是 10，彈出後還是蓋得住這裡。 */
+  #hp-hit{position:absolute;left:0;top:0;width:35.5%;height:16.5%;display:none;pointer-events:auto;touch-action:none;
+    border-radius:16px;background:transparent;border:3px solid transparent;padding:0;z-index:9;cursor:pointer;
+    user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+  #hp-hit.on{display:block}
   #hp-hit.holding{border-color:#ffe14d;background:rgba(255,225,77,.18)}
   #god-pop{position:absolute;inset:0;display:none;z-index:10;background:rgba(4,40,18,.38)}
   #god-pop.on{display:block}
@@ -219,7 +224,6 @@
 
     <!-- 遊戲 HUD -->
     <div id="hud">
-      <button id="hp-hit" aria-label="血量條，長按開啟無敵勾選"></button>
       <div id="hud-top">
         <button class="hudbtn" id="btn-sound" aria-label="聲音開關">♪</button>
         <button class="hudbtn" id="btn-pause" aria-label="暫停">❚❚</button>
@@ -291,6 +295,8 @@
 
     <div id="toast"></div>
     <div id="rotate-note">堡主，手機轉橫更好玩</div>
+    <!-- 血量條長按區：不用 button，避免 Android 長按按鈕跳系統選單把手勢取消掉 -->
+    <div id="hp-hit" role="button" tabindex="0" aria-label="血量條，長按開啟無敵勾選"></div>
   </div>
 </div>
 
@@ -578,13 +584,13 @@ function buildLevel(){
 }
 function startGame(){
   initAudio(); buildLevel(); show(null);
-  $("hud").classList.add("on"); $("ov-end").classList.remove("on"); $("ov-pause").classList.remove("on");
+  $("hud").classList.add("on"); $("hp-hit").classList.add("on"); $("ov-end").classList.remove("on"); $("ov-pause").classList.remove("on");
   playing=true; paused=false; time0=performance.now();
   sfx(523,.1,"square",.06); setTimeout(function(){sfx(784,.12,"square",.06)},110);
   toast("第 "+(curLv+1)+" 關・"+LV.name+"「"+LV.theme+"」　"+P.char.name+"，衝啊堡主！");
 }
 function endGame(win){
-  playing=false; $("hud").classList.remove("on");
+  playing=false; $("hud").classList.remove("on"); $("hp-hit").classList.remove("on");
   $("end-img").src=P.char.img;
   if(win) cleared[curLv]=true;
   var last=curLv>=LEVELS.length-1;
@@ -602,7 +608,7 @@ function endGame(win){
   if(win){ [523,659,784,1047].forEach(function(f,i){ setTimeout(function(){sfx(f,.16,"square",.06)},i*130); }); }
   else sfx(392,.4,"triangle",.07,130);
 }
-function toMap(){ playing=false; paused=false; $("hud").classList.remove("on");
+function toMap(){ playing=false; paused=false; $("hud").classList.remove("on"); $("hp-hit").classList.remove("on");
   $("ov-end").classList.remove("on"); $("ov-pause").classList.remove("on"); refreshMap(); show("scr-map"); }
 $("btn-again").onclick=startGame;
 $("btn-next").onclick=function(){ if(curLv<LEVELS.length-1){ curLv++; LV=LEVELS[curLv]; } startGame(); };
@@ -616,26 +622,62 @@ $("btn-pause").onclick=function(){ if(!playing)return; paused=true; $("ov-pause"
 /* ---------- 無敵小勾：按住血量條彈出勾選 ---------- */
 (function(){
   var hit=$("hp-hit"),pop=$("god-pop"),check=$("god-check"),state=$("god-state");
-  var holdTimer=null,startX=0,startY=0;
+  var holdTimer=null,holdActive=false,holdFired=false,holdIds={};
   function refresh(){ check.checked=godMode;
     state.textContent=godMode?"無敵開著：打不痛、不扣血":"勾起來，打不痛、不扣血"; }
   function openPop(){ godPopOpen=true; refresh(); pop.classList.add("on"); sfx(1047,.1,"square",.05); }
   function closePop(){ godPopOpen=false; pop.classList.remove("on"); }
   function cancelHold(){ clearTimeout(holdTimer); holdTimer=null; hit.classList.remove("holding"); }
-  hit.addEventListener("pointerdown",function(e){
-    if(!playing||paused) return;
-    e.preventDefault(); initAudio();
-    try{ hit.setPointerCapture(e.pointerId); }catch(err){}
-    startX=e.clientX; startY=e.clientY; hit.classList.add("holding");
+  /* 手機長按很容易被系統攔截：Android 會丟 pointercancel / contextmenu / callout，
+     手指微微晃動也會被舊的 14px 門檻取消。所以 pointer 與 touch 兩路都接（重複的
+     按下用 holdActive 擋掉，只起一個計時器），touch 全部 non-passive preventDefault
+     擋掉捲動與長按選單，移動不取消、cancel 事件不取消（手指其實還按著），
+     只有真的放開（up/end）才取消；450ms 就彈出，趕在系統長按選單之前。 */
+  function eventIds(e){
+    var ids=[];
+    if(e&&e.pointerId!=null) ids.push("p"+e.pointerId);
+    if(e&&e.changedTouches) for(var i=0;i<e.changedTouches.length;i++) ids.push("t"+e.changedTouches[i].identifier);
+    return ids;
+  }
+  function startHold(e){
+    if(e&&e.preventDefault) e.preventDefault();
+    if(!playing||paused||godPopOpen) return;
+    /* 同一根手指 pointer+touch 都會來，兩邊的 id 都記下；另一根手指按別的鍵放開時不會誤取消 */
+    eventIds(e).forEach(function(id){ holdIds[id]=true; });
+    if(holdActive) return;
+    holdActive=true; holdFired=false; initAudio();
+    hit.classList.add("holding");
     clearTimeout(holdTimer);
-    holdTimer=setTimeout(function(){ cancelHold(); openPop(); },550);
+    holdTimer=setTimeout(function(){
+      holdTimer=null; holdFired=true; hit.classList.remove("holding"); openPop();
+    },450);
+  }
+  function endHold(e){
+    if(!holdActive) return;
+    var ids=eventIds(e);
+    if(ids.length&&!ids.some(function(id){ return holdIds[id]; })) return; /* 別根手指放開，不算 */
+    if(e&&e.preventDefault) e.preventDefault();
+    holdActive=false; holdIds={};
+    if(holdFired){ holdFired=false; return; } /* 已彈出，放開不關掉它 */
+    cancelHold();
+  }
+  function keepHold(e){ if(e&&e.preventDefault) e.preventDefault(); } /* move/cancel/contextmenu：擋系統動作，但不取消長按 */
+  hit.addEventListener("pointerdown",startHold);
+  hit.addEventListener("pointermove",keepHold);
+  hit.addEventListener("pointerup",endHold);
+  hit.addEventListener("pointercancel",keepHold);
+  hit.addEventListener("touchstart",startHold,{passive:false});
+  hit.addEventListener("touchmove",keepHold,{passive:false});
+  hit.addEventListener("touchend",endHold,{passive:false});
+  hit.addEventListener("touchcancel",keepHold,{passive:false});
+  hit.addEventListener("contextmenu",keepHold);
+  hit.addEventListener("selectstart",keepHold);
+  /* 手指滑出血條外才放開，也要取消，不能讓計時器自己彈出 */
+  window.addEventListener("pointerup",endHold);
+  window.addEventListener("touchend",endHold,{passive:false});
+  hit.addEventListener("keydown",function(e){
+    if((e.key==="Enter"||e.key===" ")&&playing&&!paused&&!godPopOpen){ e.preventDefault(); openPop(); }
   });
-  hit.addEventListener("pointermove",function(e){
-    if(holdTimer&&Math.hypot(e.clientX-startX,e.clientY-startY)>14) cancelHold();
-  });
-  hit.addEventListener("pointerup",cancelHold);
-  hit.addEventListener("pointercancel",cancelHold);
-  hit.addEventListener("contextmenu",function(e){ e.preventDefault(); });
   check.addEventListener("change",function(){
     godMode=check.checked; refresh();
     sfx(godMode?1319:659,.12,"square",.06);
