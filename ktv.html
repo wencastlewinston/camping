@@ -64,9 +64,34 @@ nav button .nic{font-size:23px}nav button.on{color:var(--deep)}
 /* ===== 歌唱間樣式（照核准樣式圖：粉色橫式） ===== */
 :root{--bg:#fff0f3;--surface:#fff7f8;--card:#ffffff;--text:#6b3a3a;--dim:#b98a8a;--border:#ffd6de;--accent:#ff5c7a;--deep:#e83e63;--peach:#ffe3e8;--pink:#ff5c7a}
 body{background:linear-gradient(135deg,#fff0f3,#ffe9ec 55%,#e8f7ef);padding-bottom:0}
-#rotate{height:100dvh;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin}
+#rotate{height:100vh;height:100dvh;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;background:linear-gradient(135deg,#fff0f3,#ffe9ec 55%,#e8f7ef)}
+/* 強制橫式：手機直放時整頁轉90度。尺寸不用dvh/dvw（部分手機瀏覽器算錯會只剩一半），
+   先用vh/vw打底，再由下方JS用innerWidth/innerHeight實際像素校正。 */
 @media (orientation:portrait) and (max-width:900px){
- #rotate{position:fixed;top:0;left:100dvw;width:100dvh;height:100dvw;transform:rotate(90deg);transform-origin:top left}
+ html,body{height:100%;overflow:hidden}
+ body{position:fixed;inset:0}
+ #rotate{position:fixed;top:0;left:100vw;width:100vh;height:100vw;transform:rotate(90deg);transform-origin:top left}
+}
+/* 橫式緊湊版面：強制橫式（直放轉橫）與手機真橫放共用，避免橫幅吃掉一半畫面 */
+@media (orientation:portrait) and (max-width:900px), (orientation:landscape) and (max-height:500px){
+ .banner{aspect-ratio:auto;height:52px;border-radius:0;margin-top:0}
+ .wrap{padding:0 14px}
+ .hbar{padding:6px 10px 2px}.hbar .logo{font-size:19px}.hbar h1{font-size:18px}.avatar{width:30px;height:30px;font-size:13px}
+ .searchrow{padding:3px 10px 8px}.searchrow input{height:36px}.find{padding:0 16px}
+ main{padding:4px 10px 86px}.panel{padding:10px 12px;border-radius:20px}h2{font-size:16px}
+ .cats{padding:8px 0 2px}.cat{flex-basis:64px;padding:8px 4px;border-radius:16px}.cat .ic{font-size:19px}
+ .recwrap{gap:10px;margin-top:10px}.reccard{padding:10px 12px;border-radius:20px}.reccard h2{font-size:15px}
+ .micbtn{width:68px;height:68px;font-size:30px;margin:6px auto 2px;border-width:4px}
+ .reclabel{font-size:15px}.recname{margin-top:6px}.recname input{height:34px}
+ .recnote{display:none}.reclist{max-height:150px;margin-top:6px}
+ .section{margin-top:14px}.grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 10px}
+ nav .inner{padding:3px 8px}nav button{font-size:11px}nav button .nic{font-size:18px}
+ .shuffle{width:38px;height:38px;font-size:19px;transform:translateY(-5px)}
+ #mini{bottom:70px}
+ .sheet{max-height:94%;padding:14px 16px}
+ #player .pinner{padding:8px 14px}.framebox{flex:1;min-height:0}
+ .framebox iframe{height:100%;aspect-ratio:auto}
+ .ptitle{margin-top:8px}.remote{margin-top:8px}.remote button,.remote a{padding:6px 12px}
 }
 header{background:rgba(255,240,243,.96)}
 .hbar h1{color:#e83e63}
@@ -96,6 +121,15 @@ nav{background:rgba(255,247,248,.97)}
 .recitem audio{width:100%;height:36px;margin-top:6px}
 .recempty{color:var(--dim);text-align:center;padding:28px 8px;line-height:1.8}
 </style></head><body><div id="rotate">
+<script>
+/* 強制橫式尺寸校正：用實際像素把轉橫的容器填滿整個螢幕，不留白邊 */
+(function(){var r=document.getElementById("rotate");
+function fit(){var w=window.innerWidth,h=window.innerHeight;
+ if(h>w&&w<=900){r.style.width=h+"px";r.style.height=w+"px";r.style.left=w+"px";r.style.top="0px";}
+ else{r.style.width="";r.style.height="";r.style.left="";r.style.top="";}}
+fit();window.addEventListener("resize",fit);window.addEventListener("orientationchange",function(){setTimeout(fit,60);setTimeout(fit,300);});
+if(window.visualViewport)window.visualViewport.addEventListener("resize",fit);})();
+</script>
 <div class="wrap" id="bannerWrap"><img class="banner" src="ktv-banner.svg" alt="WenCastle KTV 橫幅"></div>
 <header><div class="wrap"><div class="hbar"><span class="logo">🏠</span><h1>溫家堡歌唱間</h1><div class="avatar">溫</div></div>
 <form class="searchrow" id="searchForm"><input id="q" type="search" placeholder="打歌名或歌手，或貼 YouTube 連結…" autocomplete="off"><button class="find" type="submit">找歌</button></form></div></header>
