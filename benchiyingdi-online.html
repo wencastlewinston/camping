@@ -430,7 +430,7 @@ html.compact .celebrateHint{font-size:11.5px;line-height:1.35}
 
 /* 連線對戰 / 取名筆 / 排行榜分頁 */
 .penBtn{border:2px solid #ffb3d1;background:#fff;color:#c24d7e;border-radius:50%;width:30px;height:30px;font-size:16px;font-weight:900;line-height:1;touch-action:manipulation;flex:none}
-.charCard .penBtn{position:absolute;top:4px;left:4px;z-index:2}
+.charCard .penBtn{position:static;flex:none;width:26px;height:26px;font-size:14px} .charCard .nmrow{display:flex;align-items:center;justify-content:center;gap:4px;width:100%;max-width:100%} .charCard .nm{min-width:0;flex:0 1 auto} #teamName{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} #teamRow .penBtn{flex:none} #pickSummary small .penTip{color:#fff;background:#ff7eb0;border-radius:999px;padding:1px 8px}
 .rankTabs{display:flex;gap:8px;margin:6px 0}
 .rankTab{flex:1;border:2px solid #ffb3d1;background:#fff;color:#c24d7e;border-radius:999px;padding:8px;font-size:16px;font-weight:900;touch-action:manipulation}
 .rankTab.sel{background:#ff7eb0;color:#fff}
@@ -656,7 +656,7 @@ html.compact #nameModalInput{font-size:19px;padding:9px;margin:8px 0}
         <div class="heroChip">第 1 關・觀星賞月營地（新竹尖石）・繞營區 3 圈</div>
       </div>
       <div class="body">
-        <div class="secTitle"><span class="stepBadge">1</span>選角色<input id="customNameInput" class="hidden" type="text" maxlength="8" placeholder="✏️ 打你的名字（預設：自訂）" autocomplete="off" aria-label="自訂角色名稱"></div>
+        <div class="secTitle"><span class="stepBadge">1</span>選角色<input id="customNameInput" class="hidden" type="text" maxlength="6" placeholder="✏️ 打你的名字（預設：自訂）" autocomplete="off" aria-label="自訂角色名稱"></div>
         <div id="charRow"></div>
         <div class="secTitle"><span class="stepBadge">2</span>選車（Q 版卡丁車）</div>
         <div id="carRow"></div>
@@ -696,7 +696,7 @@ html.compact #nameModalInput{font-size:19px;padding:9px;margin:8px 0}
     <div class="roomHead">
       <div><div class="roomCodeLabel">房號</div><div id="roomCode">----</div></div>
       <div class="roomMeta"><div id="roomRole">🏠 你是房主</div><div id="roomCount">1 / 4 人</div>
-      <div id="teamRow"><span id="teamName">車隊：未自訂</span><button type="button" class="penBtn" id="teamPenBtn" aria-label="自訂車隊名稱">✎</button></div></div>
+      <div id="teamRow"><button type="button" class="penBtn" id="teamPenBtn" aria-label="自訂車隊名稱">✎</button><span id="teamName">車隊：未自訂</span></div></div>
       <div class="roomLevelBox">
         <button type="button" class="levelArrow" id="roomLvPrev">◀</button>
         <div id="roomLevel">第 1 露</div>
@@ -5575,15 +5575,15 @@ var customName="";
 var customNames={};
 try{customNames=JSON.parse(localStorage.getItem("benchiyingdi-names-v1")||"{}")||{};}catch(e){customNames={};}
 function saveCustomNames(){try{localStorage.setItem("benchiyingdi-names-v1",JSON.stringify(customNames));}catch(e){}}
-function charCustomName(i){var v=customNames[i];return (typeof v==="string"&&v.trim())?v.trim().slice(0,12):"";}
+function charCustomName(i){var v=customNames[i];return (typeof v==="string"&&v.trim())?v.trim().slice(0,6):"";}
 function charName(i){
   var idx=(i==null?selChar:i),ch=CHARACTERS[idx];
   return charCustomName(idx)||(ch.custom?((customName||"").trim()||"自訂"):ch.name);
 }
 var nameModalCb=null;
-function openNameModal(title,current,cb){
+function openNameModal(title,current,cb,max){
   nameModalCb=cb;$("nameModalTitle").textContent=title;
-  var inp=$("nameModalInput");inp.value=current||"";
+  var inp=$("nameModalInput");inp.maxLength=max||12;inp.value=current||"";
   $("nameModal").classList.remove("hidden");
   setTimeout(function(){try{inp.focus();}catch(e){}},60);
 }
@@ -5630,15 +5630,15 @@ function carSVG(car){
 }
 function renderPickSummary(){
   $("pickSummary").innerHTML="🚙 "+escHtml(charName())+" × "+CARS[selCar].name
-    +"<small>Q 版卡丁車・左搖桿轉向・右圓鈕油門／煞車／加速</small>";
+    +"<small>Q 版卡丁車・左搖桿轉向・右圓鈕油門／煞車／加速 <span class=\"penTip\">點筆可取名</span></small>";
 }
 (function buildPickers(){
   var cr=$("charRow");
   CHARACTERS.forEach(function(ch,i){
     var b=document.createElement("button");
     b.className="charCard"+(i===selChar?" sel":"");
-    b.innerHTML='<span class="penBtn" role="button" aria-label="幫'+ch.name+'取名">✎</span><img src="'+ch.img+'" alt="'+(ch.custom?"紅色問號人":ch.name)+' Q版角色"><div class="nm">'+escHtml(charName(i))+'</div><div class="ds">'+ch.desc+'</div>';
-    b.querySelector('.penBtn').addEventListener('click',function(ev){ev.stopPropagation();openNameModal('幫「'+ch.name+'」取名',charCustomName(i),function(v){if(v){customNames[i]=v;saveCustomNames();refreshCharCardNames();beep(880,0.1,'sine',0.08);}});});
+    b.innerHTML='<img src="'+ch.img+'" alt="'+(ch.custom?"紅色問號人":ch.name)+' Q版角色"><div class="nmrow"><span class="penBtn" role="button" aria-label="幫'+ch.name+'取名">✎</span><div class="nm">'+escHtml(charName(i))+'</div></div><div class="ds">'+ch.desc+'</div>';
+    b.querySelector('.penBtn').addEventListener('click',function(ev){ev.stopPropagation();openNameModal('幫「'+ch.name+'」取名',charCustomName(i),function(v){if(v){customNames[i]=v;saveCustomNames();refreshCharCardNames();beep(880,0.1,'sine',0.08);}},6);});
     b.addEventListener("click",function(){
       selChar=i;
       cr.querySelectorAll(".charCard").forEach(function(el,j){el.classList.toggle("sel",j===i);});
@@ -5664,7 +5664,7 @@ function renderPickSummary(){
 })();
 /* 自訂名稱：打字即時換到問號人卡片與下方摘要；清空就回到「自訂」 */
 $("customNameInput").addEventListener("input",function(e){
-  customName=(e.target.value||"").trim().slice(0,8);
+  customName=(e.target.value||"").trim().slice(0,6);
   if(customName){customNames[CHARACTERS.length-1]=customName;saveCustomNames();}
   var cards=$("charRow").querySelectorAll(".charCard");
   var nm=cards[CHARACTERS.length-1]&&cards[CHARACTERS.length-1].querySelector(".nm");
@@ -9857,13 +9857,6 @@ function resetRace(){
   updateHUD();
 }
 function startRace(){
-  if(!netMode&&!charCustomName(selChar)){
-    openNameModal("先幫「"+CHARACTERS[selChar].name+"」取名",charName(selChar),function(v){
-      if(!v){showToast("沒取名不能開始");return;}
-      customNames[selChar]=v;saveCustomNames();refreshCharCardNames();startRace();
-    });
-    return;
-  }
   updateHudTitle();
   try{
     buildPlayerCar();
@@ -10514,7 +10507,7 @@ $("boardCloseBtn").addEventListener("click",function(){
   $("boardScreen").classList.add("hidden");
   $("titleScreen").classList.remove("hidden");
 });
-$("nameModalOk").addEventListener("click",function(){var v=($("nameModalInput").value||"").trim().slice(0,12);var cb=nameModalCb;closeNameModal();if(cb)cb(v);});
+$("nameModalOk").addEventListener("click",function(){var v=($("nameModalInput").value||"").trim().slice(0,$("nameModalInput").maxLength||12);var cb=nameModalCb;closeNameModal();if(cb)cb(v);});
 $("nameModalCancel").addEventListener("click",function(){var cb=nameModalCb;closeNameModal();if(cb)cb("");});
 $("nameModalInput").addEventListener("keydown",function(e){if(e.key==="Enter")$("nameModalOk").click();});
 $("toRegisterBtn").addEventListener("click",function(){
