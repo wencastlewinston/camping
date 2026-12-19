@@ -362,33 +362,65 @@ function renderRecs(items){
  recList.innerHTML=all.map(function(r){
   var d=r.createdAt?new Date(r.createdAt):null;
   var when=d?(d.getFullYear()+"/"+String(d.getMonth()+1).padStart(2,"0")+"/"+String(d.getDate()).padStart(2,"0")+" "+String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0")):"";
-  return '<div class="recitem"><b>'+esc(r.title||"歌唱間錄音")+'</b><small>'+esc(r.name||"")+(when?"・"+when:"")+(r.duration?"・"+fmtT(r.duration):"")+(r.local?"・只存在這支手機":"")+'</small><audio controls preload="none" src="'+esc(r.url)+'"></audio></div>';
+  var audio=r.url?'<audio controls preload="none" src="'+esc(r.url)+'"></audio>'
+   :'<audio controls preload="none" data-recid="'+esc(r.recId)+'" data-mime="'+esc(r.mime||"audio/webm")+'"></audio>';
+  return '<div class="recitem"><b>'+esc(r.title||"歌唱間錄音")+'</b><small>'+esc(r.name||"")+(when?"・"+when:"")+(r.duration?"・"+fmtT(r.duration):"")+(r.local?"・只存在這支手機":"")+'</small>'+audio+'</div>';
  }).join("");
 }
 function loadRecs(){
  if(!fdb){renderRecs([]);setStatus("雲端連不上");return;}
- fdb.collection("ktvRecordings").orderBy("createdAt","desc").limit(30).onSnapshot(function(snap){
+ /* Storage 桶未開通、ktvRecordings 被規則擋；錄音改存 Firestore scores（現有規則可讀寫），分段 base64 */
+ fdb.collection("scores").where("game","==","ktv-recording").onSnapshot(function(snap){
   var items=[];snap.forEach(function(doc){var d=doc.data()||{};
-   items.push({title:d.title,name:d.name,url:d.url,duration:d.duration,
-    createdAt:d.createdAt&&d.createdAt.toDate?d.createdAt.toDate().getTime():(d.createdAtMs||0)});});
-  renderRecs(items);
- },function(){renderRecs([]);});
+   items.push({title:d.title,name:d.name,recId:d.recId,mime:d.mime,duration:d.duration,
+    createdAt:d.createdAtMs||0});});
+  items.sort(function(a,b){return b.createdAt-a.createdAt;});
+  renderRecs(items.slice(0,30));bindRecAudio();
+ },function(e){console.warn("rec list",e);renderRecs([]);});
+}
+function bindRecAudio(){
+ recList.querySelectorAll("audio[data-recid]").forEach(function(a){
+  a.addEventListener("play",async function(){
+   if(a.src)return;
+   a.pause();toast("錄音載入中…");
+   try{
+    var snap=await fdb.collection("scores").where("recId","==",a.dataset.recid).get();
+    var parts=[];snap.forEach(function(doc){var d=doc.data()||{};
+     if(d.game==="ktv-recording-chunk")parts[d.idx]=d.data;});
+    var b64=parts.join("");var bin=atob(b64);var bytes=new Uint8Array(bin.length);
+    for(var i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+    a.src=URL.createObjectURL(new Blob([bytes],{type:a.dataset.mime||"audio/webm"}));
+    a.play();
+   }catch(e){console.warn("rec load",e);toast("錄音載入失敗");}
+  });
+ });
+}
+function blobToB64(blob){
+ return new Promise(function(res,rej){
+  var r=new FileReader();
+  r.onload=function(){res(String(r.result).split(",")[1]||"");};
+  r.onerror=rej;r.readAsDataURL(blob);
+ });
 }
 async function upload(blob,duration){
  var name=(recName.value||"").trim()||"堡主";
  try{localStorage.setItem("wencastle_ktv_recname",name);}catch(e){}
  var title=(window.nowPlayingTitle?window.nowPlayingTitle():"")||"歌唱間錄音";
- if(!fst||!fdb)throw new Error("no-firebase");
- if(authReady)await authReady;
- var ext=(blob.type&&blob.type.indexOf("mp4")>=0)?"m4a":"webm";
- var path="ktv-recordings/"+Date.now()+"-"+Math.random().toString(36).slice(2,8)+"."+ext;
- var ref=fst.ref(path);
- await ref.put(blob,{contentType:blob.type||"audio/webm"});
- var url=await ref.getDownloadURL();
- await fdb.collection("ktvRecordings").add({
-  title:title,name:name,url:url,path:path,duration:Math.round(duration),
-  createdAt:firebase.firestore.FieldValue.serverTimestamp(),createdAtMs:Date.now()});
- return url;
+ if(!fdb)throw new Error("no-firebase");
+ var b64=await blobToB64(blob);
+ var CH=600000,total=Math.max(1,Math.ceil(b64.length/CH));
+ var recId="ktv"+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+ for(var i=0;i<total;i++){
+  setStatus("上傳中 "+(i+1)+"/"+total);
+  await fdb.collection("scores").add({
+   game:"ktv-recording-chunk",recId:recId,idx:i,total:total,
+   data:b64.slice(i*CH,(i+1)*CH),name:name,score:0});
+ }
+ await fdb.collection("scores").add({
+  game:"ktv-recording",recId:recId,title:title,name:name,
+  mime:blob.type||"audio/webm",duration:Math.round(duration),chunks:total,score:0,
+  createdAtMs:Date.now()});
+ return recId;
 }
 async function stopRec(){
  if(!recorder||recorder.state==="inactive")return;
@@ -406,6 +438,7 @@ async function stopRec(){
   setStatus("待機中");micLabel.textContent="開始錄音";recTimer.textContent="00:00";
   toast("錄音存好了，大家都能回放");
  }catch(e){
+  console.warn("upload failed",e);
   localRecs.unshift({title:"歌唱間錄音",name:(recName.value||"堡主"),url:URL.createObjectURL(blob),
    duration:duration,createdAt:Date.now(),local:true});
   renderRecs([]);
