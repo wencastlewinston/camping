@@ -67,10 +67,13 @@ body{background:linear-gradient(135deg,#fff0f3,#ffe9ec 55%,#e8f7ef);padding-bott
 #rotate{height:100vh;height:100dvh;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;background:linear-gradient(135deg,#fff0f3,#ffe9ec 55%,#e8f7ef)}
 /* 強制橫式：手機直放時整頁轉90度。尺寸不用dvh/dvw（部分手機瀏覽器算錯會只剩一半），
    先用vh/vw打底，再由下方JS用innerWidth/innerHeight實際像素校正。 */
+html{background:#fff0f3}
 @media (orientation:portrait) and (max-width:900px){
- html,body{height:100%;overflow:hidden}
+ html,body{height:100%;overflow:hidden;background:#fff0f3}
  body{position:fixed;inset:0}
- #rotate{position:fixed;top:0;left:100vw;width:100vh;height:100vw;transform:rotate(90deg);transform-origin:top left}
+ /* 中心定位旋轉：容器中心對齊畫面中心，寬=畫面高、高=畫面寬，轉90度後正好填滿，
+    不靠left:100vw推算（捲軸/工具列會讓vw/vh與可見區不一致而裁切或留白） */
+ #rotate{position:fixed;top:50%;left:50%;width:100vh;height:100vw;width:100lvh;height:100lvw;transform:translate(-50%,-50%) rotate(90deg);transform-origin:center center}
 }
 /* 橫式緊湊版面：強制橫式（直放轉橫）與手機真橫放共用，避免橫幅吃掉一半畫面 */
 @media (orientation:portrait) and (max-width:900px), (orientation:landscape) and (max-height:500px){
@@ -124,11 +127,24 @@ nav{background:rgba(255,247,248,.97)}
 <script>
 /* 強制橫式尺寸校正：用實際像素把轉橫的容器填滿整個螢幕，不留白邊 */
 (function(){var r=document.getElementById("rotate");
-function fit(){var w=window.innerWidth,h=window.innerHeight;
- if(h>w&&w<=900){r.style.width=h+"px";r.style.height=w+"px";r.style.left=w+"px";r.style.top="0px";}
- else{r.style.width="";r.style.height="";r.style.left="";r.style.top="";}}
-fit();window.addEventListener("resize",fit);window.addEventListener("orientationchange",function(){setTimeout(fit,60);setTimeout(fit,300);});
-if(window.visualViewport)window.visualViewport.addEventListener("resize",fit);})();
+var mq=window.matchMedia("(orientation:portrait) and (max-width:900px)");
+function fit(){
+ /* 用實際可見區尺寸（visualViewport優先，工具列/捲軸不算在內），寬高互換填滿 */
+ var vv=window.visualViewport;
+ var w=vv?vv.width:window.innerWidth, h=vv?vv.height:window.innerHeight;
+ if(mq.matches&&h>w){r.style.width=h+"px";r.style.height=w+"px";}
+ else{r.style.width="";r.style.height="";}}
+fit();
+document.addEventListener("DOMContentLoaded",fit);
+window.addEventListener("load",fit);
+window.addEventListener("resize",fit);
+window.addEventListener("orientationchange",function(){[60,300,600].forEach(function(t){setTimeout(fit,t);});});
+window.addEventListener("focus",fit);
+document.addEventListener("visibilitychange",fit);
+if(window.visualViewport){window.visualViewport.addEventListener("resize",fit);window.visualViewport.addEventListener("scroll",fit);}
+if(window.ResizeObserver)new ResizeObserver(fit).observe(document.documentElement);
+/* 開頁時瀏覽器面板/工具列還在變尺寸，前5秒定時重算，避免停在半高尺寸 */
+var n=0,iv=setInterval(function(){fit();if(++n>=20)clearInterval(iv);},250);})();
 </script>
 <div class="wrap" id="bannerWrap"><img class="banner" src="ktv-banner.svg" alt="WenCastle KTV 橫幅"></div>
 <header><div class="wrap"><div class="hbar"><span class="logo">🏠</span><h1>溫家堡歌唱間</h1><div class="avatar">溫</div></div>
