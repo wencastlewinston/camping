@@ -467,36 +467,15 @@
           <div class="glow-lab"><span>發光版</span><b>+60</b></div>
           <div class="glow-faces" id="glowFaces"></div>
         </div>
-        <p class="ov-sub">李公館 12 人全員出動！一般 <b>30 分</b>，發光版 <b>60 分</b>（雙倍、消失快，金光快敲）。連打集滿 <b>TURBO</b>：6 秒雙倍、跳更快更多！連擊每 5 下倍率 +1（最高 x4）。</p>
+        <p class="ov-sub">一般30分，發光版60分。連打集滿TURBO：6秒雙倍；連擊每5下倍率+1 (最高x4)</p>
         <button class="big-btn" id="playBtn" type="button">▶ PLAY</button>
       </div>
     </div>
 
-    <div class="overlay" id="countOv" hidden><div class="count-num" id="countNum">3</div></div>
-
-    <div class="overlay" id="pauseOv" hidden>
+    <div class="overlay" id="nameOv" hidden>
       <div class="ov-card">
-        <div class="ov-title">暫停中</div>
-        <p class="ov-sub">喘口氣，李公館 12 人在洞裡等你。</p>
-        <div class="btn-row">
-          <button class="big-btn" id="resumeBtn" type="button">繼續打</button>
-          <button class="ghost-btn" id="restartBtn" type="button">重新開始</button>
-        </div>
-      </div>
-    </div>
-
-    <div class="overlay" id="endOv" hidden>
-      <div class="ov-card">
-        <div class="ov-title red">TIME UP!</div>
-        <div class="rank"><span class="rank-lab">稱號</span><b id="rankTxt">新手小錘</b></div>
-        <div class="final-score" id="finalScore">0</div>
-        <div class="new-best" id="newBest" hidden>★ NEW BEST ★</div>
-        <div class="stats">
-          <div class="stat"><div class="n" id="stHits">0</div><div class="t">打中次數</div></div>
-          <div class="stat"><div class="n" id="stCombo">x1</div><div class="t">最高連擊</div></div>
-          <div class="stat"><div class="n" id="stGlow">0</div><div class="t">發光命中</div></div>
-          <div class="stat"><div class="n" id="stAcc">0%</div><div class="t">命中率</div></div>
-        </div>
+        <div class="ov-title">取名</div>
+        <p class="ov-sub">打完自動上榜，不用改就直接開始</p>
         <div class="name-chips" id="nameChips" aria-label="選名字">
           <button class="name-chip" type="button" data-name="阿公">阿公</button>
           <button class="name-chip" type="button" data-name="阿嬤">阿嬤</button>
@@ -512,9 +491,41 @@
           <button class="name-chip" type="button" data-name="布丁">布丁</button>
         </div>
         <div class="name-row">
-          <input class="name-input" id="nameInput" type="text" maxlength="12" placeholder="點上面選名字，或自己輸入" aria-label="你的名字" autocomplete="off" enterkeyhint="done">
-          <button class="save-btn" id="saveBtn" type="button">存分數</button>
+          <input class="name-input" id="nameInput" type="text" maxlength="12" value="打擊小夥伴" placeholder="打擊小夥伴" aria-label="你的名字" autocomplete="off" enterkeyhint="done">
         </div>
+        <div class="btn-row">
+          <button class="big-btn" id="nameStartBtn" type="button">開始</button>
+          <button class="ghost-btn" id="nameBackBtn" type="button">回主畫面</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="overlay" id="countOv" hidden><div class="count-num" id="countNum">3</div></div>
+
+    <div class="overlay" id="pauseOv" hidden>
+      <div class="ov-card">
+        <div class="ov-title">暫停中</div>
+        <p class="ov-sub">遊戲暫停</p>
+        <div class="btn-row">
+          <button class="big-btn" id="resumeBtn" type="button">繼續打</button>
+          <button class="ghost-btn" id="restartBtn" type="button">重新開始</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="overlay" id="endOv" hidden>
+      <div class="ov-card">
+        <div class="ov-title red">時間到！</div>
+        <div class="rank"><span class="rank-lab">稱號</span><b id="rankTxt">星火鐵槌</b></div>
+        <div class="final-score" id="finalScore">0</div>
+        <div class="new-best" id="newBest" hidden>★ 新紀錄 ★</div>
+        <div class="stats">
+          <div class="stat"><div class="n" id="stHits">0</div><div class="t">打中次數</div></div>
+          <div class="stat"><div class="n" id="stCombo">x1</div><div class="t">最高連擊</div></div>
+          <div class="stat"><div class="n" id="stGlow">0</div><div class="t">發光命中</div></div>
+          <div class="stat"><div class="n" id="stAcc">0%</div><div class="t">命中率</div></div>
+        </div>
+        <p class="lb-status" id="autoSaveStatus">自動上榜中…</p>
         <div class="btn-row">
           <button class="big-btn" id="againBtn" type="button">再打一次</button>
           <button class="ghost-btn lb-btn" id="rankBtnEnd" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="#A67C44" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0z" fill="#E8B33C"/><path d="M7 5H4a3 3 0 0 0 3 4M17 5h3a3 3 0 0 1-3 4"/><path d="M12 14v3M8.5 20h7M12 17l-2 3h4z" fill="#E8B33C"/></svg>排行榜</button>
@@ -532,7 +543,7 @@
       </div>
     </div>
 
-  <p class="foot">李公館 12 人全員出動・一般 30 分・發光雙倍 60 分</p>
+  <p class="foot">一般30分，發光版60分</p>
 </div>
 
 <div id="mallet" aria-hidden="true"><svg viewBox="0 0 96 96" width="72" height="72" aria-hidden="true"><path d="M18 8H78A10 10 0 0 1 88 18V30A10 10 0 0 1 78 40H56V82A8 8 0 0 1 40 82V40H18A10 10 0 0 1 8 30V18A10 10 0 0 1 18 8Z" fill="#C9A96A" stroke="#4A3520" stroke-width="5" stroke-linejoin="round"/><rect x="8" y="8" width="80" height="32" rx="10" fill="#D94F3D" stroke="#4A3520" stroke-width="5"/><rect x="16" y="14" width="24" height="6" rx="3" fill="#fff" opacity=".7"/></svg></div>
@@ -799,6 +810,7 @@
   var lbReturn="startOv", savedThisRound=false, lastSavedId=null;
   var sharedRows=null, sharedState="idle"; /* idle | loading | ok | error */
   var sharedSavedId=null, sharedSavedName="";
+  var playerName="打擊小夥伴";
   var fbDb=null;
   try{
     if(window.firebase && firebase.initializeApp && firebase.firestore){
@@ -917,15 +929,10 @@
     for(var i=0;i<chips.length;i++)
       chips[i].classList.toggle("sel",chips[i].dataset.name===v);
   }
-  function nameChanged(){
-    syncNameChips();
-    if(savedThisRound){
-      $("saveBtn").disabled=false; $("saveBtn").textContent="更新名字";
-    }
-  }
+  function nameChanged(){ syncNameChips(); }
   function saveScore(){
-    if(phase!=="end") return;
-    var name=$("nameInput").value.trim().slice(0,12) || "無名玩家";
+    if(phase!=="end" || savedThisRound) return;
+    var name=(playerName||"").trim().slice(0,12) || "打擊小夥伴";
     /* local copy first: offline fallback + personal record */
     var arr=loadLB(), entry=null;
     for(var i=0;i<arr.length;i++){ if(lastSavedId && arr[i].id===lastSavedId){ entry=arr[i]; break; } }
@@ -942,34 +949,27 @@
       try{ localStorage.setItem("da-bao-zhu-best",String(best)); }catch(e){} }
     sfx.glow();
     if(!fbDb){
-      $("saveBtn").disabled=true; $("saveBtn").textContent="已儲存";
-      openLB("endOv",entry.id,"分數存好了（這台手機），共用排行目前連不上");
+      $("autoSaveStatus").textContent="成績已存這台手機，共用排行目前連不上";
       return;
     }
-    if(sharedSavedId && sharedSavedName===name){
-      $("saveBtn").disabled=true; $("saveBtn").textContent="已儲存";
-      openLB("endOv",sharedSavedId);
-      return;
-    }
-    $("saveBtn").disabled=true; $("saveBtn").textContent="儲存中…";
+    $("autoSaveStatus").textContent="自動上榜中…";
     fbDb.collection("scores").add({
       game:GAME_ID, name:name, score:score, level:CURRENT_LEVEL, levelName:CURRENT_LEVEL_NAME,
       ts:firebase.firestore.FieldValue.serverTimestamp()
     }).then(function(ref){
       sharedSavedId=ref.id; sharedSavedName=name;
-      $("saveBtn").disabled=true; $("saveBtn").textContent="已儲存";
-      return fetchShared().then(function(){ openLB("endOv",ref.id); });
+      $("autoSaveStatus").textContent="✓ 已自動上榜";
+      return fetchShared();
     }).catch(function(){
       sharedState="error";
-      $("saveBtn").disabled=true; $("saveBtn").textContent="已儲存";
-      openLB("endOv",entry.id,"分數存好了（這台手機），共用排行目前連不上");
+      $("autoSaveStatus").textContent="成績已存這台手機，共用排行目前連不上";
     });
   }
   fetchShared();
 
   /* ---------- flow ---------- */
   function show(id){
-    ["startOv","countOv","pauseOv","endOv","rankOv"].forEach(function(o){ $(o).hidden=(o!==id); });
+    ["startOv","nameOv","countOv","pauseOv","endOv","rankOv"].forEach(function(o){ $(o).hidden=(o!==id); });
   }
   function resetRound(){
     score=0; streak=0; maxCombo=1; heat=0; turboUntil=-1;
@@ -1011,32 +1011,30 @@
     $("bestVal").textContent=best;
     $("finalScore").textContent=score;
     $("newBest").hidden=!isBest;
-    var rank=score>=2300?"打擊大師":score>=1500?"堡主剋星":score>=800?"敲敲高手":"新手小錘";
+    var rank=score>=2300?"傳說鑄槌":score>=1500?"彩虹神槌":score>=800?"月夜鍛槌":"星火鐵槌";
     $("rankTxt").textContent=rank;
     $("stHits").textContent=hits;
     $("stCombo").textContent="x"+maxCombo;
     $("stGlow").textContent=glowHits;
     $("stAcc").textContent=(taps?Math.round(hits/taps*100):0)+"%";
     savedThisRound=false; lastSavedId=null; sharedSavedId=null; sharedSavedName="";
-    var lastName=""; try{ lastName=localStorage.getItem(NAME_KEY)||""; }catch(e){}
-    $("nameInput").value=lastName; $("nameInput").disabled=false;
-    syncNameChips();
-    $("saveBtn").disabled=false; $("saveBtn").textContent="存分數";
+    $("autoSaveStatus").textContent="自動上榜中…";
     show("endOv"); sfx.end(); renderHUD(ROUND);
+    saveScore();
   }
 
   /* ---------- main loop ---------- */
   function loop(){
     requestAnimationFrame(loop);
     if(phase==="countdown"){
-      var ct=elapsed(), label=ct<600?"3":ct<1200?"2":ct<1800?"1":"WHACK!";
+      var ct=elapsed(), label=ct<600?"3":ct<1200?"2":ct<1800?"1":"GO!";
       if(label!==lastCountShown){
         lastCountShown=label;
         var el=$("countNum"); el.textContent=label;
-        el.classList.toggle("go",label==="WHACK!");
+        el.classList.toggle("go",label==="GO!");
         el.animate([{transform:"scale(1.5) rotate(-4deg)",opacity:0},{transform:"scale(1) rotate(0deg)",opacity:1}],
           {duration:240,easing:"cubic-bezier(.34,1.45,.64,1)"});
-        sfx.count(label==="WHACK!");
+        sfx.count(label==="GO!");
       }
       if(ct>=2400) startRound();
     }else if(phase==="playing"){
@@ -1074,11 +1072,21 @@
   $("pauseBtn").addEventListener("click",function(){
     if(phase==="paused") resumeGame(); else pauseGame();
   });
-  $("playBtn").addEventListener("click",startCountdown);
+  $("playBtn").addEventListener("click",function(){
+    var lastName=""; try{ lastName=localStorage.getItem(NAME_KEY)||""; }catch(e){}
+    $("nameInput").value=lastName || "打擊小夥伴";
+    syncNameChips();
+    show("nameOv"); sfx.pop();
+  });
+  $("nameStartBtn").addEventListener("click",function(){
+    playerName=$("nameInput").value.trim().slice(0,12) || "打擊小夥伴";
+    try{ localStorage.setItem(NAME_KEY,playerName); }catch(e){}
+    startCountdown();
+  });
+  $("nameBackBtn").addEventListener("click",function(){ show("startOv"); });
   $("rankBtnStart").addEventListener("click",function(){ openLB("startOv"); });
   $("rankBtnEnd").addEventListener("click",function(){ openLB("endOv",savedThisRound?(sharedSavedId||lastSavedId):null); });
   $("rankCloseBtn").addEventListener("click",function(){ show(lbReturn); });
-  $("saveBtn").addEventListener("click",saveScore);
   $("nameChips").addEventListener("click",function(e){
     var chip=e.target.closest(".name-chip");
     if(!chip) return;
@@ -1088,11 +1096,11 @@
   });
   $("nameInput").addEventListener("input",nameChanged);
   $("nameInput").addEventListener("keydown",function(e){
-    if(e.key==="Enter" && !e.isComposing && e.keyCode!==229) saveScore();
+    if(e.key==="Enter" && !e.isComposing && e.keyCode!==229) $("nameStartBtn").click();
   });
   /* keep the name field above the on-screen keyboard */
   function fitEndOverlay(){
-    var ov=$("endOv");
+    var ov=$("nameOv");
     if(document.activeElement===$("nameInput") && window.visualViewport)
       ov.style.height=window.visualViewport.height+"px";
     else
