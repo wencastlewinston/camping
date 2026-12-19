@@ -59,10 +59,11 @@ nav button .nic{font-size:23px}nav button.on{color:var(--deep)}
 #mini button{border:0;border-radius:50%;width:42px;height:42px;background:#ff0000;color:#fff;font-size:18px}
 .toast{position:fixed;left:50%;bottom:120px;transform:translateX(-50%) translateY(80px);background:#4a3226;color:#fff;padding:11px 20px;border-radius:999px;z-index:80;transition:transform .25s,opacity .25s,visibility .25s;max-width:92vw;text-align:center;opacity:0;visibility:hidden;pointer-events:none}
 .toast.show{transform:translateX(-50%);opacity:1;visibility:visible}
+.acct{background:var(--card);border-radius:20px;padding:16px;margin-top:14px;text-align:center}.acct img{width:52px;height:52px;border-radius:50%}.acct .nm{font-weight:900;margin-top:6px}.acct .em{color:var(--dim);font-size:13px;word-break:break-all}.acct p{color:var(--dim);font-size:13px;line-height:1.7}.gbtn{background:#fff;border:1.5px solid var(--border);border-radius:999px;padding:11px 22px;font-weight:900;box-shadow:0 4px 14px rgba(180,130,70,.15)}
 .mygrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:16px}.mygrid button{border:0;border-radius:20px;padding:18px;font-weight:900;background:var(--peach)}
 </style></head><body>
 <div class="wrap" id="bannerWrap"><img class="banner" src="ktv-banner.svg" alt="WenCastle KTV 橫幅"></div>
-<header><div class="wrap"><div class="hbar"><span class="logo">🏠</span><h1>溫家堡 KTV</h1><div class="avatar">溫</div></div>
+<header><div class="wrap"><div class="hbar"><span class="logo">🏠</span><h1>溫家堡 KTV</h1><button class="avatar" id="avatarBtn" style="border:0;padding:0;overflow:hidden" title="帳號">溫</button></div>
 <form class="searchrow" id="searchForm"><input id="q" type="search" placeholder="打歌名或歌手，或貼 YouTube 連結…" autocomplete="off"><button class="find" type="submit">找歌</button></form></div></header>
 <main class="wrap">
 <section class="panel" id="catPanel"><div class="panelhead"><h2>分類點歌 <span class="spark">✨</span></h2><button class="linkbtn" id="mySingersBtn">我的歌手 &gt;</button></div><div class="cats" id="cats"></div></section>
@@ -89,7 +90,7 @@ nav button .nic{font-size:23px}nav button.on{color:var(--deep)}
 
 <div class="sheetbg" id="mySheet"><div class="sheet">
 <div class="panelhead"><h2>溫家堡 WenCastle</h2><button class="linkbtn" data-close="mySheet">✕</button></div>
-<p id="myStats" style="color:var(--dim)"></p>
+<p id="myStats" style="color:var(--dim)"></p><div class="acct" id="acctBox"></div>
 <div class="mygrid"><button id="myRandom">🔀 隨機唱一首</button><button id="myHistory">🕘 唱過的歌</button><button id="mySingers2">🎤 我的歌手</button><button id="myQueue">📋 待播清單</button></div>
 </div></div>
 
@@ -102,10 +103,13 @@ nav button .nic{font-size:23px}nav button.on{color:var(--deep)}
 <button id="favBtn">🤍 收藏</button><a id="pYt" target="_blank" rel="noopener">YT ↗</a>
 </div></div></div>
 <div class="toast" id="toast"></div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
 "use strict";const $=s=>document.querySelector(s);
 const LS={get(k,d){try{const v=localStorage.getItem("wencastle_ktv_"+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem("wencastle_ktv_"+k,JSON.stringify(v))}catch(e){}}};
-let queue=LS.get("queue",[]),favs=LS.get("fav",[]),history=LS.get("history",[]),results=[],view="home",nowPlaying=null,manage=false,editIdx=-1,curIndex="全部",lastTitle="",playing=true,speedIdx=0;
+let queue=LS.get("queue",[]),localFavs=LS.get("fav",[]),favs=[],user=null,cloudReady=false,db=null,auth=null,history=LS.get("history",[]),results=[],view="home",nowPlaying=null,manage=false,editIdx=-1,curIndex="全部",lastTitle="",playing=true,speedIdx=0;
 const ZHUYIN="ㄅㄆㄇㄈㄉㄊㄋㄌㄍㄎㄏㄐㄑㄒㄓㄔㄕㄖㄗㄘㄙㄧㄨㄩ".split("");
 const INDEXES=["全部",...ZHUYIN,"其他",..."ABCDEFGHIJKLMNOPQRSTUVWXYZ".split(""),..."123456789".split("")];
 const DEFAULT_SINGERS=[
@@ -140,6 +144,32 @@ function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("show");cl
 function esc(s){return String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function fmt(sec){if(!sec)return"";return Math.floor(sec/60)+":"+String(Math.floor(sec%60)).padStart(2,"0");}
 function isFav(id){return favs.some(f=>f.id===id);}
+function saveFavs(){LS.set("fav",favs);localFavs=favs;
+ if(user&&db&&cloudReady){db.collection("scores").doc("ktvpl_"+user.uid).set({game:"ktv-playlist",uid:user.uid,name:user.displayName||"",favs:JSON.stringify(favs),updatedAt:Date.now()}).catch(()=>toast("歌單雲端儲存失敗，先存在這支手機"));}}
+function needLogin(){toast("登錄後才有自己的歌單");openSheet("mySheet");}
+function renderAcct(){const b=$("#acctBox");if(!b)return;
+ if(user){b.innerHTML=(user.photoURL?'<img src="'+esc(user.photoURL)+'" alt="">':"")+'<div class="nm">'+esc(user.displayName||"溫家人")+'</div><div class="em">'+esc(user.email||"")+'</div><p>你的歌單存在你的帳號裡，換手機登錄也看得到。</p><button class="btn ghost" id="logoutBtn">登出</button>';
+  $("#logoutBtn").onclick=()=>auth&&auth.signOut();}
+ else{b.innerHTML='<div class="nm">還沒登錄</div><p>沒登錄一樣能點歌唱歌，只是沒有自己的歌單。<br>用 Google 登錄後，歌單存在你的帳號裡。</p><button class="gbtn" id="loginBtn">G　Google 登錄</button>';
+  $("#loginBtn").onclick=login;}
+ const av=$("#avatarBtn");av.innerHTML=user&&user.photoURL?'<img src="'+esc(user.photoURL)+'" style="width:100%;height:100%;object-fit:cover" alt="">':"溫";}
+async function login(){if(!auth)return toast("登錄服務連不上，先唱歌吧");
+ try{await auth.signInWithPopup(new firebase.auth.GoogleAuthProvider());}
+ catch(e){if(e&&(e.code==="auth/popup-blocked"||e.code==="auth/operation-not-supported-in-this-environment")){try{await auth.signInWithRedirect(new firebase.auth.GoogleAuthProvider());}catch(_){toast("登錄失敗，再試一次");}}
+  else if(e&&e.code!=="auth/popup-closed-by-user")toast("登錄失敗，再試一次");}}
+function initAccount(){try{
+ firebase.initializeApp({apiKey:"AIzaSyAm_VoBuxKqVNop6la9eUpLVhL3ZrAwtOQ",authDomain:"wencastle-8b841.firebaseapp.com",projectId:"wencastle-8b841",storageBucket:"wencastle-8b841.firebasestorage.app",messagingSenderId:"798620465523",appId:"1:798620465523:web:d508601934f2e88aa66d06"});
+ auth=firebase.auth();db=firebase.firestore();
+ auth.getRedirectResult().catch(()=>{});
+ auth.onAuthStateChanged(async u=>{user=u;cloudReady=false;
+  if(u){try{const doc=await db.collection("scores").doc("ktvpl_"+u.uid).get();
+    if(doc.exists){try{favs=JSON.parse(doc.data().favs||"[]");}catch(e){favs=[];}}
+    else{favs=Array.isArray(localFavs)?localFavs:[];}
+    cloudReady=true;saveFavs();toast("登錄好了，你的歌單回來了 ❤️");}
+   catch(e){favs=Array.isArray(localFavs)?localFavs:[];toast("歌單雲端讀不到，先用這支手機的");}}
+  else{favs=[];}
+  renderAcct();syncBadges();renderView();});
+ }catch(e){renderAcct();}}
 function extractId(t){t=(t||"").trim();const m=t.match(/(?:youtube\.com\/(?:watch\?[^#]*v=|shorts\/|embed\/|live\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/);if(m)return m[1];if(/^[A-Za-z0-9_-]{11}$/.test(t))return t;return null;}
 function fetchJson(u){const c=new AbortController();const h=setTimeout(()=>c.abort(),7000);return fetch(u,{signal:c.signal}).then(r=>{clearTimeout(h);if(!r.ok)throw 0;return r.json();});}
 async function searchYT(query){const q=encodeURIComponent(query);
@@ -167,7 +197,7 @@ function section(title,sub,list,name,extra){return '<div class="section"><span c
 function lists(){return{results,queue,fav:favs,history};}
 function renderHome(){let h="";
  if(results.length)h+=section("「"+lastTitle+"」",results.length+"首・點縮圖或「點播」馬上唱",results,"results",'<button class="linkbtn" id="clearRes">收起結果</button>');
- else if(favs.length)h+=section("我的歌單","前 "+Math.min(10,favs.length)+" 首",favs.slice(0,10),"fav");
+ else if(user&&favs.length)h+=section("我的歌單","前 "+Math.min(10,favs.length)+" 首",favs.slice(0,10),"fav");
  else if(history.length)h+=section("唱過的歌","前 "+Math.min(10,history.length)+" 首",history.slice(0,10),"history");
  else h='<div class="empty"><div class="big">🎤</div>還沒有歌，先搜尋或去分類點歌吧<br><br><button class="btn" id="goCat">去分類點歌</button></div>';
  $("#content").innerHTML=h;bindCards();
@@ -176,7 +206,8 @@ function renderHome(){let h="";
 function renderView(){syncNav();$("#bannerWrap").style.display=view==="home"?"block":"none";$("#catPanel").style.display=view==="home"?"block":"none";
  if(view==="home")return renderHome();
  if(view==="queue"){$("#content").innerHTML=queue.length?section("待播清單",queue.length+"首・唱完自動接下一首",queue,"queue",'<button class="linkbtn" id="clearQ">清空</button>'):'<div class="empty"><div class="big">📋</div>還沒有待播歌曲<br><button class="btn" id="goCat2">去分類點歌</button></div>';}
- if(view==="fav"){$("#content").innerHTML='<div class="section"><span class="ytbadge">▶</span><h2>我的歌單</h2></div><div class="meta">'+favs.length+'首</div><div class="searchrow" style="padding:0 0 14px"><input id="favQ" placeholder="在歌單裡找…"><button class="find" id="favRandom" style="background:var(--pink)">隨機點一首</button></div><div id="favList"></div>';
+ if(view==="fav"){if(!user){$("#content").innerHTML='<div class="empty"><div class="big">❤️</div>登錄後才有自己的歌單<br>沒登錄一樣能點歌唱歌<br><br><button class="btn" id="favLogin">Google 登錄</button></div>';$("#favLogin").onclick=login;return;}
+  $("#content").innerHTML='<div class="section"><span class="ytbadge">▶</span><h2>我的歌單</h2></div><div class="meta">'+favs.length+'首</div><div class="searchrow" style="padding:0 0 14px"><input id="favQ" placeholder="在歌單裡找…"><button class="find" id="favRandom" style="background:var(--pink)">隨機點一首</button></div><div id="favList"></div>';
   const draw=()=>{const q=($("#favQ").value||"").trim();const list=favs.map((s,i)=>({s,i})).filter(o=>!q||o.s.title.includes(q)||(o.s.author||"").includes(q));
    $("#favList").innerHTML=list.length?'<div class="grid">'+list.map(o=>card(o.s,o.i,"fav")).join("")+'</div>':'<div class="empty">找不到，按愛心存歌進來吧</div>';bindCards();};
   $("#favQ").oninput=draw;$("#favRandom").onclick=randomPlay;draw();return;}
@@ -193,13 +224,13 @@ function bindCards(){const L=lists();
  document.querySelectorAll("[data-up]").forEach(el=>el.onclick=()=>{const i=+el.dataset.up;if(i>0){[queue[i-1],queue[i]]=[queue[i],queue[i-1]];LS.set("queue",queue);renderView();}});
  document.querySelectorAll("[data-down]").forEach(el=>el.onclick=()=>{const i=+el.dataset.down;if(i<queue.length-1){[queue[i+1],queue[i]]=[queue[i],queue[i+1]];LS.set("queue",queue);renderView();}});
  document.querySelectorAll("[data-insert]").forEach(el=>el.onclick=()=>{const s=queue.splice(+el.dataset.insert,1)[0];LS.set("queue",queue);syncBadges();play(s);});}
-function toggleFav(s){if(isFav(s.id)){favs=favs.filter(f=>f.id!==s.id);toast("已取消收藏");}else{favs=[{...s,playCount:s.playCount||0},...favs];toast("已加入歌單 ❤️");}LS.set("fav",favs);syncBadges();renderView();updateFavBtn();}
+function toggleFav(s){if(!user)return needLogin();if(isFav(s.id)){favs=favs.filter(f=>f.id!==s.id);toast("已取消收藏");}else{favs=[{...s,playCount:s.playCount||0},...favs];toast("已加入歌單 ❤️");}saveFavs();syncBadges();renderView();updateFavBtn();}
 function play(s){if(!s)return;nowPlaying=s;playing=true;speedIdx=0;$("#speedBtn").textContent="速度 1x";$("#ppBtn").textContent="⏸ 暫停";
  $("#frame").innerHTML='<iframe id="ytFrame" src="https://www.youtube.com/embed/'+s.id+'?autoplay=1&rel=0&playsinline=1&enablejsapi=1&origin='+encodeURIComponent(location.origin)+'" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen" allowfullscreen></iframe>';
  $("#pTitle").textContent="🔴 "+(s.title||"");$("#pMeta").textContent=(s.author||"")+(s.duration?"・"+fmt(s.duration):"")+"・待播還有 "+queue.length+" 首";
  $("#pYt").href="https://www.youtube.com/watch?v="+s.id;$("#player").classList.add("open");$("#mini").style.display="none";updateFavBtn();
  history=[s,...history.filter(h=>h.id!==s.id)].slice(0,50);LS.set("history",history);
- const f=favs.find(x=>x.id===s.id);if(f){f.playCount=(f.playCount||0)+1;LS.set("fav",favs);}}
+ const f=favs.find(x=>x.id===s.id);if(f){f.playCount=(f.playCount||0)+1;saveFavs();}}
 function updateFavBtn(){if(nowPlaying)$("#favBtn").textContent=isFav(nowPlaying.id)?"❤️ 已收藏":"🤍 收藏";}
 function cmd(func,args){const fr=$("#ytFrame");if(fr)fr.contentWindow.postMessage(JSON.stringify({event:"command",func,args:args||[]}),"*");}
 function closePlayer(){$("#player").classList.remove("open");cmd("pauseVideo");
@@ -207,11 +238,11 @@ function closePlayer(){$("#player").classList.remove("open");cmd("pauseVideo");
   m.style.display="flex";$("#miniPlay").onclick=()=>{$("#player").classList.add("open");m.style.display="none";cmd("playVideo");playing=true;$("#ppBtn").textContent="⏸ 暫停";};
   $("#miniNext").onclick=playNext;m.querySelector(".mt").onclick=$("#miniPlay").onclick;}}
 function playNext(){if(!queue.length){toast("待播是空的，再點一首吧");return;}const n=queue.shift();LS.set("queue",queue);syncBadges();play(n);if(view==="queue")renderView();}
-function randomPlay(){const pool=favs.length?favs:history.length?history:results;if(!pool.length){toast("先存幾首歌再隨機唱");return;}play(pool[Math.floor(Math.random()*pool.length)]);}
-function syncBadges(){const q=$("#qBadge"),f=$("#fBadge");q.textContent=queue.length;q.style.display=queue.length?"block":"none";f.textContent=favs.length;f.style.display=favs.length?"block":"none";}
+function randomPlay(){const pool=(user&&favs.length)?favs:history.length?history:results;if(!pool.length){toast("先存幾首歌再隨機唱");return;}play(pool[Math.floor(Math.random()*pool.length)]);}
+function syncBadges(){const q=$("#qBadge"),f=$("#fBadge");q.textContent=queue.length;q.style.display=queue.length?"block":"none";f.textContent=favs.length;f.style.display=(user&&favs.length)?"block":"none";}
 function syncNav(){document.querySelectorAll("[data-nav]").forEach(b=>b.classList.toggle("on",b.dataset.nav===view));}
 function openSheet(id){$("#"+id).classList.add("open");if(id==="catSheet")renderSingers();
- if(id==="mySheet")$("#myStats").textContent="歌單 "+favs.length+" 首・待播 "+queue.length+" 首・唱過 "+history.length+" 首";}
+ if(id==="mySheet")$("#myStats").textContent=(user?"歌單 "+favs.length+" 首":"還沒登錄，沒有自己的歌單")+"・待播 "+queue.length+" 首・唱過 "+history.length+" 首";}
 function catTile(c,i){return '<button class="cat" data-cat="'+i+'" style="background:'+c[3]+'"><span class="ic">'+c[2]+'</span><b>'+c[0]+'</b><small>'+c[1]+'</small></button>';}
 function renderCats(){const tiles=CATS.map(catTile).join("")+'<button class="cat" id="catSingers" style="background:#ffe3c2"><span class="ic">🎤</span><b>我的歌手</b><small>'+singers.length+' 位歌手</small></button>';
  $("#cats").innerHTML=tiles;$("#sheetCats").innerHTML=CATS.map(catTile).join("");
@@ -250,5 +281,5 @@ $("#saveSinger").onclick=()=>{const name=$("#singerName").value.trim(),idx=$("#s
  if(editIdx>=0){singers[editIdx]={name,idx};editIdx=-1;$("#saveSinger").textContent="新增歌手";}
  else{if(singers.some(s=>s.name===name))return toast("已經在你的歌手名單裡了");singers.push({name,idx});}
  LS.set("singers",singers);$("#singerName").value="";renderSingers();renderCats();toast("歌手已儲存");};
-renderCats();syncBadges();renderView();
+$("#avatarBtn").onclick=()=>openSheet("mySheet");renderCats();syncBadges();renderView();renderAcct();initAccount();
 </script></body></html>
