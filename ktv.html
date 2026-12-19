@@ -60,12 +60,62 @@ nav button .nic{font-size:23px}nav button.on{color:var(--deep)}
 .toast{position:fixed;left:50%;bottom:120px;transform:translateX(-50%) translateY(80px);background:#4a3226;color:#fff;padding:11px 20px;border-radius:999px;z-index:80;transition:transform .25s;max-width:92vw;text-align:center}
 .toast.show{transform:translateX(-50%)}
 .mygrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:16px}.mygrid button{border:0;border-radius:20px;padding:18px;font-weight:900;background:var(--peach)}
-</style></head><body>
+
+/* ===== 歌唱間樣式（照核准樣式圖：粉色橫式） ===== */
+:root{--bg:#fff0f3;--surface:#fff7f8;--card:#ffffff;--text:#6b3a3a;--dim:#b98a8a;--border:#ffd6de;--accent:#ff5c7a;--deep:#e83e63;--peach:#ffe3e8;--pink:#ff5c7a}
+body{background:linear-gradient(135deg,#fff0f3,#ffe9ec 55%,#e8f7ef);padding-bottom:0}
+#rotate{height:100dvh;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin}
+@media (orientation:portrait) and (max-width:900px){
+ #rotate{position:fixed;top:0;left:100dvw;width:100dvh;height:100dvw;transform:rotate(90deg);transform-origin:top left}
+}
+header{background:rgba(255,240,243,.96)}
+.hbar h1{color:#e83e63}
+.banner{aspect-ratio:4/1}
+.panel{border:2px solid #ffd6de}
+.find{background:#ff5c7a}
+.playb{background:#ff5c7a}
+nav{background:rgba(255,247,248,.97)}
+.shuffle{background:linear-gradient(#ff8fa3,#ff5c7a)}
+.recwrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:14px;margin-top:18px}
+@media(max-width:640px){.recwrap{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr)}}
+.reccard{background:linear-gradient(160deg,#fff7f8,#ffeef2);border:2px solid #ffd6de;border-radius:28px;padding:16px;box-shadow:0 6px 24px rgba(232,62,99,.10);min-width:0}
+.reccard h2{font-size:18px;color:#c73a55}
+.recstatus{display:inline-block;background:#ffe3e8;color:#c73a55;border-radius:999px;padding:3px 12px;font-size:12px;font-weight:800}
+.micbtn{display:block;margin:14px auto 6px;width:104px;height:104px;border-radius:50%;border:6px solid #ffd6de;background:radial-gradient(circle at 35% 30%,#ff8fa3,#ff5c7a 65%,#e83e63);color:#fff;font-size:44px;box-shadow:0 12px 28px rgba(232,62,99,.35)}
+.micbtn.recording{animation:micpulse 1.2s infinite}
+@keyframes micpulse{0%{box-shadow:0 0 0 0 rgba(255,92,122,.45)}70%{box-shadow:0 0 0 22px rgba(255,92,122,0)}100%{box-shadow:0 0 0 0 rgba(255,92,122,0)}}
+.reclabel{text-align:center;font-weight:900;color:#c73a55;font-size:18px}
+.rectimer{text-align:center;color:var(--dim);font-weight:800;margin-top:2px}
+.recname{display:flex;gap:8px;margin-top:12px}
+.recname input{flex:1;min-width:0;height:42px;border:1px solid var(--border);border-radius:999px;background:#fff;padding:0 16px;outline:none}
+.recnote{color:var(--dim);font-size:12px;text-align:center;margin-top:8px;line-height:1.6}
+.reclist{display:flex;flex-direction:column;gap:10px;margin-top:12px;max-height:340px;overflow-y:auto}
+.recitem{background:#fff;border:1.5px solid #ffe3e8;border-radius:20px;padding:10px 12px}
+.recitem b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px}
+.recitem small{color:var(--dim)}
+.recitem audio{width:100%;height:36px;margin-top:6px}
+.recempty{color:var(--dim);text-align:center;padding:28px 8px;line-height:1.8}
+</style></head><body><div id="rotate">
 <div class="wrap" id="bannerWrap"><img class="banner" src="ktv-banner.svg" alt="WenCastle KTV 橫幅"></div>
-<header><div class="wrap"><div class="hbar"><span class="logo">🏠</span><h1>溫家堡 KTV</h1><div class="avatar">溫</div></div>
+<header><div class="wrap"><div class="hbar"><span class="logo">🏠</span><h1>溫家堡歌唱間</h1><div class="avatar">溫</div></div>
 <form class="searchrow" id="searchForm"><input id="q" type="search" placeholder="打歌名或歌手，或貼 YouTube 連結…" autocomplete="off"><button class="find" type="submit">找歌</button></form></div></header>
 <main class="wrap">
 <section class="panel" id="catPanel"><div class="panelhead"><h2>分類點歌 <span class="spark">✨</span></h2><button class="linkbtn" id="mySingersBtn">我的歌手 &gt;</button></div><div class="cats" id="cats"></div></section>
+
+<section class="recwrap" id="recPanel">
+ <div class="reccard">
+  <div class="panelhead"><h2>🎙️ 麥克風錄音</h2><span class="recstatus" id="recStatus">待機中</span></div>
+  <button class="micbtn" id="micBtn" aria-label="開始錄音">🎤</button>
+  <div class="reclabel" id="micLabel">開始錄音</div>
+  <div class="rectimer" id="recTimer">00:00</div>
+  <div class="recname"><input id="recName" maxlength="12" placeholder="唱歌名字" value="堡主"></div>
+  <div class="recnote">輕觸開始，唱出你的聲音<br>錄完自動存雲端，大家都能回放</div>
+ </div>
+ <div class="reccard">
+  <div class="panelhead"><h2>▶️ 錄音列表回放</h2><span class="recstatus">全部</span></div>
+  <div class="reclist" id="recList"><div class="recempty">讀取錄音中…</div></div>
+ </div>
+</section>
 <div id="content"></div>
 <div class="bottom-banner" style="text-align:center;color:#a98a6d;font-size:13px;line-height:1.9;padding:18px 10px"><div style="color:#e07b2a;font-weight:900;font-size:15px">溫士頓＋玉鳳＋瑄寶＋饅頭＋布丁＝溫家堡</div>溫家堡 WenCastle<br>點一首，全家一起唱・平安健康・幸福美滿</div>
 </main>
@@ -250,5 +300,111 @@ $("#saveSinger").onclick=()=>{const name=$("#singerName").value.trim(),idx=$("#s
  if(editIdx>=0){singers[editIdx]={name,idx};editIdx=-1;$("#saveSinger").textContent="新增歌手";}
  else{if(singers.some(s=>s.name===name))return toast("已經在你的歌手名單裡了");singers.push({name,idx});}
  LS.set("singers",singers);$("#singerName").value="";renderSingers();renderCats();toast("歌手已儲存");};
-renderCats();syncBadges();renderView();
-</script></body></html>
+renderCats();syncBadges();renderView();window.nowPlayingTitle=function(){return nowPlaying?nowPlaying.title:"";};
+</script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-storage-compat.js"></script>
+<script>
+/* ===== 麥克風錄音存 Firebase，大家回放 ===== */
+(function(){
+var FB_CONFIG={apiKey:"AIzaSyAm_VoBuxKqVNop6la9eUpLVhL3ZrAwtOQ",authDomain:"wencastle-8b841.firebaseapp.com",
+  projectId:"wencastle-8b841",storageBucket:"wencastle-8b841.firebasestorage.app",
+  messagingSenderId:"798620465523",appId:"1:798620465523:web:d508601934f2e88aa66d06"};
+var fdb=null,fst=null,authReady=null;
+try{
+ if(window.firebase){
+  if(!firebase.apps.length)firebase.initializeApp(FB_CONFIG);
+  fdb=firebase.firestore();fst=firebase.storage();
+  authReady=firebase.auth().signInAnonymously().catch(function(){return null;});
+ }
+}catch(e){fdb=null;fst=null;}
+var micBtn=document.querySelector("#micBtn"),micLabel=document.querySelector("#micLabel"),
+    recStatus=document.querySelector("#recStatus"),recTimer=document.querySelector("#recTimer"),
+    recList=document.querySelector("#recList"),recName=document.querySelector("#recName");
+try{var saved=localStorage.getItem("wencastle_ktv_recname");if(saved)recName.value=saved;}catch(e){}
+var recorder=null,chunks=[],stream=null,startedAt=0,timerH=null,localRecs=[];
+function fmtT(sec){sec=Math.max(0,Math.floor(sec));return String(Math.floor(sec/60)).padStart(2,"0")+":"+String(sec%60).padStart(2,"0");}
+function setStatus(t){recStatus.textContent=t;}
+function renderRecs(items){
+ var all=localRecs.concat(items||[]);
+ if(!all.length){recList.innerHTML='<div class="recempty">還沒有錄音<br>按左邊麥克風唱第一首</div>';return;}
+ recList.innerHTML=all.map(function(r){
+  var d=r.createdAt?new Date(r.createdAt):null;
+  var when=d?(d.getFullYear()+"/"+String(d.getMonth()+1).padStart(2,"0")+"/"+String(d.getDate()).padStart(2,"0")+" "+String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0")):"";
+  return '<div class="recitem"><b>'+esc(r.title||"歌唱間錄音")+'</b><small>'+esc(r.name||"")+(when?"・"+when:"")+(r.duration?"・"+fmtT(r.duration):"")+(r.local?"・只存在這支手機":"")+'</small><audio controls preload="none" src="'+esc(r.url)+'"></audio></div>';
+ }).join("");
+}
+function loadRecs(){
+ if(!fdb){renderRecs([]);setStatus("雲端連不上");return;}
+ fdb.collection("ktvRecordings").orderBy("createdAt","desc").limit(30).onSnapshot(function(snap){
+  var items=[];snap.forEach(function(doc){var d=doc.data()||{};
+   items.push({title:d.title,name:d.name,url:d.url,duration:d.duration,
+    createdAt:d.createdAt&&d.createdAt.toDate?d.createdAt.toDate().getTime():(d.createdAtMs||0)});});
+  renderRecs(items);
+ },function(){renderRecs([]);});
+}
+async function upload(blob,duration){
+ var name=(recName.value||"").trim()||"堡主";
+ try{localStorage.setItem("wencastle_ktv_recname",name);}catch(e){}
+ var title=(window.nowPlayingTitle?window.nowPlayingTitle():"")||"歌唱間錄音";
+ if(!fst||!fdb)throw new Error("no-firebase");
+ if(authReady)await authReady;
+ var ext=(blob.type&&blob.type.indexOf("mp4")>=0)?"m4a":"webm";
+ var path="ktv-recordings/"+Date.now()+"-"+Math.random().toString(36).slice(2,8)+"."+ext;
+ var ref=fst.ref(path);
+ await ref.put(blob,{contentType:blob.type||"audio/webm"});
+ var url=await ref.getDownloadURL();
+ await fdb.collection("ktvRecordings").add({
+  title:title,name:name,url:url,path:path,duration:Math.round(duration),
+  createdAt:firebase.firestore.FieldValue.serverTimestamp(),createdAtMs:Date.now()});
+ return url;
+}
+async function stopRec(){
+ if(!recorder||recorder.state==="inactive")return;
+ var duration=(Date.now()-startedAt)/1000;
+ micBtn.classList.remove("recording");micLabel.textContent="上傳中…";setStatus("上傳中");
+ clearInterval(timerH);
+ var done=new Promise(function(res){recorder.onstop=res;});
+ recorder.stop();await done;
+ if(stream)stream.getTracks().forEach(function(t){t.stop();});
+ stream=null;recorder=null;
+ var blob=new Blob(chunks,{type:chunks[0]&&chunks[0].type?chunks[0].type:"audio/webm"});
+ chunks=[];
+ try{
+  await upload(blob,duration);
+  setStatus("待機中");micLabel.textContent="開始錄音";recTimer.textContent="00:00";
+  toast("錄音存好了，大家都能回放");
+ }catch(e){
+  localRecs.unshift({title:"歌唱間錄音",name:(recName.value||"堡主"),url:URL.createObjectURL(blob),
+   duration:duration,createdAt:Date.now(),local:true});
+  renderRecs([]);
+  setStatus("上傳失敗");micLabel.textContent="開始錄音";
+  toast("雲端上傳失敗，先存在這支手機");
+ }
+}
+async function startRec(){
+ if(recorder&&recorder.state!=="inactive")return stopRec();
+ if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||!window.MediaRecorder){
+  toast("這支手機瀏覽器不支援錄音");return;}
+ try{
+  stream=await navigator.mediaDevices.getUserMedia({audio:true});
+ }catch(e){toast("麥克風沒開，請允許麥克風");return;}
+ chunks=[];
+ var opts={audioBitsPerSecond:64000};
+ try{recorder=new MediaRecorder(stream,opts);}catch(e){recorder=new MediaRecorder(stream);}
+ recorder.ondataavailable=function(e){if(e.data&&e.data.size)chunks.push(e.data);};
+ recorder.start(1000);startedAt=Date.now();
+ micBtn.classList.add("recording");micLabel.textContent="停止錄音";setStatus("錄音中");
+ recTimer.textContent="00:00";
+ timerH=setInterval(function(){
+  var sec=(Date.now()-startedAt)/1000;recTimer.textContent=fmtT(sec);
+  if(sec>=600)stopRec();
+ },500);
+}
+micBtn.onclick=startRec;
+loadRecs();
+})();
+</script>
+</div></body></html>
