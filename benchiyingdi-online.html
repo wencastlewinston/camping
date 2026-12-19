@@ -474,6 +474,49 @@ html.compact .roomSlot .bigQ{font-size:28px;line-height:28px}html.compact .roomS
 html.compact #roomCharRow img{height:28px}html.compact #roomCarRow svg{height:22px}
 html.compact .roomBody{gap:3px;padding:8px 12px}html.compact .roomBody .secTitle{font-size:14px;margin:0}
 html.compact #joinDigits span{width:44px;height:52px;font-size:30px}
+
+/* ---------- 房間畫面防切：面板 flex + 內容依舞台高度縮放，一屏完整顯示 ----------
+   先前 #roomScreen .panel 不是 flex，.roomBody 高度等於內容高度，
+   比面板高時底部選車列與開始鈕被 panel overflow:hidden 裁掉。
+   改法：panel 直向 flex、roomBody flex:1 min-height:0；
+   手機橫式（compact）再把房號/玩家格/選角色/選車/按鈕列
+   全部依 --sh（舞台高）縮小，總高塞進一屏，不捲動也不超框。 */
+#roomScreen .panel{display:flex;flex-direction:column}
+#roomScreen .roomBody{flex:1;min-height:0;overflow-y:auto;touch-action:pan-y}
+#roomSlots{grid-template-columns:repeat(4,minmax(0,1fr))}
+#roomCharRow,#roomCarRow{grid-template-columns:repeat(6,minmax(0,1fr))}
+#roomCharRow button,#roomCarRow button{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#roomCharRow img,#roomCarRow svg{max-width:100%}
+.roomHead>*{min-width:0}
+.roomLevelBox{flex:1 1 auto;min-width:0;justify-content:flex-end}
+#roomLevel{min-width:0}
+html.compact #roomScreen{padding-top:4px;padding-bottom:4px}
+html.compact #roomScreen .panel{border-width:4px;border-radius:24px}
+html.compact .roomBody{gap:2px;padding:5px 10px 6px;overflow:hidden}
+html.compact .roomHead{flex-wrap:nowrap;gap:10px}
+html.compact .roomCodeLabel{font-size:10px;line-height:1.1}
+html.compact #roomCode{font-size:27px;letter-spacing:5px}
+html.compact .roomMeta{font-size:12.5px;line-height:1.2;gap:1px;flex:none}
+html.compact #teamRow .penBtn{width:23px;height:23px;font-size:13px}
+html.compact #roomScreen .levelArrow{width:37px;height:37px;font-size:18px}
+html.compact #roomLevel{font-size:clamp(13px,calc(var(--sw,850px)*0.021),17px);line-height:1.2}
+html.compact #roomLevel small{font-size:10.5px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.compact #roomSlots{gap:6px}
+html.compact .roomSlot{min-height:0;padding:3px 4px;border-width:2px;border-radius:14px}
+html.compact .roomSlot img{height:clamp(19px,calc(var(--sh,390px)*0.068),29px)}
+html.compact .roomSlot .bigQ{font-size:23px;line-height:clamp(19px,calc(var(--sh,390px)*0.068),29px)}
+html.compact .roomSlot .who{font-size:10px;line-height:1.15}
+html.compact .roomSlot .nm{font-size:13.5px;line-height:1.15}
+html.compact .roomSlot .st{font-size:10.5px;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.compact .roomBody .secTitle{font-size:12.5px;line-height:1.15;margin:0}
+html.compact #roomCharRow,html.compact #roomCarRow{gap:5px}
+html.compact #roomCharRow button,html.compact #roomCarRow button{padding:2px 2px 3px;border-width:2px;border-radius:12px;font-size:12px;line-height:1.15}
+html.compact #roomCharRow img{height:clamp(17px,calc(var(--sh,390px)*0.06),26px)}
+html.compact #roomCarRow svg{height:clamp(12px,calc(var(--sh,390px)*0.04),18px)}
+html.compact .roomBody .startBar{margin-top:1px;gap:8px}
+html.compact #roomLeaveBtn{padding:8px 14px!important;font-size:15px}
+html.compact #roomTip{font-size:12.5px;min-width:0}
+html.compact #roomStartBtn{padding:8px 20px;font-size:17px;white-space:nowrap}
 </style>
 <script>
 (function(){
