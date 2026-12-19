@@ -57,8 +57,8 @@ nav button .nic{font-size:23px}nav button.on{color:var(--deep)}
 #mini{position:fixed;left:12px;right:12px;bottom:96px;z-index:29;background:var(--card);border-radius:24px;box-shadow:0 10px 30px rgba(150,100,50,.25);padding:10px;display:none;align-items:center;gap:10px}
 #mini img{width:72px;aspect-ratio:16/9;object-fit:cover;border-radius:12px}#mini .mt{flex:1;min-width:0}#mini b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px}#mini small{color:var(--dim)}
 #mini button{border:0;border-radius:50%;width:42px;height:42px;background:#ff0000;color:#fff;font-size:18px}
-.toast{position:fixed;left:50%;bottom:120px;transform:translateX(-50%) translateY(80px);background:#4a3226;color:#fff;padding:11px 20px;border-radius:999px;z-index:80;transition:transform .25s;max-width:92vw;text-align:center}
-.toast.show{transform:translateX(-50%)}
+.toast{position:fixed;left:50%;bottom:120px;transform:translateX(-50%) translateY(80px);background:#4a3226;color:#fff;padding:11px 20px;border-radius:999px;z-index:80;transition:transform .25s,opacity .25s,visibility .25s;max-width:92vw;text-align:center;opacity:0;visibility:hidden;pointer-events:none}
+.toast.show{transform:translateX(-50%);opacity:1;visibility:visible}
 .mygrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:16px}.mygrid button{border:0;border-radius:20px;padding:18px;font-weight:900;background:var(--peach)}
 </style></head><body>
 <div class="wrap" id="bannerWrap"><img class="banner" src="ktv-banner.svg" alt="WenCastle KTV 橫幅"></div>
