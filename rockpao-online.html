@@ -302,10 +302,10 @@
   .card .nmrow{display:flex;align-items:center;gap:.4cqw;justify-content:center;max-width:100%}
   .penbtn{flex:none;border:2px solid #16a34a;background:#eaffea;color:#0b6e2f;border-radius:50%;
     width:4.6cqh;height:4.6cqh;min-width:30px;min-height:30px;font-size:2cqw;font-weight:900;padding:0;line-height:1}
-  .card .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .card .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:0 1 auto}
   #team-row{display:flex;align-items:center;gap:.6cqw;width:100%;justify-content:center;
     background:rgba(255,255,255,.16);border-radius:14px;padding:.7cqh .6cqw}
-  #team-name{font-size:1.9cqw;font-weight:900;color:#ffe14d;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #team-name{font-size:1.9cqw;font-weight:900;color:#ffe14d;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
   #btn-team-name{flex:none}
   #rank-auto{flex:none;font-size:1.7cqw;font-weight:900;color:#0b6e2f;background:rgba(74,222,128,.2);
     border-radius:12px;padding:.6cqh 1cqw;margin-bottom:.8cqh}
@@ -391,7 +391,7 @@
           </div>
           <div id="room-count">1 / 4 人</div>
           <button class="smallbtn" id="btn-copy-code">複製房號</button>
-          <div id="team-row"><span id="team-name">戰隊：未自訂</span><button class="penbtn" id="btn-team-name" aria-label="自訂戰隊名稱">✎</button></div>
+          <div id="team-row"><button class="penbtn" id="btn-team-name" aria-label="自訂戰隊名稱">✎</button><span id="team-name">戰隊：未自訂</span></div>
           <div id="room-level-row">
             <button class="lv-arrow" id="btn-lv-prev" aria-label="上一關">◀</button>
             <div id="room-level">第 1 關・桃園市<small>埤塘綠野</small></div>
@@ -629,12 +629,13 @@ function show(id){ ["scr-title","scr-select","scr-map","scr-duo","scr-join","scr
 var NAME_KEY="rockpao-names-v1", customNames={};
 try{ customNames=JSON.parse(localStorage.getItem(NAME_KEY)||"{}")||{}; }catch(e){ customNames={}; }
 function saveNames(){ try{ localStorage.setItem(NAME_KEY,JSON.stringify(customNames)); }catch(e){} }
-function charCustom(i){ var v=customNames[CHARS[i].id]; return (typeof v==="string"&&v.trim())?v.trim().slice(0,12):""; }
+function charCustom(i){ var v=customNames[CHARS[i].id]; return (typeof v==="string"&&v.trim())?v.trim().slice(0,6):""; }
 function playerName(i){ return charCustom(i)||CHARS[i].name; }
 function myName(){ return playerName(selChar); }
 var nameCb=null;
-function openNameModal(title,initial,cb){
+function openNameModal(title,initial,cb,max){
   $("name-title").textContent=title;
+  $("name-input").maxLength=max||12;
   $("name-input").value=initial||"";
   nameCb=cb; $("name-pop").classList.add("on");
   setTimeout(function(){ try{$("name-input").focus();}catch(e){} },60);
@@ -645,7 +646,7 @@ function closeNameModal(val){
   if(cb) cb(val);
 }
 $("btn-name-ok").onclick=function(){
-  var v=($("name-input").value||"").trim().slice(0,12);
+  var v=($("name-input").value||"").trim().slice(0,$("name-input").maxLength||12);
   if(!v){ toast("名字不能空白，先打一個名字"); return; }
   closeNameModal(v);
 };
@@ -655,7 +656,7 @@ function askCharName(i,cb){
   openNameModal("幫"+CHARS[i].name+"取名（排行榜用這個名字）",charCustom(i),function(v){
     if(v){ customNames[CHARS[i].id]=v; saveNames(); refreshCards(); }
     if(cb) cb(v);
-  });
+  },6);
 }
 
 /* ================= 橫式強制 ================= */
@@ -680,13 +681,13 @@ function refreshCards(){
     if(nm) nm.textContent=playerName(i)+(charCustom(i)?"（"+c.name+"）":"");
   });
   $("select-tip").textContent=playerName(selChar)+"出戰！"+CHARS[selChar].trait
-    +(charCustom(selChar)?"":"・先點 ✎ 取名才能開始");
+    +"・點筆可取名";
 }
 CHARS.forEach(function(c,i){
   var b=document.createElement("button"); b.className="card"+(i===0?" sel":"");
   b.innerHTML='<span class="pic"><img src="'+c.img+'" alt="'+c.name+'" style="height:'+(c.cardH||c.h)+'%;max-width:'+(c.cardW||86)+'%"></span>'
-    +'<div class="nmrow"><div class="nm" style="color:'+c.color+'">'+c.name+'</div>'
-    +'<span class="penbtn" role="button" aria-label="幫'+c.name+'取名">✎</span></div>'
+    +'<div class="nmrow"><span class="penbtn" role="button" aria-label="幫'+c.name+'取名">✎</span>'
+    +'<div class="nm" style="color:'+c.color+'">'+c.name+'</div></div>'
     +'<div class="tr">'+c.trait+'</div>';
   b.onclick=function(){ selChar=i; sfx(660,.07,"square",.05);
     Array.prototype.forEach.call(cards.children,function(el,j){el.classList.toggle("sel",j===i)});
@@ -742,7 +743,6 @@ function refreshMap(){
 }
 refreshMap();
 function pickCounty(i){
-  if(!charCustom(selChar)){ toast("先幫"+CHARS[selChar].name+"取名才能開始"); show("scr-select"); return; }
   if(i>=unlockedCount){ sfx(220,.12,"square",.05);
     toast("🔒 第 "+(i+1)+" 關還沒解鎖，先過第 "+i+" 關"+LEVELS[i-1].name+"！"); return; }
   curLv=i; LV=LEVELS[i]; netBattle=false; sfx(784,.09,"square",.06); startGame();
@@ -752,14 +752,6 @@ $("btn-start").onclick=function(){ initAudio(); sfx(784,.09,"square",.06);
   show("scr-select"); };
 $("btn-select-back").onclick=function(){ show("scr-title"); };
 $("btn-to-map").onclick=function(){
-  if(!charCustom(selChar)){
-    toast("先幫"+CHARS[selChar].name+"取名，排行榜用這個名字");
-    askCharName(selChar,function(v){
-      if(!v){ toast("沒取名不能開始，先點 ✎ 取名"); return; }
-      sfx(784,.09,"square",.06); refreshMap(); show("scr-map");
-    });
-    return;
-  }
   sfx(784,.09,"square",.06); refreshMap(); show("scr-map"); };
 var resetArm=false, resetTimer=null;
 $("btn-reset-levels").onclick=function(){
