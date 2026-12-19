@@ -355,7 +355,7 @@
         </button>
         <button class="duo-card guest" id="btn-duo-join">
           <span class="ic">🔑</span><span class="tt">加入房間</span>
-          <span class="ds">隊友已開房<br>輸入隊友的4碼房號</span>
+          <span class="ds">隊友已開房<br>請輸入隊友的4碼房號</span>
         </button>
       </div>
       <div class="duo-bar">
@@ -381,10 +381,10 @@
 
     <!-- 房間等待畫面：4 個玩家位置 -->
     <section class="screen sky" id="scr-room">
-      <h2 class="head">連線<span class="y">對戰</span>房間</h2>
+      <h2 class="head"><span class="y">對戰</span>房間</h2>
       <div id="room-body">
         <div id="room-left">
-          <div id="room-role">🏠 你是房主</div>
+          <div id="room-role">🏠 房主</div>
           <div id="room-code">
             <div class="digit">0</div><div class="digit">0</div>
             <div class="digit">0</div><div class="digit">0</div>
@@ -397,14 +397,14 @@
             <div id="room-level">第 1 關・桃園市<small>埤塘綠野</small></div>
             <button class="lv-arrow" id="btn-lv-next" aria-label="下一關">▶</button>
           </div>
-          <div class="tip" id="room-tip">把房號告訴家人<br>他們在自己手機按「加入房間」</div>
+          <div class="tip" id="room-tip">分享房號給隊友<br>他們在自己手機按「加入房間」</div>
         </div>
         <div id="room-right">
           <div id="room-slots"></div>
           <div id="room-pick"><div class="lbl">我選：</div></div>
           <div id="room-bar">
             <button class="smallbtn" id="btn-room-leave">離開房間</button>
-            <button class="bigbtn green" id="btn-room-start" disabled>等家人加入…</button>
+            <button class="bigbtn green" id="btn-room-start" disabled>等待隊友加入…</button>
           </div>
         </div>
       </div>
@@ -412,11 +412,11 @@
 
     <!-- 選角色 -->
     <section class="screen sky" id="scr-select">
-      <h2 class="head">選你的<span class="y">洛克人</span>，堡主！</h2>
+      <h2 class="head">選擇<span class="y">角色</span></h2>
       <div id="cards"></div>
       <div id="select-bar">
         <button class="smallbtn" id="btn-select-back">← 回選單</button>
-        <div id="select-tip">點一位家人出戰</div>
+        <div id="select-tip">選擇角色出戰</div>
         <button class="bigbtn" id="btn-to-map">去選關卡 →</button>
       </div>
     </section>
@@ -795,7 +795,7 @@ function renderRoom(){
   var digits=$("room-code").children;
   for(var i=0;i<4;i++) digits[i].textContent=net.code.charAt(i)||"0";
   var isHost=net.role==="host", n=netCount();
-  $("room-role").textContent=isHost?"🏠 你是房主":"🔑 你是客人";
+  $("room-role").textContent=isHost?"🏠 房主":"🔑 隊員";
   $("room-count").textContent=n+" / "+NET_MAX+" 人";
   var lv=LEVELS[net.level]||LEVELS[0];
   $("room-level").innerHTML="第 "+(net.level+1)+" 關・"+lv.name+"<small>"+lv.theme+(isHost?"（房主選關）":"")+"</small>";
@@ -804,7 +804,7 @@ function renderRoom(){
   $("team-name").textContent="戰隊："+(net.team||"未自訂");
   $("btn-team-name").style.display=isHost?"":"none";
   $("room-tip").innerHTML=isHost
-    ?"把房號告訴家人，最多 4 人<br>人到齊按「開始對戰」"
+    ?"分享房號給隊友，最多 4 人<br>人到齊按「開始對戰」"
     :"你已進到這個房間<br>等房主按開始，全房一起打";
   var box=$("room-slots"); box.innerHTML="";
   for(var s=0;s<NET_MAX;s++){
@@ -828,7 +828,7 @@ function renderRoom(){
     el.classList.toggle("sel",j===selChar); });
   var btn=$("btn-room-start");
   if(!isHost){ btn.disabled=true; btn.textContent="等房主開始…（"+n+"/"+NET_MAX+" 人）"; }
-  else if(n<2){ btn.disabled=true; btn.textContent="等家人加入…（"+n+"/"+NET_MAX+" 人）"; }
+  else if(n<2){ btn.disabled=true; btn.textContent="等待隊友加入…（"+n+"/"+NET_MAX+" 人）"; }
   else { btn.disabled=false;
     btn.textContent=net.armNew?"確定開新局？還有人在打，再按一次"
       :(net.playedOnce?"再來一局":"開始對戰")+"（"+n+"/"+NET_MAX+" 人）"; }
