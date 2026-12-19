@@ -517,6 +517,37 @@ html.compact .roomBody .startBar{margin-top:1px;gap:8px}
 html.compact #roomLeaveBtn{padding:8px 14px!important;font-size:15px}
 html.compact #roomTip{font-size:12.5px;min-width:0}
 html.compact #roomStartBtn{padding:8px 20px;font-size:17px;white-space:nowrap}
+
+/* ---------- 輸入房號防切：鍵盤列完整塞進一屏 ----------
+   先前 joinScreen 內容（標題+房號格+4列鍵盤+2顆按鈕）比手機橫式
+   面板高，smallPanel overflow-y:auto 變捲動，底部「清除/0/⌫」列
+   被擠出面板下緣（直式截圖看起來是左邊被切）。
+   改法：面板 flex 直向、body flex:1 min-height:0、鍵盤 #joinPad
+   flex:1 吃剩餘高度、4 列平分（grid rows 1fr），按鈕 min-height:0
+   跟著縮，任何舞台高度都一屏完整顯示、不捲動、不超框。
+   duo/name/pause 三個小彈窗同理：面板不超過一屏、內容可縮。 */
+#joinScreen .panel{display:flex;flex-direction:column;height:min(680px,100%);overflow:hidden}
+#joinScreen .body{flex:1;min-height:0;display:flex;flex-direction:column}
+#joinScreen .resultBig{flex:none}
+#joinDigits{flex:none}
+#joinPad{flex:1;min-height:0;grid-template-rows:repeat(4,minmax(0,1fr));width:100%}
+#joinPad button{min-height:0;padding:0}
+#joinGoBtn,#joinBackBtn{flex:none}
+html.compact #joinScreen{padding-top:4px;padding-bottom:4px}
+html.compact #joinScreen .panel{border-width:4px;border-radius:24px}
+html.compact #joinScreen .body{padding:4px 14px 8px}
+html.compact #joinScreen .resultBig{font-size:21px;line-height:1.15;margin:0}
+html.compact #joinDigits{gap:8px;margin:5px 0 7px}
+html.compact #joinDigits span{width:42px;height:clamp(36px,calc(var(--sh,390px)*0.115),48px);font-size:27px;border-radius:13px}
+html.compact #joinPad{gap:6px;max-width:300px;margin:0 auto 7px}
+html.compact #joinPad button{font-size:20px;border-radius:13px}
+html.compact #joinGoBtn{padding:8px;font-size:16px}
+html.compact #joinBackBtn{padding:7px;font-size:14px;margin-top:6px}
+/* 其他小彈窗（連線對戰選單/取名/暫停）：手機橫式縮一號，一屏完整 */
+html.compact #duoScreen .body,html.compact #nameModal .body,html.compact #pauseScreen .body{padding:6px 14px 10px}
+html.compact #duoScreen .resultBig,html.compact #nameModal .resultBig,html.compact #pauseScreen .resultBig{font-size:22px;margin:0}
+html.compact #duoScreen .resultSub,html.compact #pauseScreen .resultSub{font-size:12.5px;line-height:1.4;margin:2px 0 6px}
+html.compact #nameModalInput{font-size:19px;padding:9px;margin:8px 0}
 </style>
 <script>
 (function(){
