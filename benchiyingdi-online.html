@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="color-scheme" content="light">
 <link rel="icon" href="data:,">
-<title>露營｜奔馳營地</title>
+<title>溫家堡・奔馳營地</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden;background:#63c7f7;font-family:"PingFang TC","Microsoft JhengHei","Noto Sans TC",system-ui,sans-serif;color:#17351f;user-select:none;-webkit-user-select:none;touch-action:none}
@@ -619,7 +619,7 @@ html.compact #nameModalInput{font-size:19px;padding:9px;margin:8px 0}
     <button type="button" class="bigBtn" id="titleStartBtn">▶ 開始遊戲</button>
     <button type="button" class="bigBtn" id="titleOnlineBtn" style="background:linear-gradient(#c5a8e8,#8e5cc9);box-shadow:0 6px 0 #5e3791,0 10px 20px rgba(94,55,145,.35)">👥 連線對戰</button>
     <button type="button" class="smallBtn" id="titleBoardBtn" style="width:auto;margin-top:0">🏆 共用排行榜</button>
-    <div id="titleHint">開始遊戲單人跑・連線對戰最多 4 人同賽道</div>
+    <div id="titleHint">單人模式・連線對戰最多4人同賽道</div>
   </div>
 </div>
 
@@ -631,8 +631,8 @@ html.compact #nameModalInput{font-size:19px;padding:9px;margin:8px 0}
       <div class="heroChip">第 1 關・觀星賞月營地（新竹尖石）・繞營區 3 圈</div>
     </div>
     <div class="levelHead">
-      <span class="t">⛺ 29 露營區關卡</span>
-      <span class="n">照溫家堡露營順序・左右划動選關</span><span id="levelPageTxt"></span>
+      <span class="t">⛺ 29露營區賽道</span>
+      <span class="n">依溫家堡露營順序・左右滑動選擇賽道</span><span id="levelPageTxt"></span>
     </div>
     <div id="levelWrap">
       <button type="button" class="levelArrow" id="levelPrevBtn" aria-label="上一批關卡">◀</button>
@@ -640,9 +640,9 @@ html.compact #nameModalInput{font-size:19px;padding:9px;margin:8px 0}
       <button type="button" class="levelArrow" id="levelNextBtn" aria-label="下一批關卡">▶</button>
     </div>
     <div class="levelBar">
-      <button type="button" class="smallBtn" id="backTitleBtn" style="width:auto;margin-top:0;padding:12px 16px">← 標題</button>
+      <button type="button" class="smallBtn" id="backTitleBtn" style="width:auto;margin-top:0;padding:12px 16px">← 回選單</button>
       <div id="levelSummary"></div>
-      <button type="button" class="bigBtn" id="toPickBtn">選角色・選車 →</button>
+      <button type="button" class="bigBtn" id="toPickBtn">選擇角色・車輛 →</button>
     </div>
   </div>
 </div>
@@ -656,9 +656,9 @@ html.compact #nameModalInput{font-size:19px;padding:9px;margin:8px 0}
         <div class="heroChip">第 1 關・觀星賞月營地（新竹尖石）・繞營區 3 圈</div>
       </div>
       <div class="body">
-        <div class="secTitle"><span class="stepBadge">1</span>選角色<input id="customNameInput" class="hidden" type="text" maxlength="6" placeholder="✏️ 打你的名字（預設：自訂）" autocomplete="off" aria-label="自訂角色名稱"></div>
+        <div class="secTitle"><span class="stepBadge">1</span>選擇角色<input id="customNameInput" class="hidden" type="text" maxlength="6" placeholder="✏️ 打你的名字（預設：自訂）" autocomplete="off" aria-label="自訂角色名稱"></div>
         <div id="charRow"></div>
-        <div class="secTitle"><span class="stepBadge">2</span>選車（Q 版卡丁車）</div>
+        <div class="secTitle"><span class="stepBadge">2</span>選擇車輛</div>
         <div id="carRow"></div>
         <div class="startBar">
           <button type="button" class="smallBtn" id="backLevelBtn" style="width:auto;margin-top:0;padding:12px 16px">← 選關</button>
@@ -674,20 +674,21 @@ html.compact #nameModalInput{font-size:19px;padding:9px;margin:8px 0}
 <div class="overlay hidden" id="duoScreen">
   <div class="panel smallPanel"><div class="body">
     <p class="resultBig">👥 連線對戰</p>
-    <p class="resultSub">最多 4 人・同賽道一起跑・看得到彼此的車</p>
+    <p class="resultSub">最多4位玩家・同賽道奔馳</p>
     <button type="button" class="bigBtn wideBtn" id="duoHostBtn">🏠 開房間</button>
     <button type="button" class="bigBtn wideBtn" id="duoJoinBtn" style="background:linear-gradient(#8fc8f2,#3a8fd9);box-shadow:0 6px 0 #1e5f96">🔑 加入房間</button>
-    <button type="button" class="smallBtn" id="duoBackBtn">← 回標題</button>
+    <button type="button" class="smallBtn" id="duoBackBtn">← 回選單</button>
   </div></div>
 </div>
 
 <div class="overlay hidden" id="joinScreen">
   <div class="panel smallPanel"><div class="body">
     <p class="resultBig">🔑 輸入房號</p>
+    <p class="resultSub" style="flex:none;margin:2px 0 0">請輸入房主提供的4碼房號</p>
     <div id="joinDigits"><span>–</span><span>–</span><span>–</span><span>–</span></div>
     <div id="joinPad"></div>
     <button type="button" class="bigBtn wideBtn" id="joinGoBtn" disabled>加入房間 →</button>
-    <button type="button" class="smallBtn" id="joinBackBtn">← 回連線對戰</button>
+    <button type="button" class="smallBtn" id="joinBackBtn">← 返回連線對戰</button>
   </div></div>
 </div>
 
@@ -5630,7 +5631,7 @@ function carSVG(car){
 }
 function renderPickSummary(){
   $("pickSummary").innerHTML="🚙 "+escHtml(charName())+" × "+CARS[selCar].name
-    +"<small>Q 版卡丁車・左搖桿轉向・右圓鈕油門／煞車／加速 <span class=\"penTip\">點筆可取名</span></small>";
+    +"<small>遊戲操作說明：左搖桿轉向・右圓鈕油門／煞車／加速 <span class=\"penTip\">點筆可取名</span></small>";
 }
 (function buildPickers(){
   var cr=$("charRow");
