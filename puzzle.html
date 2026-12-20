@@ -681,13 +681,20 @@ function submitScore(seconds, mv) {
 
 /* ---------- layout: forced landscape + compact metrics (same as space) ---------- */
 function layout() {
-  var w = window.innerWidth, h = window.innerHeight;
+  /* use the actually-visible viewport: on phones innerWidth/innerHeight can
+     include area hidden behind browser bars, which made the board overflow */
+  var vv = window.visualViewport;
+  var w = Math.round(vv ? vv.width : window.innerWidth);
+  var h = Math.round(vv ? vv.height : window.innerHeight);
   var customPortrait = useCustom && customSrc !== null && customAspect <= 1;
   var forced = w < h && w < 768 && !customPortrait;
   var portraitCompact = customPortrait && w < h && w < 768;
   var effW = forced ? h : w;
   var effH = forced ? w : h;
-  var compact = (effW > effH && effH < 560) || portraitCompact;
+  var coarse = window.matchMedia && window.matchMedia("(pointer:coarse)").matches;
+  /* forced landscape on a phone must always use the one-screen compact layout,
+     whatever the reported height; same for real landscape phones */
+  var compact = forced || portraitCompact || (effW > effH && (effH < 560 || (coarse && effH < 760)));
   var layoutW = compact && !portraitCompact ? Math.min(effW, 1120) : effW;
   var small = compact && layoutW < 680;
   var bodyH = effH - 62;
@@ -1244,10 +1251,19 @@ function openBoard(tab) {
 }
 
 window.addEventListener("resize", layout);
-window.addEventListener("orientationchange", layout);
+/* orientationchange can fire before the new size is readable on Android;
+   re-run after it settles so the board is not sized for the old orientation */
+window.addEventListener("orientationchange", function () {
+  layout();
+  setTimeout(layout, 60);
+  setTimeout(layout, 350);
+});
+if (window.visualViewport) window.visualViewport.addEventListener("resize", layout);
 renderSoundBtn();
 renderMusicBtn();
 layout();
+requestAnimationFrame(layout);
+setTimeout(layout, 350);
 renderAll();
 </script>
 </body>
