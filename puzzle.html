@@ -218,6 +218,53 @@ li.r1 .rank-num{background:#ffb62e}li.r2 .rank-num{background:#94a3b8}li.r3 .ran
 .float-heart{animation:float-heart 1.4s ease-out forwards}
 .win-hearts{pointer-events:none;position:absolute;inset:0;z-index:20;display:flex;align-items:flex-start;justify-content:center;gap:24px;padding-top:24px}
 @media(prefers-reduced-motion:reduce){.pop-in,.wiggle,.float-heart{animation:none}}
+.name-pill{margin-left:auto;display:flex;flex-shrink:0;align-items:center;gap:4px;border-radius:999px;border:2px solid #fff;background:rgba(255,255,255,.85);padding:2px 8px;font-size:12px;font-weight:700;color:#8a4b38;box-shadow:0 2px 6px rgba(0,0,0,.1);transition:transform .1s}
+.name-pill:active{transform:scale(.95)}
+.name-pill .nmbox{flex-shrink:0;white-space:nowrap;border-radius:999px;border:2px solid #ffc9da;background:#fff;padding:1px 12px;text-align:center;font-weight:900;line-height:1.25;color:#6b3a2a;min-width:104px}
+body:not(.compact) .name-pill{gap:8px;padding:6px 16px;font-size:14px}
+body:not(.compact) .name-pill .nmbox{min-width:128px}
+.board-head h2.hide-title{display:none}
+.banner-chip{margin-left:0}
+.thumb-upload .upbox{display:flex;aspect-ratio:16/9;width:100%;align-items:center;justify-content:center;border-radius:12px;border:2px dashed #ff8fb0;background:#fff0f5}
+.thumb-upload .tname{color:#f43f74}
+.custom-wrap{position:relative}
+.custom-wrap .thumb{width:100%}
+.custom-wrap .thumb img{object-fit:contain;background:#fff0f5}
+.swap-btn{position:absolute;right:4px;top:4px;z-index:10;display:flex;align-items:center;justify-content:center;min-height:0;height:24px;padding:0 6px;border-radius:999px;border:2px solid #fff;background:#f43f74;font-size:11px;font-weight:900;color:#fff;box-shadow:0 2px 5px rgba(0,0,0,.15)}
+body:not(.compact) .swap-btn{height:28px;padding:0 8px;font-size:12px}
+.swap-btn:disabled{opacity:.6}
+.board-cats{margin:0;padding:16px 20px 0;display:grid;flex-shrink:0;grid-template-columns:1fr 1fr;gap:8px}
+body.compact .board-cats{padding-top:12px}
+.board-cats button{border-radius:999px;border:3px solid #fff;padding:6px 0;font-size:18px;font-weight:900;transition:transform .1s;background:#ffe0ec;color:#a97a6b}
+.board-cats button:active{transform:scale(.95)}
+.board-cats button.active{background:linear-gradient(180deg,#ff7ba3,#f43f74);color:#fff;box-shadow:0 3px 0 #c2184f}
+.board-tabs{padding-top:8px}
+#nameModal{align-items:flex-start;z-index:70;padding:20px 16px 16px}
+.name-card{max-width:384px;padding:20px}
+.name-card label{display:block;font-size:20px;font-weight:900;color:#6b3a2a}
+.name-card p{margin:4px 0 0;font-size:14px;font-weight:500;color:#a97a6b}
+.name-card input{margin-top:12px;height:56px;width:100%;border-radius:16px;border:3px solid #ffc9da;background:#fff;padding:0 16px;text-align:center;font-size:24px;font-weight:900;color:#6b3a2a;outline:none;font-family:inherit}
+.name-card input:focus{border-color:#f43f74}
+.name-btns{margin-top:16px;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.name-btns button{border-radius:999px;border:3px solid #fff;padding:10px 0;font-size:18px;font-weight:900;box-shadow:0 4px 10px rgba(0,0,0,.12)}
+.name-btns .cancel{background:#ffe0ec;color:#c2184f}
+.name-btns .ok{background:linear-gradient(180deg,#ff7ba3,#f43f74);color:#fff}
+#uploadErrModal{z-index:60}
+.upload-err-card{max-width:320px;text-align:center;padding:20px}
+.upload-err-card p{margin:0;font-size:18px;font-weight:900;color:#6b3a2a}
+body.portrait-compact h1.sticker{font-size:20px}
+body.portrait-compact .timer{height:36px}
+body.portrait-compact .timer .clock{width:20px;height:20px}
+body.portrait-compact .timer .tval{min-width:40px;font-size:14px}
+body.portrait-compact .icon-btn{width:32px;height:32px}
+body.portrait-compact .board-btn{height:36px;padding:0 6px;font-size:14px}
+body.portrait-compact #thumbs{grid-template-columns:repeat(6,1fr);gap:6px;margin-top:0}
+body.portrait-compact .side-title,body.portrait-compact .diff-title{display:none}
+body.portrait-compact #diffs{margin-top:8px}
+body.portrait-compact #sideStart{margin-top:8px;display:flex}
+body.portrait-compact #sideStart #startBtn{height:40px}
+body.portrait-compact .hint{display:none}
+#sideStart{display:none}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 </style>
 </head>
@@ -257,7 +304,8 @@ li.r1 .rank-num{background:#ffb62e}li.r2 .rank-num{background:#94a3b8}li.r3 .ran
           <span id="boardHeadPuzzle" style="flex-shrink:0"></span>
           <h2>拼圖區</h2>
           <span style="color:#fbcfe0" data-icon="heart16"></span>
-          <span class="banner-chip"><span data-icon="image"></span><span id="bannerName">溫家堡門面</span></span>
+          <button type="button" class="name-pill" id="namePill" aria-label="上榜名字"><span id="nameLabel">上榜名字</span><span aria-hidden="true" style="color:#f43f74">✎</span><span class="nmbox" id="nameBox">堡主</span></button>
+          <span class="banner-chip" id="picChip"><span data-icon="image"></span><span id="bannerName">溫家堡門面</span></span>
         </div>
         <div id="boardWrap">
           <div id="board" role="group" aria-label="拼圖盤 36 片，底下有淡淡完整圖對照">
@@ -270,7 +318,7 @@ li.r1 .rank-num{background:#ffb62e}li.r2 .rank-num{background:#94a3b8}li.r3 .ran
           <button type="button" class="tray-scroll-btn" id="trayDown" aria-label="拼圖盤往下捲"></button>
           <div id="tray" aria-label="拼圖塊盤"></div>
           <div class="progress-box">
-            <p><span style="color:#f43f74" data-icon="heart16"></span>完成進度 <span class="pct" id="progressPct">0%</span></p>
+            <p><span style="color:#f43f74" data-icon="heart16"></span><span id="progressLabel">完成進度</span> <span class="pct" id="progressPct">0%</span></p>
             <div class="progress-track" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100" aria-label="完成進度" id="progressTrack">
               <div class="progress-fill" id="progressFill" style="width:0%"></div>
             </div>
@@ -285,9 +333,9 @@ li.r1 .rank-num{background:#ffb62e}li.r2 .rank-num{background:#94a3b8}li.r3 .ran
         <div class="spacer" aria-hidden="true"></div>
         <h3 class="diff-title"><span style="color:#f43f74" data-icon="star20"></span>難度</h3>
         <div id="diffs" role="group" aria-label="選擇難度"></div>
-        <span id="sideName" style="display:contents"></span>
+        <span id="sideStart"></span>
         <p class="hint" id="hint"><span data-icon="paw"></span>慢慢拼，不著急喔！<span style="color:#f9a8c9" data-icon="heart14"></span></p>
-        <p class="howto">把拼圖塊拖到格子上，或先點一塊、再點格子。拼對會自己吸住，拼完自動上排行榜。</p>
+        <p class="howto">把拼圖塊拖到格子上，或先點一塊、再點格子。拼對會自己吸住，拼完自動上排行榜。也可以上傳自己的照片來拼，照片只在這支手機當次玩，不會上傳。</p>
       </section>
     </div>
   </main>
@@ -333,9 +381,29 @@ li.r1 .rank-num{background:#ffb62e}li.r2 .rank-num{background:#94a3b8}li.r3 .ran
         <h2>排行榜</h2>
         <button type="button" class="x-btn" id="boardClose" aria-label="關閉排行榜">✕</button>
       </div>
+      <div class="board-cats" id="boardCats" role="group" aria-label="排行榜分區"></div>
       <div class="board-tabs" id="boardTabs" role="group" aria-label="排行榜難度"></div>
       <div class="board-list" id="boardList"></div>
     </div>
+  </div>
+</div>
+
+<input type="file" id="photoFile" accept="image/*" aria-label="選擇照片檔案" style="display:none">
+<div class="modal" id="nameModal" role="dialog" aria-modal="true" aria-label="改上榜名字">
+  <form class="modal-card name-card pop-in" id="nameForm">
+    <label for="player-name">上榜名字</label>
+    <p>拼完自動上排行榜時用的名字，最多 12 個字。</p>
+    <input id="player-name" aria-label="上榜名字" maxlength="12" autocomplete="off">
+    <div class="name-btns">
+      <button type="button" class="cancel" id="nameCancel" aria-label="取消改名字">取消</button>
+      <button type="submit" class="ok" aria-label="確定名字">確定</button>
+    </div>
+  </form>
+</div>
+<div class="modal" id="uploadErrModal" role="dialog" aria-modal="true" aria-label="照片讀不到">
+  <div class="modal-card upload-err-card pop-in">
+    <p id="uploadErrText"></p>
+    <button type="button" class="big-btn" id="uploadErrOk" aria-label="確定">確定</button>
   </div>
 </div>
 
@@ -388,6 +456,7 @@ var ICONS = {
   bow: svg('<path d="M22 16C14 4 4 2 3.5 9 3 16 12 20 22 16zM26 16c8-12 18-14 18.5-7C45 16 36 20 26 16z" fill="#ff8fb0" stroke="#f43f74" stroke-width="2" stroke-linejoin="round"/><path d="M21 18l-3 10 5-3 2 4 1-11M27 18l3 10-5-3-2 4-1-11" fill="#ffb3c9" stroke="#f43f74" stroke-width="1.8" stroke-linejoin="round"/><circle cx="24" cy="16" r="4.5" fill="#f43f74"/><circle cx="24" cy="16" r="1.8" fill="#ffd9e6"/>', "", "0 0 48 32"),
   paw: '<svg viewBox="0 0 24 24" fill="#ff8fb0" aria-hidden="true" style="display:block;width:20px;height:20px"><ellipse cx="12" cy="15.5" rx="4.6" ry="3.8"/><circle cx="5.2" cy="10.5" r="2"/><circle cx="9" cy="7" r="2.2"/><circle cx="15" cy="7" r="2.2"/><circle cx="18.8" cy="10.5" r="2"/></svg>',
   chevUp: svg('<path d="M5 15l7-7 7 7" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>'),
+  upload: svg('<path d="M12 16V5M7 9l5-5 5 5" stroke="#f43f74" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" stroke="#f43f74" stroke-width="2.6" stroke-linecap="round"/>'),
   chevDown: svg('<path d="M5 9l7 7 7-7" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>')
 };
 function iconSize(htmlStr, px) {
@@ -412,26 +481,53 @@ var startBtn = document.createElement("button");
 startBtn.type = "button";
 startBtn.id = "startBtn";
 startBtn.setAttribute("aria-label", "開始遊戲");
-var nameField = document.createElement("div");
-nameField.className = "name-field";
-nameField.innerHTML = '<label for="player-name" style="white-space:nowrap">上榜名字</label><span aria-hidden="true" style="color:#f43f74">✎</span><input id="player-name" aria-label="上榜名字" maxlength="12">';
-document.getElementById("startbar").appendChild(startBtn);
-document.getElementById("startbar").appendChild(nameField);
-var nameInput = nameField.querySelector("input");
-try { nameInput.value = localStorage.getItem("wenjia-puzzle-name") || "堡主"; } catch (e) { nameInput.value = "堡主"; }
-nameInput.addEventListener("input", function () {
-  try { localStorage.setItem("wenjia-puzzle-name", nameInput.value); } catch (e) {}
+var playerName = "堡主";
+try { playerName = localStorage.getItem("wenjia-puzzle-name") || "堡主"; } catch (e) {}
+function renderNamePill() {
+  var name = playerName || "堡主";
+  var len = Array.from(name).length;
+  var box = $("nameBox");
+  box.textContent = name;
+  box.style.fontSize = len <= 4 ? "16px" : len <= 7 ? "14px" : "12px";
+  $("namePill").setAttribute("aria-label", "上榜名字，現在是" + name + "，點了改名字");
+  $("nameLabel").style.display = (!L.compact || (L.layoutW >= 700 && len <= 6)) ? "" : "none";
+  $("picChip").style.display = (!L.compact || len <= 8 || L.layoutW >= 860) ? "" : "none";
+  document.querySelector(".board-head h2").classList.toggle("hide-title", L.portraitCompact || (L.compact && L.layoutW < 700));
+}
+function openNameEditor() {
+  sound.click();
+  var input = $("player-name");
+  input.value = playerName;
+  $("nameModal").classList.add("open");
+  setTimeout(function () { input.focus(); input.select(); }, 50);
+}
+function closeNameEditor() { $("nameModal").classList.remove("open"); }
+$("namePill").addEventListener("click", openNameEditor);
+$("nameCancel").addEventListener("click", closeNameEditor);
+$("nameModal").addEventListener("click", function (e) { if (e.target === this) closeNameEditor(); });
+$("nameForm").addEventListener("submit", function (e) {
+  e.preventDefault();
+  playerName = ($("player-name").value || "").trim().slice(0, 12) || "堡主";
+  try { localStorage.setItem("wenjia-puzzle-name", playerName); } catch (err) {}
+  closeNameEditor();
+  renderNamePill();
 });
 
 /* ---------- state ---------- */
 var bannerIdx = 0, pieces = 36, phase = "ready";
+var customSrc = null, customAspect = 16 / 9, useCustom = false, uploading = false;
 var placed = new Set(), tray = [], selected = null;
 var elapsed = 0, moves = 0, startAt = 0, timerInt = null;
 var soundOn = true, musicOn = false, musicInt = null;
-var boardTab = 36, submitted = false, doneSeconds = 0;
-var L = { forced: false, compact: false, small: false, effW: 1024, effH: 768, layoutW: 1024, sideW: 380, trayColW: 92, boardW: null, boardLeftW: null, trayPieceW: 88 };
+var boardTab = 36, boardCat = "original", submitted = false, doneSeconds = 0;
+var L = { forced: false, compact: false, portraitCompact: false, small: false, effW: 1024, effH: 768, layoutW: 1024, sideW: 380, trayColW: 92, boardW: null, boardLeftW: null, trayPieceW: 88 };
 
-function banner() { return BANNERS[bannerIdx]; }
+function banner() {
+  return useCustom && customSrc
+    ? { id: "custom", name: "自訂照片", short: "自訂", src: customSrc }
+    : BANNERS[bannerIdx];
+}
+function boardAspect() { return useCustom && customSrc ? customAspect : 16 / 9; }
 function nSide() { return Math.sqrt(pieces); }
 function fmtTime(totalSec) {
   var s = Math.max(0, Math.floor(totalSec));
@@ -452,6 +548,49 @@ function esc(str) {
   });
 }
 function $(id) { return document.getElementById(id); }
+
+/* player's own photo, turned into a puzzle picture in the browser;
+   board follows the photo orientation, nothing uploaded or saved */
+function photoToPuzzleSrc(file) {
+  return new Promise(function (resolve, reject) {
+    var url = URL.createObjectURL(file);
+    var img = new Image();
+    img.onload = function () {
+      try {
+        var iw = img.naturalWidth, ih = img.naturalHeight;
+        if (!iw || !ih) throw new Error("bad");
+        var scale = Math.min(1600 / iw, 1600 / ih, 2);
+        var W = Math.max(1, Math.round(iw * scale)), H = Math.max(1, Math.round(ih * scale));
+        var canvas = document.createElement("canvas");
+        canvas.width = W; canvas.height = H;
+        var ctx = canvas.getContext("2d");
+        if (!ctx) throw new Error("bad");
+        ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, W, H);
+        ctx.drawImage(img, 0, 0, W, H);
+        resolve({ src: canvas.toDataURL("image/jpeg", 0.88), aspect: W / H });
+      } catch (e) { reject(e); } finally { URL.revokeObjectURL(url); }
+    };
+    img.onerror = function () { URL.revokeObjectURL(url); reject(new Error("bad")); };
+    img.src = url;
+  });
+}
+function openPhotoPicker() { sound.click(); $("photoFile").click(); }
+$("photoFile").addEventListener("change", function (e) {
+  var file = e.target.files && e.target.files[0];
+  e.target.value = "";
+  if (!file) return;
+  uploading = true; renderThumbs();
+  photoToPuzzleSrc(file).then(function (photo) {
+    customSrc = photo.src; customAspect = photo.aspect; useCustom = true;
+    uploading = false;
+    layout(); resetToReady();
+  }).catch(function () {
+    uploading = false; renderThumbs();
+    $("uploadErrText").textContent = "這張照片讀不到，換一張試試。";
+    $("uploadErrModal").classList.add("open");
+  });
+});
+$("uploadErrOk").addEventListener("click", function () { $("uploadErrModal").classList.remove("open"); });
 
 /* ---------- sound (WebAudio, generated) ---------- */
 var audioCtx = null;
@@ -508,13 +647,14 @@ function rowTs(r) {
   if (r.ts.seconds) return r.ts.seconds * 1000;
   return Date.now();
 }
-function fetchScores(forPieces) {
+function fetchScores(forPieces, custom) {
   if (!fbDb) return Promise.reject(new Error("連不上排行榜"));
   return fbDb.collection("scores").where("game", "==", "puzzle").get().then(function (snap) {
     var rows = [];
     snap.forEach(function (doc) {
       var d = doc.data() || {};
       if (d.pieces !== forPieces || typeof d.seconds !== "number") return;
+      if ((d.bannerId === "custom") !== !!custom) return;
       rows.push({ id: doc.id, name: d.name || "堡主", bannerName: d.bannerName || "", pieces: d.pieces, seconds: d.seconds, moves: d.moves || 0, ts: rowTs(d) });
     });
     rows.sort(function (a, b) { return a.seconds - b.seconds || a.ts - b.ts; });
@@ -523,7 +663,7 @@ function fetchScores(forPieces) {
 }
 function submitScore(seconds, mv) {
   if (!fbDb) return Promise.reject(new Error("連不上排行榜"));
-  var name = (nameInput.value || "").trim().slice(0, 12) || "堡主";
+  var name = (playerName || "").trim().slice(0, 12) || "堡主";
   var data = {
     game: "puzzle", name: name, score: Math.max(1, Math.round(seconds)),
     bannerId: banner().id, bannerName: banner().name,
@@ -532,7 +672,7 @@ function submitScore(seconds, mv) {
     ts: firebase.firestore.FieldValue.serverTimestamp()
   };
   return fbDb.collection("scores").add(data).then(function (ref) {
-    return fetchScores(pieces).then(function (rows) {
+    return fetchScores(pieces, banner().id === "custom").then(function (rows) {
       var idx = rows.findIndex(function (r) { return r.id === ref.id; });
       return { rank: idx >= 0 ? idx + 1 : null };
     }).catch(function () { return { rank: null }; });
@@ -542,31 +682,40 @@ function submitScore(seconds, mv) {
 /* ---------- layout: forced landscape + compact metrics (same as space) ---------- */
 function layout() {
   var w = window.innerWidth, h = window.innerHeight;
-  var forced = w < h && w < 768;
+  var customPortrait = useCustom && customSrc !== null && customAspect <= 1;
+  var forced = w < h && w < 768 && !customPortrait;
+  var portraitCompact = customPortrait && w < h && w < 768;
   var effW = forced ? h : w;
   var effH = forced ? w : h;
-  var compact = effW > effH && effH < 560;
-  var layoutW = compact ? Math.min(effW, 1120) : effW;
+  var compact = (effW > effH && effH < 560) || portraitCompact;
+  var layoutW = compact && !portraitCompact ? Math.min(effW, 1120) : effW;
   var small = compact && layoutW < 680;
   var bodyH = effH - 62;
   var sideW = layoutW >= 1000 ? 320 : layoutW >= 860 ? 260 : layoutW >= 760 ? 240 : layoutW >= 680 ? 224 : 204;
-  var boardAspect = 16 / 9;
-  var baseTrayColW = layoutW >= 820 ? 92 : 80;
-  var boardAvailH = Math.max(120, bodyH - 88);
-  var availBoardW = layoutW - 12 - 6 - sideW - 16 - baseTrayColW - 8;
-  var boardW0 = Math.min(availBoardW, boardAvailH * boardAspect);
-  var trayColW = baseTrayColW + (compact ? Math.min(40, Math.max(0, availBoardW - boardW0)) : 0);
+  var bAspect = boardAspect();
+  var baseTrayColW = portraitCompact ? 68 : layoutW >= 820 ? 92 : 80;
+  var thumbCellW = (layoutW - 12 - 16 - 30) / 6;
+  var thumbRowH = 8 + (thumbCellW - 8) / (16 / 9) + (effH >= 368 ? 17 : 0);
+  var sideH = 16 + thumbRowH + 8 + 36 + 8 + 40;
+  var boardSectionH = portraitCompact ? bodyH - sideH - 6 : bodyH;
+  var boardAvailH = Math.max(120, boardSectionH - 92);
+  var availBoardW = portraitCompact
+    ? layoutW - 12 - 16 - baseTrayColW - 8
+    : layoutW - 12 - 6 - sideW - 16 - baseTrayColW - 8;
+  var boardW0 = Math.min(availBoardW, boardAvailH * bAspect);
+  var trayColW = baseTrayColW + (compact ? Math.min(portraitCompact ? 16 : 40, Math.max(0, availBoardW - boardW0)) : 0);
   var boardLeftW = availBoardW - (trayColW - baseTrayColW);
-  var trayPieceW = compact ? trayColW - 16 : 88;
+  var trayPieceW = Math.min(compact ? trayColW - 16 : 88, 84 * bAspect);
   var thumbColW = (sideW - 16 - 12) / 3;
-  var thumbH = (thumbColW - 8) / boardAspect + (effH >= 368 ? 16 : 0) + 8;
+  var thumbH = (thumbColW - 8) / bAspect + (effH >= 368 ? 16 : 0) + 8;
   var sideContentH = 16 + 24 + 6 + 2 * thumbH + 6 + (effH >= 340 ? 20 : 0) + 8 + 36 + 8 + 36;
-  var showHint = compact && bodyH - sideContentH >= 40;
+  var showHint = compact && !portraitCompact && bodyH - sideContentH >= 40;
   var wasCompact = L.compact;
-  L = { forced: forced, compact: compact, small: small, effW: effW, effH: effH, layoutW: layoutW, sideW: sideW, trayColW: trayColW, boardW: compact ? boardW0 : null, boardLeftW: boardLeftW, trayPieceW: trayPieceW, showHint: showHint };
+  L = { forced: forced, compact: compact, portraitCompact: portraitCompact, small: small, effW: effW, effH: effH, layoutW: layoutW, sideW: sideW, trayColW: trayColW, boardW: compact ? boardW0 : null, boardLeftW: boardLeftW, trayPieceW: trayPieceW, showHint: showHint };
 
   document.body.classList.toggle("forced", forced);
   document.body.classList.toggle("compact", compact);
+  document.body.classList.toggle("portrait-compact", portraitCompact);
   document.body.classList.toggle("small", small);
   document.body.classList.toggle("short", compact && effH < 340);
   var rot = $("rot"), main = $("main");
@@ -574,10 +723,14 @@ function layout() {
   else { rot.style.width = ""; rot.style.height = ""; }
   if (compact) { main.style.height = effH + "px"; main.style.width = layoutW + "px"; }
   else { main.style.height = ""; main.style.width = ""; }
-  $("bodyGrid").style.gridTemplateColumns = compact ? "minmax(0,1fr) " + sideW + "px" : "";
+  $("bodyGrid").style.gridTemplateColumns = compact && !portraitCompact ? "minmax(0,1fr) " + sideW + "px" : "";
+  $("bodyGrid").style.gridTemplateRows = portraitCompact ? "minmax(0,1fr) " + sideH + "px" : "";
   $("boardHead").style.marginRight = compact ? (trayColW + 8) + "px" : "";
   $("boardBottom").style.marginRight = compact ? (trayColW + 8) + "px" : "";
   $("boardWrap").style.width = compact ? boardLeftW + "px" : "";
+  $("boardWrap").style.maxWidth = compact ? "" : Math.min(860, 600 * bAspect) + "px";
+  $("board").style.aspectRatio = bAspect;
+  $("previewImg").style.aspectRatio = bAspect;
   $("board").style.width = compact ? boardW0 + "px" : "100%";
   var trayEl = $("tray");
   trayEl.style.width = compact ? trayColW + "px" : "";
@@ -587,17 +740,18 @@ function layout() {
   $("boardHeadPuzzle").style.display = compact ? "none" : "";
   $("timerHeart").style.display = small ? "none" : "";
   $("hint").style.display = compact && !showHint ? "none" : "";
-  $("previewCard").style.maxWidth = compact ? Math.max(260, Math.min(layoutW - 24, (effH - 138) * boardAspect)) + "px" : "672px";
+  $("previewCard").style.maxWidth = Math.max(240, Math.min(672, layoutW - 24, (effH - 138) * bAspect)) + "px";
 
   /* relocate start button + name field */
-  if (compact) {
+  if (portraitCompact) {
+    $("sideStart").appendChild(startBtn);
+  } else if (compact) {
     $("headerStart").appendChild(startBtn);
-    $("sideName").appendChild(nameField);
   } else {
-    var bar = $("startbar");
-    bar.appendChild(startBtn);
-    bar.appendChild(nameField);
+    $("startbar").appendChild(startBtn);
   }
+  $("progressLabel").textContent = portraitCompact ? "進度" : "完成進度";
+  renderNamePill();
   if (wasCompact !== compact) { renderThumbs(); }
   renderTray();
   syncTrayScroll();
@@ -669,7 +823,7 @@ function renderBoard() {
     });
     board.appendChild(hearts);
   }
-  $("bannerName").textContent = banner().name;
+  $("bannerName").textContent = L.compact ? banner().short : banner().name;
 }
 function renderTray() {
   var trayEl = $("tray");
@@ -699,7 +853,7 @@ function renderTray() {
     btn.setAttribute("aria-label", "拼圖塊 " + (id + 1));
     btn.setAttribute("aria-pressed", selected === id ? "true" : "false");
     btn.dataset.pieceId = id;
-    btn.style.cssText = sliceBg(id) + ";width:" + L.trayPieceW + "px;height:" + (L.trayPieceW / (16 / 9)) + "px";
+    btn.style.cssText = sliceBg(id) + ";width:" + L.trayPieceW + "px;height:" + (L.trayPieceW / boardAspect()) + "px";
     btn.addEventListener("pointerdown", function (e) { onPiecePointerDown(e, id); });
     btn.addEventListener("pointermove", function (e) { onPiecePointerMove(e, id); });
     btn.addEventListener("pointerup", function (e) { onPiecePointerUp(e, id); });
@@ -718,7 +872,7 @@ function renderThumbs() {
   var wrap = $("thumbs");
   wrap.innerHTML = "";
   BANNERS.forEach(function (b, i) {
-    var active = i === bannerIdx;
+    var active = i === bannerIdx && !useCustom;
     var btn = document.createElement("button");
     btn.type = "button";
     btn.className = "thumb" + (active ? " active" : "");
@@ -730,14 +884,49 @@ function renderThumbs() {
         '<span class="nm">' + esc(L.compact ? b.short : b.name) + "</span></span>";
     }
     btn.innerHTML = '<span class="imgwrap"><img src="' + b.src + '" alt="' + esc(b.name) + '" draggable="false"></span>' + nameHtml;
-    btn.addEventListener("click", function () { sound.click(); bannerIdx = i; resetToReady(); });
+    btn.addEventListener("click", function () { sound.click(); bannerIdx = i; useCustom = false; layout(); resetToReady(); });
     wrap.appendChild(btn);
   });
-  var soon = document.createElement("div");
-  soon.className = "thumb-soon";
-  soon.setAttribute("aria-hidden", "true");
-  soon.innerHTML = iconSize(L.compact ? ICONS.puzzle28 : ICONS.puzzle40, L.compact ? 24 : 36) + "<span>之後再加</span>";
-  wrap.appendChild(soon);
+  if (customSrc) {
+    var wrapC = document.createElement("div");
+    wrapC.className = "custom-wrap";
+    var cbtn = document.createElement("button");
+    cbtn.type = "button";
+    cbtn.className = "thumb" + (useCustom ? " active" : "");
+    cbtn.setAttribute("aria-label", "選圖片 自訂照片");
+    cbtn.setAttribute("aria-pressed", useCustom ? "true" : "false");
+    var cname = "";
+    if (!L.compact || L.effH >= 368) {
+      cname = '<span class="tname">' + (useCustom ? '<span class="chk">' + iconSize(ICONS.check, 16) + "</span>" : "") +
+        '<span class="nm">' + (L.compact ? "自訂" : "自訂照片") + "</span></span>";
+    }
+    cbtn.innerHTML = '<span class="imgwrap"><img src="' + customSrc + '" alt="自訂照片" draggable="false"></span>' + cname;
+    cbtn.addEventListener("click", function () { sound.click(); useCustom = true; layout(); resetToReady(); });
+    wrapC.appendChild(cbtn);
+    var swap = document.createElement("button");
+    swap.type = "button";
+    swap.className = "swap-btn";
+    swap.setAttribute("aria-label", "換一張照片");
+    swap.disabled = uploading;
+    swap.textContent = uploading ? "處理中" : "換圖";
+    swap.addEventListener("click", openPhotoPicker);
+    wrapC.appendChild(swap);
+    wrap.appendChild(wrapC);
+  } else {
+    var up = document.createElement("button");
+    up.type = "button";
+    up.className = "thumb thumb-upload";
+    up.setAttribute("aria-label", "上傳照片");
+    up.disabled = uploading;
+    if (uploading) up.style.opacity = ".6";
+    var uname = "";
+    if (!L.compact || L.effH >= 368) {
+      uname = '<span class="tname"><span class="nm">' + (uploading ? "處理中…" : "上傳照片") + "</span></span>";
+    }
+    up.innerHTML = '<span class="upbox">' + iconSize(ICONS.upload, L.compact ? 24 : 36) + "</span>" + uname;
+    up.addEventListener("click", openPhotoPicker);
+    wrap.appendChild(up);
+  }
 }
 function renderDiffs() {
   var wrap = $("diffs");
@@ -834,7 +1023,7 @@ function doSubmit(secs) {
   submitScore(secs, moves).then(function (res) {
     $("donePending").style.display = "none";
     var chip = $("doneRank");
-    chip.textContent = res.rank !== null ? "已自動上榜・" + diffLabel() + "第 " + res.rank + " 名" : "已自動上榜";
+    chip.textContent = res.rank !== null ? "已自動上榜・" + (useCustom ? "自訂照片" : "原本圖片") + " " + diffLabel() + "第 " + res.rank + " 名" : "已自動上榜";
     chip.style.display = "";
   }).catch(function (e) {
     $("donePending").style.display = "none";
@@ -991,6 +1180,20 @@ $("doneBoard").addEventListener("click", function () { openBoard(pieces); });
 $("boardBtn").addEventListener("click", function () { sound.click(); openBoard(pieces); });
 $("boardClose").addEventListener("click", function () { $("boardModal").classList.remove("open"); });
 
+function renderBoardCats() {
+  var wrap = $("boardCats");
+  wrap.innerHTML = "";
+  [{ cat: "original", label: "原本圖片" }, { cat: "custom", label: "自訂照片" }].forEach(function (c) {
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = boardCat === c.cat ? "active" : "";
+    btn.setAttribute("aria-label", "排行榜 " + c.label);
+    btn.setAttribute("aria-pressed", boardCat === c.cat ? "true" : "false");
+    btn.textContent = c.label;
+    btn.addEventListener("click", function () { boardCat = c.cat; renderBoardCats(); loadBoard(); });
+    wrap.appendChild(btn);
+  });
+}
 function renderBoardTabs() {
   var wrap = $("boardTabs");
   wrap.innerHTML = "";
@@ -1010,9 +1213,9 @@ function renderBoardTabs() {
 function loadBoard() {
   var list = $("boardList");
   list.innerHTML = '<p class="board-msg">讀取中…</p>';
-  fetchScores(boardTab).then(function (rows) {
+  fetchScores(boardTab, boardCat === "custom").then(function (rows) {
     if (!rows.length) {
-      list.innerHTML = '<p class="board-msg" style="padding:32px 0;font-size:18px">還沒有人完成' + boardTab + "片，快來當第一名！</p>";
+      list.innerHTML = '<p class="board-msg" style="padding:32px 0;font-size:18px">' + (boardCat === "custom" ? "自訂照片" : "原本圖片") + "還沒有人完成" + boardTab + "片，快來當第一名！</p>";
       return;
     }
     var html = "<ol>";
@@ -1033,6 +1236,8 @@ function loadBoard() {
 }
 function openBoard(tab) {
   boardTab = tab;
+  boardCat = useCustom ? "custom" : "original";
+  renderBoardCats();
   renderBoardTabs();
   $("boardModal").classList.add("open");
   loadBoard();
