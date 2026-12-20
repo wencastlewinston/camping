@@ -98,8 +98,8 @@ textarea{resize:vertical;min-height:64px}
 <h3>新增相片</h3>
 <div class="authgate" id="authGate">
 <div class="avatar">👤</div>
-<h4>請先用 Google 登入</h4>
-<p>登入後，照片會顯示你的 Google 帳號名字。沒登入也可以看照片，關掉這裡就能繼續看。<br>如果登入後停在空白頁，關掉空白頁回到相簿，表單會自動出現。</p>
+<h4>請先登入</h4>
+<p>登入後即可上傳照片，照片將顯示您的帳號名稱。</p>
 <button class="gbtn" id="loginBtn" type="button">用 Google 登入</button>
 </div>
 <div id="upForm" style="display:none">
@@ -314,7 +314,7 @@ $('loginBtn').addEventListener('click',function(){
   loginPoll=setInterval(function(){if(auth.currentUser)adoptUser(auth.currentUser)},1500);
   loginTimeout=setTimeout(function(){
     stopLoginWatch();btn.disabled=false;btn.textContent='用 Google 登入';
-    if(!currentUser)$('msg').textContent='登入還沒完成。如果停在空白頁，關掉空白頁回到相簿再試一次。';
+    if(!currentUser)$('msg').textContent='登入還沒完成，請再試一次。';
   },90000);
   var provider=new firebase.auth.GoogleAuthProvider();
   auth.signInWithPopup(provider).then(function(result){
@@ -324,11 +324,11 @@ $('loginBtn').addEventListener('click',function(){
     stopLoginWatch();btn.disabled=false;btn.textContent='用 Google 登入';
     var code=e&&e.code?e.code:'';
     if(code==='auth/popup-closed-by-user'||code==='auth/cancelled-popup-request'){
-      $('msg').textContent='登入視窗關掉了，還沒登入完成，再按一次登入試試。';
+      $('msg').textContent='登入視窗已關閉，請再試一次。';
     }else if(code==='auth/popup-blocked'){
       $('msg').textContent='登入視窗被瀏覽器擋住了，請允許彈出視窗後再試。';
     }else if(code==='auth/unauthorized-domain'){
-      $('msg').textContent='這個網址還沒被 Firebase 授權登入（'+location.hostname+'），請堡主到 Firebase 後台把這個網域加進授權網域。';
+      $('msg').textContent='登入失敗，請稍後再試。';
     }else{
       $('msg').textContent='登入失敗，請檢查網路後再試一次。';
     }
@@ -376,7 +376,7 @@ function loadImage(file){
   });
 }
 $('uploadBtn').addEventListener('click',function(){
-  if(!currentUser){showAuth();$('msg').textContent='請先用 Google 登入，才能上傳照片。';return}
+  if(!currentUser){showAuth();$('msg').textContent='請先登入，才能上傳照片。';return}
   var name=displayNameOf(currentUser);
   var uid=currentUser.uid;
   var caption=$('captionInput').value.trim();
