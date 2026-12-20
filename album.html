@@ -52,6 +52,18 @@ textarea{resize:vertical;min-height:64px}
 .upload:disabled{opacity:.55}
 .cancel{display:block;width:100%;margin-top:10px;border:0;background:none;font:inherit;font-size:15px;font-weight:700;color:#8a6d55;padding:8px;cursor:pointer}
 .msg{margin-top:12px;font-size:14px;font-weight:700;color:#b3541e;line-height:1.7}
+.authgate{text-align:center;padding:26px 6px 10px}
+.authgate .avatar{width:84px;height:84px;border-radius:50%;background:#f7e3ba;border:3px solid #e3cda6;margin:0 auto 14px;display:flex;align-items:center;justify-content:center;font-size:40px}
+.authgate h4{margin:0 0 10px;font-size:22px;color:#5a3a1e}
+.authgate p{color:#8a6d55;line-height:1.8;margin:0 0 18px;font-weight:700}
+.gbtn{display:block;width:100%;border:1.5px solid #e3cda6;border-radius:999px;padding:15px;font:inherit;font-size:18px;font-weight:900;color:#5a3a1e;background:#fffdf8;cursor:pointer;box-shadow:0 8px 18px rgba(120,80,40,.14)}
+.gbtn:disabled{opacity:.55}
+.identity{display:flex;align-items:center;gap:10px;background:#fffdf8;border:1.5px solid #e3cda6;border-radius:16px;padding:10px 12px}
+.identity img{width:42px;height:42px;border-radius:50%;object-fit:cover;background:#f7e3ba}
+.identity .who{flex:1;min-width:0}
+.identity b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#5a3a1e}
+.identity small{color:#8a6d55;font-weight:700}
+.identity button{flex:none;font:inherit;font-size:14px;font-weight:900;color:#7a5a40;background:#f8f0dd;border:1.5px solid #e3cda6;border-radius:999px;padding:8px 14px;cursor:pointer}
 .light{position:fixed;inset:0;background:rgba(30,20,12,.92);display:none;flex-direction:column;z-index:60}
 .light.on{display:flex}
 .light .bar{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;color:#f7e9d2;font-weight:900}
@@ -84,12 +96,19 @@ textarea{resize:vertical;min-height:64px}
 <div class="modal" id="modal" role="dialog" aria-label="新增相片">
 <div class="sheet">
 <h3>新增相片</h3>
+<div class="authgate" id="authGate">
+<div class="avatar">👤</div>
+<h4>請先用 Google 登入</h4>
+<p>登入後，照片會顯示你的 Google 帳號名字。沒登入也可以看照片，關掉這裡就能繼續看。<br>如果登入後停在空白頁，關掉空白頁回到相簿，表單會自動出現。</p>
+<button class="gbtn" id="loginBtn" type="button">用 Google 登入</button>
+</div>
+<div id="upForm" style="display:none">
 <div class="step"><i>1</i>選照片<small>可以一次選多張</small></div>
 <div class="pick" id="pickBox"><div style="font-size:34px">🖼️</div><b>點這裡選照片，最多 9 張</b><span>支援手機相簿、拍照上傳</span></div>
 <input type="file" id="fileInput" accept="image/*" multiple hidden>
 <div class="previews" id="previews"></div>
-<div class="step"><i>2</i>你的名字</div>
-<input type="text" id="nameInput" maxlength="20" placeholder="例如：媽媽、阿嬤、堡主…">
+<div class="step"><i>2</i>上傳者</div>
+<div class="identity"><img id="whoAvatar" alt=""><div class="who"><b id="whoName"></b><small>Google 帳號實名上傳</small></div><button id="logoutBtn" type="button">登出</button></div>
 <div class="step"><i>3</i>分類<small>選一個最接近的</small></div>
 <div class="pills" id="catPills">
 <button type="button" data-cat="日常" class="on">🏠 日常</button>
@@ -103,6 +122,7 @@ textarea{resize:vertical;min-height:64px}
 <div class="count"><span id="capCount">0</span>/100</div>
 <button class="upload" id="uploadBtn" type="button">☁️ 立即上傳</button>
 <button class="cancel" id="closeModal" type="button">取消</button>
+</div>
 <div class="msg" id="msg"></div>
 </div>
 </div>
@@ -117,9 +137,12 @@ textarea{resize:vertical;min-height:64px}
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script>
 firebase.initializeApp({"apiKey": "AIzaSyAm_VoBuxKqVNop6la9eUpLVhL3ZrAwtOQ", "authDomain": "wencastle-8b841.firebaseapp.com", "projectId": "wencastle-8b841", "storageBucket": "wencastle-8b841.firebasestorage.app", "messagingSenderId": "798620465523", "appId": "1:798620465523:web:d508601934f2e88aa66d06", "measurementId": "G-QXWY1GP19D"});
 var db=firebase.firestore();
+var auth=firebase.auth();
+var currentUser=null;
 var PAGE_SIZE=12;
 var filterCategory='全部';
 var page=1,totalPages=null,totalCount=null;
@@ -262,10 +285,60 @@ $('lightClose').addEventListener('click',function(){$('light').className='light'
 $('lightPrev').addEventListener('click',function(){lightIdx=(lightIdx-1+pageDocs.length)%pageDocs.length;showLight()});
 $('lightNext').addEventListener('click',function(){lightIdx=(lightIdx+1)%pageDocs.length;showLight()});
 
+/* Google 登入實名 */
+function displayNameOf(u){return (u&&(u.displayName||(u.email?u.email.split('@')[0]:'')))||'堡民'}
+function showAuth(){
+  var logged=!!currentUser;
+  $('authGate').style.display=logged?'none':'block';
+  $('upForm').style.display=logged?'block':'none';
+  if(logged){
+    $('whoName').textContent=displayNameOf(currentUser);
+    var av=$('whoAvatar');
+    if(currentUser.photoURL){av.src=currentUser.photoURL;av.style.display='block'}else{av.removeAttribute('src');av.style.display='none'}
+  }
+}
+auth.onAuthStateChanged(function(u){currentUser=u;showAuth()});
+var loginPoll=null,loginTimeout=null;
+function stopLoginWatch(){if(loginPoll){clearInterval(loginPoll);loginPoll=null}if(loginTimeout){clearTimeout(loginTimeout);loginTimeout=null}}
+function adoptUser(u){
+  if(!u)return false;
+  currentUser=u;stopLoginWatch();
+  var b=$('loginBtn');b.disabled=false;b.textContent='用 Google 登入';
+  $('msg').textContent='';showAuth();
+  var sheet=document.querySelector('.sheet');if(sheet)sheet.scrollTop=0;
+  return true;
+}
+$('loginBtn').addEventListener('click',function(){
+  var btn=this;btn.disabled=true;btn.textContent='登入中…';$('msg').textContent='';
+  stopLoginWatch();
+  loginPoll=setInterval(function(){if(auth.currentUser)adoptUser(auth.currentUser)},1500);
+  loginTimeout=setTimeout(function(){
+    stopLoginWatch();btn.disabled=false;btn.textContent='用 Google 登入';
+    if(!currentUser)$('msg').textContent='登入還沒完成。如果停在空白頁，關掉空白頁回到相簿再試一次。';
+  },90000);
+  var provider=new firebase.auth.GoogleAuthProvider();
+  auth.signInWithPopup(provider).then(function(result){
+    adoptUser(result&&result.user?result.user:auth.currentUser);
+  }).catch(function(e){
+    if(auth.currentUser){adoptUser(auth.currentUser);return}
+    stopLoginWatch();btn.disabled=false;btn.textContent='用 Google 登入';
+    var code=e&&e.code?e.code:'';
+    if(code==='auth/popup-closed-by-user'||code==='auth/cancelled-popup-request'){
+      $('msg').textContent='登入視窗關掉了，還沒登入完成，再按一次登入試試。';
+    }else if(code==='auth/popup-blocked'){
+      $('msg').textContent='登入視窗被瀏覽器擋住了，請允許彈出視窗後再試。';
+    }else if(code==='auth/unauthorized-domain'){
+      $('msg').textContent='這個網址還沒被 Firebase 授權登入（'+location.hostname+'），請堡主到 Firebase 後台把這個網域加進授權網域。';
+    }else{
+      $('msg').textContent='登入失敗，請檢查網路後再試一次。';
+    }
+  });
+});
+$('logoutBtn').addEventListener('click',function(){auth.signOut().then(function(){currentUser=null;showAuth()})});
+
 /* 上傳 */
 var files=[],selCat='日常';
-$('nameInput').value=localStorage.getItem('album-name')||'';
-$('openModal').addEventListener('click',function(){$('modal').className='modal on';$('msg').textContent=''});
+$('openModal').addEventListener('click',function(){$('modal').className='modal on';$('msg').textContent='';showAuth()});
 $('closeModal').addEventListener('click',function(){$('modal').className='modal'});
 $('pickBox').addEventListener('click',function(){$('fileInput').click()});
 $('fileInput').addEventListener('change',function(){
@@ -303,11 +376,11 @@ function loadImage(file){
   });
 }
 $('uploadBtn').addEventListener('click',function(){
-  var name=$('nameInput').value.trim();
+  if(!currentUser){showAuth();$('msg').textContent='請先用 Google 登入，才能上傳照片。';return}
+  var name=displayNameOf(currentUser);
+  var uid=currentUser.uid;
   var caption=$('captionInput').value.trim();
   if(!files.length){$('msg').textContent='先選照片，再按立即上傳。';return}
-  if(!name){$('msg').textContent='名字要填，家人看照片才知道是誰傳的。';$('nameInput').focus();return}
-  localStorage.setItem('album-name',name);
   var btn=this;btn.disabled=true;btn.textContent='上傳中…';$('msg').textContent='';
   var done=0,failed=0;
   var chain=Promise.resolve();
@@ -321,8 +394,8 @@ $('uploadBtn').addEventListener('click',function(){
         var rev=String(9999999999999-ts).padStart(13,'0');
         var rnd=Math.random().toString(36).slice(2,8);
         var batch=db.batch();
-        batch.set(db.collection('scores').doc(id),{game:'album-photo',kind:'album-photo',name:name,caption:caption,category:selCat,levelName:selCat,score:0,photo:thumb,fullId:id+'-full',ts:ts,tsMs:ts,sortAll:'album|'+rev+'|'+rnd,sortCat:'album|'+selCat+'|'+rev+'|'+rnd});
-        batch.set(db.collection('scores').doc(id+'-full'),{game:'album-photo-full',kind:'album-photo-full',name:name,caption:caption,category:selCat,levelName:selCat,score:0,photo:full,mainId:id,ts:ts,tsMs:ts});
+        batch.set(db.collection('scores').doc(id),{game:'album-photo',kind:'album-photo',name:name,uid:uid,caption:caption,category:selCat,levelName:selCat,score:0,photo:thumb,fullId:id+'-full',ts:ts,tsMs:ts,sortAll:'album|'+rev+'|'+rnd,sortCat:'album|'+selCat+'|'+rev+'|'+rnd});
+        batch.set(db.collection('scores').doc(id+'-full'),{game:'album-photo-full',kind:'album-photo-full',name:name,uid:uid,caption:caption,category:selCat,levelName:selCat,score:0,photo:full,mainId:id,ts:ts,tsMs:ts});
         return batch.commit();
       }).then(function(){done++}).catch(function(){failed++});
     });
