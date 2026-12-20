@@ -60,7 +60,7 @@ async function tryOpen(pw){
   const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(ENC.iv)},key,b64(ENC.data));
   log.innerHTML=new TextDecoder().decode(plain);
   const extra=document.createElement('div');
-  extra.innerHTML='<p class="date">2026年12月20日</p><ul><li>溫家拼圖新增上傳照片自訂拼圖</li><li>自訂排行榜分開</li><li>上榜名字移位</li></ul><p class="date">2026年12月19日</p><ul><li>三個遊戲更新：洛克炮分數和解鎖、打擊樂園12人、賽車完賽畫面</li><li>入口字體改回</li><li>花絮影片上線</li><li>洛克炮連線對戰</li><li>賽車連線</li><li>打擊樂園自動上榜</li><li>文字校正</li></ul>';
+  extra.innerHTML='<p class="date">2026年12月19日</p><ul><li>三個遊戲更新：洛克炮分數和解鎖、打擊樂園12人、賽車完賽畫面</li><li>入口字體改回</li><li>花絮影片上線</li><li>洛克炮連線對戰</li><li>賽車連線</li><li>打擊樂園自動上榜</li><li>文字校正</li></ul>';
   const back=document.getElementById('logBack');
   if(back)log.insertBefore(extra,back);else log.appendChild(extra);
   if(back)back.onclick=()=>{log.classList.remove('on');history.replaceState(null,'','#camp');window.scrollTo({top:0,behavior:'smooth'})};
