@@ -1,0 +1,234 @@
+<!DOCTYPE html><html lang="zh-TW"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>堡民相簿｜溫家堡 WenCastle</title><meta name="theme-color" content="#fff3cf">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;-webkit-text-size-adjust:none}
+body{margin:0;font-family:"Noto Sans TC",sans-serif;background:linear-gradient(180deg,#fff6dc,#ffefc4 45%,#fff8e6);color:#5a3d1e;overflow-x:clip}
+.wrap{max-width:640px;margin:auto;padding:16px 14px 36px}
+header{text-align:center;padding:10px 4px 4px}
+.castle{font-size:44px;line-height:1}
+h1{margin:6px 0 2px;font-size:30px;font-weight:900;color:#7a4d12;letter-spacing:.04em}
+.sub{font-size:15px;font-weight:700;color:#a9762a}
+.pill{display:inline-block;margin-top:8px;background:#ffb703;color:#fff;font-weight:900;font-size:14px;padding:5px 16px;border-radius:999px;box-shadow:0 4px 12px rgba(255,160,0,.35)}
+.slogan{margin:14px auto 0;background:#fffdf4;border:2px solid #ffe1a1;border-radius:999px;padding:10px 16px;font-weight:900;font-size:16px;color:#8a5a14;box-shadow:0 6px 16px rgba(180,120,30,.12)}
+.warn{margin:12px auto 0;background:#fff1f1;border:2px solid #ffc9c9;border-radius:16px;padding:10px 14px;font-weight:700;font-size:15px;color:#9c3b3b}
+.card{background:#fffdf6;border:1px solid #ffe4ae;border-radius:26px;padding:18px 16px;margin-top:16px;box-shadow:0 12px 28px rgba(180,120,30,.14)}
+.card h2{margin:0;font-size:23px;font-weight:900;color:#7a4d12}
+.card .hint{color:#a9762a;font-weight:700;font-size:14px;margin:4px 0 0}
+.max9{float:right;background:#fff0c2;color:#a9762a;font-weight:900;font-size:13px;padding:5px 12px;border-radius:999px}
+.drop{margin-top:14px;border:3px dashed #ffcf6b;background:#fff8e1;border-radius:22px;padding:26px 14px;text-align:center;cursor:pointer}
+.drop:active{background:#fff0c2}
+.drop .cloud{width:74px;height:74px;margin:auto;border:3px solid #ffcf6b;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:36px;background:#fffdf6}
+.drop b{display:block;font-size:20px;margin-top:10px;color:#7a4d12}
+.drop span{color:#a9762a;font-weight:700;font-size:14px}
+.fmt{margin-top:10px}.fmt i{font-style:normal;background:#fff;border:1px solid #ffe1a1;border-radius:8px;padding:3px 10px;font-weight:900;font-size:13px;color:#a9762a;margin:0 3px}
+.picked{margin-top:10px;font-weight:900;color:#8a5a14;font-size:15px;min-height:20px;text-align:center}
+label.fl{display:block;font-weight:900;margin:16px 0 8px;color:#7a4d12}
+input[type=text],textarea{width:100%;border:2px solid #ffe1a1;border-radius:16px;padding:12px 14px;font:inherit;font-size:16px;background:#fff;color:#5a3d1e}
+textarea{resize:vertical;min-height:56px}
+.count{text-align:right;color:#b98c4a;font-size:13px;font-weight:700;margin-top:4px}
+.cats{display:flex;flex-wrap:wrap;gap:8px}
+.cat{border:2px solid #ffe1a1;background:#fff;color:#8a5a14;font:inherit;font-weight:900;font-size:15px;padding:9px 18px;border-radius:999px;cursor:pointer}
+.cat.on{background:#ffb703;border-color:#ffb703;color:#fff;box-shadow:0 5px 14px rgba(255,160,0,.35)}
+.upbtn{width:100%;margin-top:18px;border:0;border-radius:999px;padding:16px;font:inherit;font-size:19px;font-weight:900;color:#fff;background:linear-gradient(180deg,#ffc233,#ff9e00);box-shadow:0 10px 22px rgba(255,150,0,.4);cursor:pointer}
+.upbtn:disabled{opacity:.55}
+.status{margin-top:12px;font-weight:700;font-size:15px;white-space:pre-line}
+.status.err{color:#b03a3a}.status.ok{color:#2e7d32}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}
+.ph{border:0;padding:0;border-radius:16px;overflow:hidden;background:#fff0c2;cursor:pointer;box-shadow:0 6px 16px rgba(180,120,30,.16);position:relative}
+.ph img{width:100%;aspect-ratio:1;object-fit:cover;display:block}
+.ph em{position:absolute;left:6px;bottom:6px;background:rgba(90,55,10,.72);color:#fff;font-style:normal;font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;max-width:calc(100% - 12px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.empty,.loadmsg{text-align:center;color:#a9762a;font-weight:700;padding:28px 10px;font-size:16px}
+.more{width:100%;margin-top:14px;border:2px solid #ffcf6b;background:#fffdf6;color:#8a5a14;font:inherit;font-weight:900;font-size:16px;padding:13px;border-radius:999px;cursor:pointer}
+.back{display:block;text-align:center;margin-top:20px;color:#a9762a;font-weight:900;text-decoration:none;font-size:16px}
+footer{text-align:center;color:#b98c4a;font-weight:700;margin-top:14px;line-height:1.9;font-size:14px}
+.lb{display:none;position:fixed;inset:0;background:rgba(50,32,5,.92);z-index:50;padding:18px 14px;overflow:auto}
+.lb.on{display:block}
+.lb .box{max-width:640px;margin:auto}
+.lb img{width:100%;border-radius:18px;display:block;background:#fff}
+.lb .meta{color:#ffe9bd;margin-top:14px;line-height:1.8;font-size:16px}
+.lb .meta b{font-size:19px;color:#fff}
+.lb .close{width:100%;margin-top:16px;border:0;border-radius:999px;padding:14px;font:inherit;font-size:17px;font-weight:900;background:#ffb703;color:#fff;cursor:pointer}
+.lb .loading{color:#ffe9bd;text-align:center;font-weight:900;padding:40px 0;font-size:17px}
+</style></head><body><div class="wrap">
+<header>
+<div class="castle">🏰</div>
+<h1>溫家堡 WenCastle</h1>
+<div><span class="pill">📷 堡民相簿</span></div>
+<div class="slogan">把溫家堡的美好日常，留給彼此 💛</div>
+<div class="warn">上傳的照片大家都看得到，請勿上傳私人照片。</div>
+</header>
+
+<section class="card">
+<span class="max9">最多 9 張</span>
+<h2>上傳照片 💛</h2>
+<p class="hint">分享你的堡民日常</p>
+<div class="drop" id="drop">
+<div class="cloud">☁️⬆️</div>
+<b>點按上傳照片</b>
+<span>或從手機相簿中選擇照片</span>
+<div class="fmt"><i>JPG</i><i>PNG</i><i>手機照片</i></div>
+</div>
+<input type="file" id="file" accept="image/*" multiple hidden>
+<div class="picked" id="picked"></div>
+<label class="fl" for="name">你的名字（必填）</label>
+<input type="text" id="name" maxlength="20" placeholder="例如：堡主、玉鳳、瑄寶">
+<label class="fl">照片分類</label>
+<div class="cats" id="upCats"></div>
+<label class="fl" for="caption">說說這張照片的故事…</label>
+<textarea id="caption" maxlength="100" placeholder="可留空"></textarea>
+<div class="count"><span id="capCount">0</span>/100</div>
+<button class="upbtn" id="upload">☁️ 立即上傳</button>
+<div class="status" id="status"></div>
+</section>
+
+<section class="card">
+<h2>最近上傳的照片</h2>
+<p class="hint">點照片可以放大看</p>
+<div class="cats" id="filterCats" style="margin-top:12px"></div>
+<div id="list"><div class="loadmsg">照片載入中…</div></div>
+<button class="more" id="more" hidden>載入更多</button>
+</section>
+
+<a class="back" href="index.html#family">← 回溫家堡入口</a>
+<footer>溫士頓＋玉鳳＋瑄寶＋饅頭＋布丁＝溫家堡<br>平安健康・幸福美滿</footer>
+</div>
+
+<div class="lb" id="lb"><div class="box">
+<div class="loading" id="lbLoading">原圖載入中…</div>
+<img id="lbImg" alt="堡民相簿照片" hidden>
+<div class="meta" id="lbMeta"></div>
+<button class="close" id="lbClose">關閉</button>
+</div></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+const firebaseConfig={apiKey:"AIzaSyAm_VoBuxKqVNop6la9eUpLVhL3ZrAwtOQ",authDomain:"wencastle-8b841.firebaseapp.com",projectId:"wencastle-8b841",storageBucket:"wencastle-8b841.firebasestorage.app",messagingSenderId:"798620465523",appId:"1:798620465523:web:d508601934f2e88aa66d06",measurementId:"G-QXWY1GP19D"};
+let db=null;try{firebase.initializeApp(firebaseConfig);db=firebase.firestore();}catch(e){}
+const CATS=['日常','活動','美食','其他'];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let upCat='日常',filterCat='全部',limitN=60,photos=[],pickedFiles=[];
+
+function renderCats(el,list,cur,fn){el.innerHTML=list.map(c=>'<button type="button" class="cat'+(c===cur?' on':'')+'" data-c="'+c+'">'+c+'</button>').join('');
+ el.querySelectorAll('.cat').forEach(b=>b.onclick=()=>fn(b.dataset.c));}
+function drawCats(){renderCats($('upCats'),CATS,upCat,c=>{upCat=c;drawCats();});
+ renderCats($('filterCats'),['全部',...CATS],filterCat,c=>{filterCat=c;drawCats();drawList();});}
+drawCats();
+$('name').value=localStorage.getItem('album-name')||'';
+$('caption').oninput=()=>$('capCount').textContent=$('caption').value.length;
+
+$('drop').onclick=()=>$('file').click();
+$('file').onchange=()=>{
+ pickedFiles=[...$('file').files].slice(0,9);
+ $('picked').textContent=pickedFiles.length?('已選 '+pickedFiles.length+' 張'+($('file').files.length>9?'（一次最多 9 張，只取前 9 張）':'')):'';
+};
+
+async function decode(file){
+ try{return await createImageBitmap(file,{imageOrientation:'from-image'});}
+ catch(e){
+  const url=URL.createObjectURL(file);
+  try{return await new Promise((res,rej)=>{const im=new Image();im.onload=()=>res(im);im.onerror=rej;im.src=url;});}
+  finally{setTimeout(()=>URL.revokeObjectURL(url),4000);}
+ }
+}
+function drawTo(img,maxSide){
+ const w=img.width||img.naturalWidth,h=img.height||img.naturalHeight;
+ const s=Math.min(1,maxSide/Math.max(w,h));
+ const c=document.createElement('canvas');
+ c.width=Math.max(1,Math.round(w*s));c.height=Math.max(1,Math.round(h*s));
+ const ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height);
+ ctx.drawImage(img,0,0,c.width,c.height);return c;
+}
+const binSize=dataUrl=>Math.floor((dataUrl.length-dataUrl.indexOf(',')-1)*3/4);
+function makeThumb(img){return drawTo(img,480).toDataURL('image/jpeg',0.72);}
+function makeFull(img){
+ for(const side of [1600,1400,1200,1024]){
+  const c=drawTo(img,side);
+  for(const q of [0.85,0.78,0.7,0.62,0.55,0.48,0.4,0.34]){
+   const d=c.toDataURL('image/jpeg',q);
+   if(binSize(d)<=650*1024)return d;
+  }
+ }
+ return drawTo(img,900).toDataURL('image/jpeg',0.4);
+}
+
+$('upload').onclick=async()=>{
+ const st=$('status');st.className='status';st.textContent='';
+ const name=$('name').value.trim();
+ if(!db){st.className='status err';st.textContent='連不上相簿，請檢查網路後重新整理再試一次。';return;}
+ if(!pickedFiles.length){st.className='status err';st.textContent='請先點上面的框，選好照片再上傳。';return;}
+ if(!name){st.className='status err';st.textContent='請填你的名字，大家才知道是誰分享的。';$('name').focus();return;}
+ localStorage.setItem('album-name',name);
+ const caption=$('caption').value.trim().slice(0,100);
+ $('upload').disabled=true;
+ let ok=0;const fails=[];
+ for(let i=0;i<pickedFiles.length;i++){
+  const f=pickedFiles[i];
+  st.textContent='上傳中…第 '+(i+1)+' / '+pickedFiles.length+' 張（即時壓縮中）';
+  let thumbRef=null;
+  try{
+   const img=await decode(f);
+   const thumb=makeThumb(img),full=makeFull(img);
+   const ts=Date.now();
+   thumbRef=await db.collection('scores').add({game:'album-photo',name:name,caption:caption,category:upCat,thumb:thumb,ts:ts});
+   await db.collection('scores').add({game:'album-full',photoId:thumbRef.id,img:full,ts:ts});
+   ok++;
+  }catch(e){
+   if(thumbRef){try{await thumbRef.delete();}catch(_){}}
+   const decodeFail=/decode|bitmap|image|load/i.test(String(e&&e.message||e))||!thumbRef;
+   fails.push('第 '+(i+1)+' 張（'+f.name+'）'+(decodeFail?'：這張圖手機瀏覽器解不開，可能是特殊格式（例如某些 HEIC），請先轉成 JPG 再傳。':'：上傳失敗，請檢查網路後再試一次。'));
+  }
+ }
+ $('upload').disabled=false;
+ if(ok){$('caption').value='';$('capCount').textContent='0';pickedFiles=[];$('file').value='';$('picked').textContent='';}
+ st.className='status '+(fails.length?'err':'ok');
+ st.textContent=(ok?('上傳完成 '+ok+' 張，謝謝你分享 💛'):'')+(fails.length?((ok?'\n':'')+fails.join('\n')):'');
+ if(ok)loadPhotos();
+};
+
+async function loadPhotos(){
+ if(!db){$('list').innerHTML='<div class="empty">照片讀不到，請檢查網路後重新整理再試一次。</div>';return;}
+ $('list').innerHTML='<div class="loadmsg">照片載入中…</div>';
+ try{
+  let snap;
+  try{snap=await db.collection('scores').where('game','==','album-photo').orderBy('ts','desc').limit(limitN).get();}
+  catch(e){snap=await db.collection('scores').where('game','==','album-photo').get();}
+  photos=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.ts||0)-(a.ts||0)).slice(0,limitN);
+  drawList();
+ }catch(e){
+  $('list').innerHTML='<div class="empty">照片讀不到，請檢查網路後重新整理再試一次。</div>';
+  $('more').hidden=true;
+ }
+}
+function drawList(){
+ const list=filterCat==='全部'?photos:photos.filter(p=>p.category===filterCat);
+ if(!photos.length){$('list').innerHTML='<div class="empty">還沒有照片，來上傳第一張吧 💛</div>';}
+ else if(!list.length){$('list').innerHTML='<div class="empty">這個分類還沒有照片。</div>';}
+ else{$('list').innerHTML='<div class="grid">'+list.map(p=>
+   '<button type="button" class="ph" data-id="'+p.id+'"><img src="'+p.thumb+'" alt="'+esc(p.caption||'堡民相簿照片')+'" loading="lazy"><em>'+esc(p.name||'')+'</em></button>').join('')+'</div>';
+  $('list').querySelectorAll('.ph').forEach(b=>b.onclick=()=>openLb(photos.find(p=>p.id===b.dataset.id)));}
+ $('more').hidden=photos.length<limitN;
+}
+$('more').onclick=()=>{limitN+=60;loadPhotos();};
+
+async function openLb(p){
+ if(!p)return;
+ $('lb').classList.add('on');$('lbImg').hidden=true;$('lbLoading').hidden=false;$('lbLoading').textContent='原圖載入中…';
+ const d=new Date(p.ts||Date.now());
+ $('lbMeta').innerHTML='<b>'+esc(p.name||'')+'</b>・'+esc(p.category||'')+'<br>'+esc(p.caption||'')+(p.caption?'<br>':'')+
+  d.getFullYear()+'/'+(d.getMonth()+1)+'/'+d.getDate()+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
+ try{
+  const snap=await db.collection('scores').where('game','==','album-full').where('photoId','==',p.id).limit(1).get();
+  if(snap.empty)throw new Error('no-full');
+  $('lbImg').src=snap.docs[0].data().img;
+ }catch(e){
+  $('lbImg').src=p.thumb;
+  $('lbMeta').innerHTML+='<br>（原圖讀不到，先顯示縮圖）';
+ }
+ $('lbLoading').hidden=true;$('lbImg').hidden=false;
+}
+$('lbClose').onclick=()=>$('lb').classList.remove('on');
+$('lb').onclick=e=>{if(e.target===$('lb'))$('lb').classList.remove('on');};
+loadPhotos();
+</script></body></html>
